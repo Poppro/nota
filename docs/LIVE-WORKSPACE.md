@@ -133,7 +133,7 @@ To keep merges easy, put new work in the `*.Live*.cs` files and leave only a cal
 | Control bar, window frame, key commands | `MainWindow.LiveTransport.cs`, `.LiveFrame.cs`, `.LiveKeys.cs` |
 | Views | `SessionView.Live.cs`, `ArrangementView.LiveHeaders.cs`, `.LiveKeys.cs`, `BrowserView.Live.cs` |
 | Selecting a block of slots | `SessionView.Block.cs` |
-| The Mac app's dock icon | `assets/icons/svg/dock-live.svg`, `assets/icons/dock-live.png` |
+| The Mac app's dock icon | `assets/icons/macos/DockLive.icon` (macOS 26), `assets/icons/svg/dock-live.svg` and `assets/icons/dock-live.png` (older), `scripts/mac-icon.sh` |
 
 Code asks `LiveDraw.On` (the worn look is Live), never a theme's id. Tests: `LiveWorkspaceTests`
 (settings and keys) and `--live-workspace` in `tests/Nota.ModularUiTest` (the window itself; add

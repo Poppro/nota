@@ -84,6 +84,7 @@ cat > "${CONTENTS}/Info.plist" <<PLIST
 </dict>
 </plist>
 PLIST
+scripts/mac-icon.sh "${CONTENTS}"
 
 echo "==> Ad-hoc signing…"
 codesign --force --deep --sign - "${APP}" >/dev/null 2>&1 || \
