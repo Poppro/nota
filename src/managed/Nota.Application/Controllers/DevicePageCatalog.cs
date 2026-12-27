@@ -56,6 +56,7 @@ public static class DevicePageCatalog
         new(FocusSection.Instrument, 16, "keys"),
         new(FocusSection.Instrument, 17, "mosaic"),
         new(FocusSection.Instrument, 18, "twin"),
+        new(FocusSection.Instrument, 21, "basalt"),
         new(FocusSection.Instrument, 19, "external-midi"),
         new(FocusSection.Instrument, 20, "custom"),
         new(FocusSection.Audio, 0, "eq-8"),

@@ -241,3 +241,5 @@ src/managed/Nota.App/DeviceCards/Rack/RackSoundFont.cs	RackSoundFont	027-rack	ad
 src/managed/Nota.Presentation/SoundFontInsert.cs	SoundFontImport	030-mosaic	added	verified	SoundFontImport	MosaicTests	specs/128-avalonia-ui-refactor/evidence/mosaic.md	retained
 src/managed/Nota.Presentation/SoundFontInsert.cs	SoundFontInsert	030-mosaic	added	verified	SoundFontInsert	MosaicTests	specs/128-avalonia-ui-refactor/evidence/mosaic.md	retained
 src/managed/Nota.Presentation/SoundFontInsert.cs	SoundFontLoads	030-mosaic	added	verified	SoundFontLoads	MosaicTests	specs/128-avalonia-ui-refactor/evidence/mosaic.md	retained
+src/managed/Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	BasaltInstrumentCard	034-instruments	added	unreviewed	-	-	-	-
+src/managed/Nota.App/DeviceCards/Instruments/BasaltPatch.cs	BasaltPatch	034-instruments	added	unreviewed	-	-	-	-

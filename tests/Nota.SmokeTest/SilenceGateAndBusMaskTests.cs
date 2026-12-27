@@ -57,6 +57,7 @@ internal static class SilenceGateAndBusMaskTests
             e.Tracks.AddInstrument(InstrumentKind.PendulumSynth),
             e.Tracks.AddInstrument(InstrumentKind.Pentad),
             e.Tracks.AddInstrument(InstrumentKind.Consort),
+            e.Tracks.AddInstrument(InstrumentKind.Basalt),
         ];
 
         for (int i = 0; i < tracks.Length; i++)
@@ -164,6 +165,7 @@ internal static class SilenceGateAndBusMaskTests
             ("PendulumSynth", e => e.Tracks.AddInstrument(InstrumentKind.PendulumSynth)),
             ("Pentad", e => e.Tracks.AddInstrument(InstrumentKind.Pentad)),
             ("Consort", e => e.Tracks.AddInstrument(InstrumentKind.Consort)),
+            ("Basalt", e => e.Tracks.AddInstrument(InstrumentKind.Basalt)),
         ];
         foreach (var (name, addSynth) in gatedSynths)
         {

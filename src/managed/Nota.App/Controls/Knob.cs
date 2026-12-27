@@ -18,6 +18,8 @@
 // Pentad / Monolith oscillator rows and ADSR strips) and a Flat knob outside a device (28).
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -47,6 +49,7 @@ public sealed class Knob : Control, IResettableControl
     private const double Stroke = 2.4, PointerW = 1.6;
     // The modulation mark: the value arc in short dashes (in stroke widths).
     private static readonly DashStyle ModDash = new(new double[] { 1.1, 0.7 }, 0);
+    private static readonly DashStyle DepthDash = new(new double[] { 1.5, 0.9 }, 0);
 
     public const double SizeSecondary = NotaSize.KnobSecondary, SizeRegular = NotaSize.KnobRegular, SizeMain = NotaSize.KnobMain,
                         SizeInline = NotaSize.KnobInline, SizeFlat = NotaSize.KnobFlat;
@@ -105,6 +108,11 @@ public sealed class Knob : Control, IResettableControl
     /// Nota Twin's morphed value — drawn as a dot on the groove (0..max; NaN = none).</summary>
     public double SoundingValue { get => _sounding; set { if (_sounding.Equals(value)) return; _sounding = value; InvalidateVisual(); } }
     private double _sounding = double.NaN;
+
+    private IReadOnlyList<double> _depths = [];
+    /// <summary>What is routed to the value: how far each source moves it, −1…1 of the travel, as dashed arcs
+    /// just outside the track that start at the value (Nota Basalt).</summary>
+    public IReadOnlyList<double> Depths { get => _depths; set { if (_depths.SequenceEqual(value)) return; _depths = value; InvalidateVisual(); } }
 
     /// <summary>Value restored on double-click (NaN = no reset).</summary>
     public double Default { get; set; } = double.NaN;
@@ -277,6 +285,14 @@ public sealed class Knob : Control, IResettableControl
                     ? new Pen(arcBrush, Stroke, ModDash, lineCap: PenLineCap.Flat)
                     : new Pen(arcBrush, Stroke, lineCap: PenLineCap.Round),
                 Arc(cx, cy, r, Math.Min(from, frac), Math.Max(from, frac)));
+
+        foreach (double depth in _depths)
+        {
+            double to = Math.Clamp(frac + depth, 0, 1);
+            if (Math.Abs(to - frac) > 0.004)
+                ctx.DrawGeometry(null, new Pen(on ? NotaPalette.Teal : PointerOff, 1.6, DepthDash, lineCap: PenLineCap.Flat),
+                    Arc(cx, cy, d / 2 - 0.8, Math.Min(frac, to), Math.Max(frac, to)));
+        }
 
         // Nota Twin's other morph side: a tick just outside the track.
         if (!double.IsNaN(_other) && _max > 0 && Math.Abs(_other - _value) > 0.002 * _max)

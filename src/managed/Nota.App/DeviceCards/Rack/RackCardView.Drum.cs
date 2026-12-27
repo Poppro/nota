@@ -874,6 +874,7 @@ internal sealed partial class RackCardView
         Add("Nota Keys", 16);
         Add("Nota Mosaic", 17);
         Add("Nota Twin", 18);
+        Add("Nota Basalt", 21);
         f.ShowAt(anchor, showAtPointer: true);
     }
 

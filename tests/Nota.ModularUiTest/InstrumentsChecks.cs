@@ -36,6 +36,7 @@ internal static class InstrumentsChecks
             (17, typeof(MosaicInstrumentCard), true),
             (18, typeof(TwinInstrumentCard), true),
             (19, typeof(ExternalMidiInstrumentCard), false),
+            (21, typeof(BasaltInstrumentCard), true),
             (20, typeof(Nota.App.CustomDevices.CustomInstrumentCard), false),
         ];
         foreach (var (kind, editor, needsParameters) in cases)

@@ -384,6 +384,12 @@ if (args.Contains("--synth-views"))
     return failures == 0 ? 0 : 1;
 }
 
+if (args.Contains("--basalt"))
+{
+    BasaltCardChecks.Run(Check, Pump);
+    return failures == 0 ? 0 : 1;
+}
+
 if (args.Contains("--value-controls"))
 {
     int at = Array.IndexOf(args, "--shots");

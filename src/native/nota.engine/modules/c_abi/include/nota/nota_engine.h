@@ -1159,6 +1159,9 @@ NOTA_API int32_t nota_engine_add_mosaic_track(NotaEngine* engine);
 /* Adds an instrument track with the built-in Nota Twin (two-part morphing analog poly, kind 18).
  * id (>0). */
 NOTA_API int32_t nota_engine_add_twin_track(NotaEngine* engine);
+/* Adds an instrument track with the built-in Nota Basalt (wavetable synth built around modulation,
+ * kind 21). id (>0). */
+NOTA_API int32_t nota_engine_add_basalt_track(NotaEngine* engine);
 /* Adds an instrument track with a Custom instrument (a user's DSP script, kind 20, specs/127),
  * silent until a program is set (nota_engine_custom_set, device -1). id (>0). */
 NOTA_API int32_t nota_engine_add_custom_instrument_track(NotaEngine* engine);

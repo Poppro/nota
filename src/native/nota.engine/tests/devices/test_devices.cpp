@@ -58,8 +58,9 @@ TEST_CASE("Devices: Registration and slugs") {
         CHECK(devices::audioEffectKindFromSlug("pump") == static_cast<int32_t>(devices::AudioEffectKind::Pump));
         CHECK(DeviceRegistry::createChainEffect(static_cast<int32_t>(devices::AudioEffectKind::Attic)) != nullptr);
         CHECK(devices::audioEffectKindFromSlug("attic") == static_cast<int32_t>(devices::AudioEffectKind::Attic));
+        CHECK(devices::instrumentKindFromSlug("basalt") == static_cast<int32_t>(devices::InstrumentKind::Basalt));
         CHECK(DeviceRegistry::createChainEffect(static_cast<int32_t>(devices::AudioEffectKind::Custom)) != nullptr);
-        CHECK(instKinds.size() == 21u);
+        CHECK(instKinds.size() == 22u);
         CHECK(midiKinds.size() == 8u);
         CHECK(DeviceRegistry::createChainEffect(static_cast<int32_t>(devices::AudioEffectKind::EffectRack)) == nullptr);
     }

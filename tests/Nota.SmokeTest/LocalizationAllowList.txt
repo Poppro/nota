@@ -94,6 +94,12 @@ Nota.App/Controls/ArpGrid.cs	Velocity	# data: device parameter, port and value n
 Nota.App/Controls/AutoFilterViews.cs	LFO → Freq	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.App/Controls/AutoShiftViews.cs	Sung notes	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.App/Controls/AutoShiftViews.cs	in scale	# data: device parameter, port and value names and live readouts of their values (FR-004)
+Nota.App/Controls/BasaltViews.cs	Bump	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/Controls/BasaltViews.cs	Fall	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/Controls/BasaltViews.cs	Gate	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/Controls/BasaltViews.cs	Pluck	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/Controls/BasaltViews.cs	Rest	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/Controls/BasaltViews.cs	Rise	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
 Nota.App/Controls/BeatRepeatViews.cs	Captured sound	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.App/Controls/CeilingViews.cs	Loudness	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.App/Controls/CeilingViews.cs	Reduction	# data: device parameter, port and value names and live readouts of their values (FR-004)
@@ -869,6 +875,90 @@ Nota.App/DeviceCards/Instruments/AuroraInstrumentCard.cs	$"{FiltTypes[Sel(FiltPr
 Nota.App/DeviceCards/Instruments/AuroraInstrumentCard.cs	$"{OscWord(0)} · {OscWord(1)} · sub {SubWaves[Sel("	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.App/DeviceCards/Instruments/AuroraInstrumentCard.cs	$"{ShapeNames[Sel(pre + "	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.App/DeviceCards/Instruments/AuroraInstrumentCard.cs	$"{used} in use"	# data: device parameter, port and value names and live readouts of their values (FR-004)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Band	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Chorus	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Crush	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Drive	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Echo	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Filter	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Fold	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Formant	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Glass	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Grit	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	High	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Low 12	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Mono	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Motion	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Notch	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Phrase	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Reed	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Room	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Series	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Side	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Steps	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Sync	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	Throat	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltInstrumentCard.cs	st	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Air	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Attack	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Bite	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Blend	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Body	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Breath	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Bright	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Chorus	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Decay	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Depth	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Detune	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Dirt	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Drive	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Echo	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Edge	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Glow	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Grain	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Growl	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Low	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Macro	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Metal	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Motion	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Noise	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Open	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Peak	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Punch	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Release	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Ring	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Room	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Shine	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Snap	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Soft	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Speed	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Step	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Tone	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Vowel	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Warmth	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Weight	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Width	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.App/DeviceCards/Instruments/BasaltPatch.cs	Wobble	# data: names of Basalt's tables, modes, shapes and macros, as the engine says them (FR-004: device parameter names stay English)
+Nota.Application/Displays/BasaltShapes.cs	Env 1	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Env 2	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Env 3	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Env 4	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Key	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Macro 1	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Macro 2	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Macro 3	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Macro 4	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Macro 5	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Macro 6	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Macro 7	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Macro 8	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Mod wheel	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Move 1	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Move 2	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Move 3	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Move 4	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Pressure	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
+Nota.Application/Displays/BasaltShapes.cs	Velocity	# data: names of Basalt's modulation sources for the assistant's tools (specs/154); the card has its own, translated
 Nota.Presentation/Devices/AuroraModulation.cs	$"→ Filter {(src == 2 ? 1 : 2)}"	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.App/DeviceCards/Instruments/AuroraInstrumentCard.cs	1 bar	# data: device parameter and value labels (FR-004)
 Nota.App/DeviceCards/Instruments/AuroraInstrumentCard.cs	Analog	# data: device parameter, port and value names and live readouts of their values (FR-004)
@@ -1860,6 +1950,7 @@ Nota.App/DeviceCards/Rack/RackCard.Chains.cs	Nota Twin	# data: device parameter,
 Nota.App/DeviceCards/Rack/RackCard.Chains.cs	Nota Volt	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.App/DeviceCards/Rack/RackCard.Chains.cs	Plug	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.App/DeviceCards/Rack/RackCard.Chains.cs	Solo chain	# data: device parameter, port and value names and live readouts of their values (FR-004)
+Nota.App/DeviceCards/Rack/RackCard.Chains.cs	Nota Basalt	# data: device identity and semantic search metadata
 Nota.App/DeviceCards/Rack/RackCard.MacroTab.cs	$"Macro {m + 1}"	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.App/DeviceCards/Rack/RackCard.MacroTab.cs	$"Pad {m.Parameter + 1}"	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.App/DeviceCards/Rack/RackCard.MacroTab.cs	Curve	# data: device parameter, port and value names and live readouts of their values (FR-004)
@@ -1931,6 +2022,7 @@ Nota.App/DeviceCards/Rack/RackCardView.Drum.cs	Pan	# data: device parameter, por
 Nota.App/DeviceCards/Rack/RackCardView.Drum.cs	empty	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.App/DeviceCards/Rack/RackCardView.Drum.cs	plural by hand: == 1 ? "empty" : "synth"	# data: a device readout or label that spells parameter words (FR-004)
 Nota.App/DeviceCards/Rack/RackCardView.Drum.cs	synth	# data: device parameter, port and value names and live readouts of their values (FR-004)
+Nota.App/DeviceCards/Rack/RackCardView.Drum.cs	Nota Basalt	# data: device identity and semantic search metadata
 Nota.App/DeviceCards/Rack/RackCardView.cs	$"Macro {m + 1}"	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.App/DeviceCards/Rack/RackCardView.cs	$"Macro · {m + 1}"	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.App/DeviceCards/Rack/RackCardView.cs	Byp	# data: device parameter, port and value names and live readouts of their values (FR-004)
@@ -2108,6 +2200,7 @@ Nota.Application/Controllers/ControlParams.cs	Nota Synth	# data: device paramete
 Nota.Application/Controllers/ControlParams.cs	Nota Twin	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.Application/Controllers/ControlParams.cs	Nota Volt	# data: device parameter, port and value names and live readouts of their values (FR-004)
 Nota.Application/Controllers/ControlParams.cs	Sampler	# data: device parameter, port and value names and live readouts of their values (FR-004)
+Nota.Application/Controllers/ControlParams.cs	Nota Basalt	# data: device identity and semantic search metadata
 Nota.Application/Editing/SectionNames.cs	Section 	# data: device parameter and value names, scale names (FR-004); instrument tool text for MCP
 Nota.Application/Editing/SnapGrid.cs	1 bar	# data: note-value names of the snap ladder; the bar steps are shown through Loc in NameOf
 Nota.Application/Editing/SnapGrid.cs	2 bars	# data: note-value names of the snap ladder; the bar steps are shown through Loc in NameOf
@@ -3123,6 +3216,17 @@ Nota.Application/Palette/BuiltinDeviceCatalog.cs	external hardware outboard midi
 Nota.Application/Palette/DeviceCategories.cs	External	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
 Nota.Application/Displays/DeviceDisplays.Instruments.cs	External	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
 Nota.Application/Displays/DeviceDisplays.Instruments.cs	NO OUTPUT	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Instruments.cs	$"Osc {o + 1} · "	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Instruments.cs	Env 1 · Attack	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Instruments.cs	Env 1 · Decay	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Instruments.cs	Env 1 · Release	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Instruments.cs	Env 1 · Sustain	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Instruments.cs	Filter 1 · Cutoff	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Instruments.cs	Filter 1 · Resonance	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Instruments.cs	Filter 1 · Type	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Instruments.cs	Mode	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Instruments.cs	Shape	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Instruments.cs	Table	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
 Nota.Application/Palette/CommandCatalog.cs	midi routing routes ports inputs outputs external overview	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
 Nota.App/PreferencesWindow.Connections.cs	Connections	# data: stable Settings page id
 Nota.App/PreferencesWindow.ThemeRegistry.cs	Appearance	# data: stable Settings page id
@@ -3254,11 +3358,18 @@ Nota.Application/Displays/DeviceDisplays.Effects.cs	Often	# data: engine paramet
 Nota.Application/Displays/DeviceDisplays.Effects.cs	Color	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
 Nota.Application/Displays/DeviceDisplays.Effects.cs	Tape	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
 Nota.App/DeviceCards/Rack/RackCardView.cs	Nota Attic	# data: device identity and semantic search metadata
+Nota.App/DeviceCards/Rack/RackCardView.cs	Nota Basalt	# data: device identity and semantic search metadata
 Nota.Application/Palette/DeviceCategories.cs	Nota Attic	# data: device identity and semantic search metadata
+Nota.Application/Palette/DeviceCategories.cs	Nota Basalt	# data: device identity and semantic search metadata
 Nota.Application/Palette/BuiltinDeviceCatalog.cs	Nota Attic	# data: device identity and semantic search metadata
 Nota.Application/Palette/BuiltinDeviceCatalog.cs	warble wobble vinyl cassette crackle	# data: device identity and semantic search metadata
-Nota.Application/Palette/BuiltinDeviceCatalog.cs	lofi vintage warm dark	# data: device identity and semantic search metadata
+Nota.Application/Palette/BuiltinDeviceCatalog.cs	lofi vintage dark	# data: device identity and semantic search metadata
 Nota.Application/Palette/BuiltinDeviceCatalog.cs	keys guitar drums	# data: device identity and semantic search metadata
 Nota.Application/Palette/BuiltinDeviceCatalog.cs	hiphop ambient	# data: device identity and semantic search metadata
+Nota.Application/Palette/BuiltinDeviceCatalog.cs	Nota Basalt	# data: device identity and semantic search metadata
+Nota.Application/Palette/BuiltinDeviceCatalog.cs	aggressive dark evolving	# data: device identity and semantic search metadata
+Nota.Application/Palette/BuiltinDeviceCatalog.cs	bass lead pluck pad	# data: device identity and semantic search metadata
+Nota.Application/Palette/BuiltinDeviceCatalog.cs	techno trap	# data: device identity and semantic search metadata
+Nota.Application/Palette/BuiltinDeviceCatalog.cs	wavetable dubstep wobble talking formant modulation macro unison feedback mpe	# data: device identity and semantic search metadata
 Nota.Application/Displays/DeviceDisplays.Effects.cs	AGE 	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
 Nota.Application/Displays/DeviceDisplays.Effects.cs	WOW 	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)

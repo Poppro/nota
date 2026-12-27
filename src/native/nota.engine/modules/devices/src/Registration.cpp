@@ -38,6 +38,7 @@
 #include "effects/utility/Utility.h"
 #include "effects/vintage/Vintage.h"
 #include "effects/vocoder/Vocoder.h"
+#include "instruments/basalt/Basalt.h"
 #include "instruments/bass/BassSynth.h"
 #include "instruments/consort/Consort.h"
 #include "instruments/flux/FluxSynth.h"
@@ -153,6 +154,7 @@ void doRegisterAll() {
     // No destination yet (specs/115): Engine::MidiRouting::setExternalMidi makes the real one.
     regInst(InstrumentKind::ExternalMidi, [] { return std::make_shared<ExternalMidi>(); });
     regInst(InstrumentKind::Custom, [] { return nota::customdevice::makeCustomInstrument(); });
+    regInst(InstrumentKind::Basalt, [] { return std::make_shared<Basalt>(); });
 
     regMidi(MidiEffectKind::Arpeggiator, [] { return std::make_shared<Arpeggiator>(); });
     regMidi(MidiEffectKind::MidiChord, [] { return std::make_shared<MidiChord>(); });

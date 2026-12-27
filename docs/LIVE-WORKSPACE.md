@@ -146,6 +146,11 @@ lists the conflicts and stops: fix them, `git add` them and `git commit`, or go 
 Then run `scripts/build.sh`, which includes the `--live-workspace` checks, and build the app with
 `scripts/bundle-mac.sh`. Updating often keeps each merge small.
 
+This fork's own devices have numbers that songs are saved with: Nota Basalt is instrument 21, which Nota
+has retired; Nota Pump and Nota Attic are effects 32 and 33, the next free ones. If an update brings
+another effect 32 or 33, the merge stops in `DeviceIds.h`: give ours new numbers there and turn the old
+ones into the new when a song or preset is loaded, or songs that use them open with the wrong device.
+
 To keep merges easy, put new work in the `*.Live*.cs` files and leave only a call or a
 `LiveDraw.On` check in Nota's own files.
 

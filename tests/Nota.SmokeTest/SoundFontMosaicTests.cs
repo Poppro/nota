@@ -145,8 +145,8 @@ internal static partial class SoundFontMosaicTests
         var vm = new BrowserViewModel(new EmptyPluginCatalog(), new EmptyPresetLibrary(), factory);
         yield return (!vm.InstrumentTree.Any(r => r.IsSoundFont),
             "SoundFont files are no longer listed in the Instruments tab");
-        yield return (!vm.InstrumentTree.Any(r => r.BuiltinKind == 21) && !Enum.IsDefined(typeof(InstrumentKind), 21),
-            "there is no separate SoundFont instrument (kind 21) any more");
+        yield return (vm.InstrumentTree.Where(r => r.BuiltinKind == 21).All(r => r.Name.EndsWith("Basalt")) && (InstrumentKind)21 == InstrumentKind.Basalt,
+            "there is no separate SoundFont instrument any more: its kind, 21, is Nota Basalt (specs/154)");
         var rows = new[]
         {
             SoundFontRows.FileItem(Path.Combine(fonts, "Sine Lead.sf2"), 0),

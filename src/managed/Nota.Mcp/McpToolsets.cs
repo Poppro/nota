@@ -16,7 +16,7 @@ internal sealed class McpToolsets
         ["session"] = [typeof(SessionTools)],
         ["mixer"] = [typeof(MixerTools)],
         ["devices"] = [typeof(DeviceInterfaceTools), typeof(DeviceTools), typeof(EffectRackTools), typeof(MidiFxTools), typeof(MidiRackTools)],
-        ["instruments"] = [typeof(InstrumentTools), typeof(DrumKitTools), typeof(MosaicTools),
+        ["instruments"] = [typeof(InstrumentTools), typeof(BasaltTools), typeof(DrumKitTools), typeof(MosaicTools),
             typeof(RackTools), typeof(RhythmTools), typeof(SampleTools), typeof(TwinTools)],
         ["library"] = [typeof(PresetTools), typeof(SampleLibraryTools)],
         ["plugins"] = [typeof(PluginTools)],

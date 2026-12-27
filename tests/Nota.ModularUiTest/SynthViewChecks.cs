@@ -21,15 +21,16 @@ internal static class SynthViewChecks
         InstrumentKind.Synth, InstrumentKind.VoltSynth, InstrumentKind.WavetableSynth, InstrumentKind.OperatorSynth, InstrumentKind.BassSynth,
         InstrumentKind.PhysicalSynth, InstrumentKind.GrainSynth, InstrumentKind.FluxSynth, InstrumentKind.RhythmMachine, InstrumentKind.Monolith,
         InstrumentKind.Pentad, InstrumentKind.Consort, InstrumentKind.Keys, InstrumentKind.Twin, InstrumentKind.PendulumSynth,
+        InstrumentKind.Basalt,
     ];
 
     private static readonly string[] Tabs =
-        ["Osc", "Osc · Mix", "Filter", "Filters", "Env", "LFO", "LFO · Delay", "Matrix", "Mod", "FX", "Seq", "Patch", "Cables", "Voice", "Voices", "Signal", "Modifiers", "Operators", "Algorithm"];
+        ["Osc", "Osc · Mix", "Filter", "Filters", "Env", "LFO", "LFO · Delay", "Matrix", "Mod", "Motion", "FX", "Seq", "Patch", "Cables", "Voice", "Voices", "Signal", "Modifiers", "Operators", "Algorithm"];
 
     // Every graph a hand can drag, by the names of its classes.
     private static readonly string[] Dragged =
     [
-        "ConsortFilterCurve", "ConsortStepGrid", "ConsortPitchLane", "ConsortPatchMatrix", "FluxVectorPad", "GrainWaveViz", "KeysPickupView",
+        "BasaltFilterView", "ConsortFilterCurve", "ConsortStepGrid", "ConsortPitchLane", "ConsortPatchMatrix", "FluxVectorPad", "GrainWaveViz", "KeysPickupView",
         "MonolithFilterCurve", "PentadFilterCurve", "RhythmHitView", "RhythmStepStrip", "SynthViz", "TwinExpressionPad", "TwinWaveView",
         "TwinFilterView", "TwinPatchMatrix", "VoltEnv", "VoltFilter", "VoltMatrix",
     ];
@@ -378,7 +379,8 @@ internal static class SynthViewChecks
     // Case 2: the tab a card was left on is its own, not the next project's.
     private static void Remembered(Action<bool, string> check, Action pump)
     {
-        foreach (var (kind, tab, mark) in new[] { (InstrumentKind.Twin, "Matrix", "TwinPatchMatrix"), (InstrumentKind.Consort, "Seq", "ConsortStepGrid"), (InstrumentKind.RhythmMachine, "FX", "ScrollViewer") })
+        foreach (var (kind, tab, mark) in new[] { (InstrumentKind.Twin, "Matrix", "TwinPatchMatrix"), (InstrumentKind.Consort, "Seq", "ConsortStepGrid"), (InstrumentKind.RhythmMachine, "FX", "ScrollViewer"),
+            (InstrumentKind.Basalt, "Filter", "BasaltFilterView") })
         {
             using var engine = new Engine();
             engine.Audio.Stop();

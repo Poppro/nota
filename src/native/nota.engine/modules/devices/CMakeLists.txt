@@ -105,6 +105,10 @@ set(NOTA_DEVICES_SOURCES
     src/instruments/twin/TwinVoice.cpp
     src/instruments/twin/TwinVoices.cpp
     src/instruments/volt/VoltSynth.cpp
+    src/instruments/basalt/Basalt.cpp
+    src/instruments/basalt/BasaltParams.cpp
+    src/instruments/basalt/BasaltTables.cpp
+    src/instruments/basalt/BasaltVoice.cpp
     src/instruments/wavetable/WavetableParams.cpp
     src/instruments/wavetable/WavetableSynth.cpp
 

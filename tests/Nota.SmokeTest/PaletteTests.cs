@@ -219,6 +219,10 @@ internal static class PaletteTests
         var reverb = Dev(2, BrowserItemKind.BuiltinEffect); var volt = Dev(6, BrowserItemKind.BuiltinInstrument);
         var aurora = Dev(5, BrowserItemKind.BuiltinInstrument);
 
+        var others = browser.InstrumentTree.Where(d => d.Kind == BrowserItemKind.BuiltinInstrument)
+            .Where(d => eng.Tracks.FindById(svc.CreateInstrumentTrack(d, 0))?.Devices.InstrumentKind != d.BuiltinKind).Select(d => d.Name).ToArray();
+        yield return (others.Length == 0, $"Every instrument in the browser makes a track with itself on it ({string.Join(", ", others)})");
+
         string Chain(int t) => string.Join(",", Enumerable.Range(0, eng.Tracks.FindById(t)?.Devices.AudioEffectCount ?? 0).Select(i => eng.Tracks.FindById(t)?.Devices.GetAudioEffectBuiltinKind(i) ?? -1));
         int Track() { int t = svc.CreateInstrumentTrack(volt, 0); svc.Insert(eq, new InsertTarget(t)); svc.Insert(delay, new InsertTarget(t)); return t; }
 

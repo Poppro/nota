@@ -35,6 +35,9 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
 - **Nota Pump** (this fork) makes a sound duck in time with the song without routing a kick: pick one of
   sixteen curves, a Length and a depth. It can also follow the hits of another track, and duck only the
   low end. Includes 16 factory presets.
+- **Nota Basalt** (this fork) is a wavetable synth for sounds that move: three oscillators, two filters and
+  effects, with envelopes, LFOs, drawn steps, phrases and eight macros to drag onto nearly any knob.
+  Includes 16 factory presets.
 - **Nota Attic** (this fork) makes a sound old: tape warble, vinyl dust, an old sampler's grit, dropouts,
   a small room and a closed-in tone, with one Age knob for all of it and a tape stop to hold. Includes
   16 factory presets.

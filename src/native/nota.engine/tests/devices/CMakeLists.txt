@@ -104,3 +104,13 @@ nota_add_catch2_test(catch2_test_devices_attic
         nota::devices
         nota::dsp
         nota::math)
+
+nota_add_catch2_test(catch2_test_devices_basalt
+    PREFIX
+        devices_basalt
+    SOURCE
+        test_devices_basalt.cpp
+    LIBRARIES
+        nota::devices
+        nota::dsp
+        nota::math)

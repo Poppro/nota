@@ -36,7 +36,7 @@ Raw units. The order is the saved layout: append only. A stage's effect is amoun
 | 29 | Close | 0…100 % | 60 | the stage’s amount: how far Highs and Lows close in |
 | 30 | Highs | 1200…16000 Hz | 5000 |  |
 | 31 | Lows | 20…500 Hz | 60 |  |
-| 32 | Bump | 0…100 % | 20 | a lift around 1 kHz |
+| 32 | Bump | 0…100 % | 20 | a lift where Highs starts to close |
 | 33 | View | 0, 1 | 0 | card size, L or S |
 
 **Telemetry** (`scopeRead`): input peak, output peak, pitch now in cents, dropout level, the tape's time in

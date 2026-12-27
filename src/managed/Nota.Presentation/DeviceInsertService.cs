@@ -177,9 +177,7 @@ public sealed class DeviceInsertService
         }
         else
         {
-            var kind = item.BuiltinKind is >= 0 and <= 20
-                ? (InstrumentKind)item.BuiltinKind
-                : InstrumentKind.Synth;
+            var kind = InstrumentKinds.Of(item.BuiltinKind);
             track = SoundFonts.AddInstrument(_tracks, kind, soundFont);
             if (item.BuiltinKind == RhythmModel.Kind && _kits is not null)
                 _kits.LoadInto(track, _history, _samples, _kits.DefaultRhythmKit, out _);

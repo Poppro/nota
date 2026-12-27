@@ -105,6 +105,14 @@ internal static partial class ValueEntry
         void Context(object? s, ContextRequestedEventArgs e)
         {
             if (e.Handled) return;
+            // A control with a menu of its own shows that one, also from its read-out; the menu takes MenuItems in.
+            if (control.ContextFlyout is { } own)
+            {
+                if (ReferenceEquals(s, control)) return;
+                e.Handled = true;
+                own.ShowAt(control);
+                return;
+            }
             e.Handled = true;
             ShowMenu(control, field, () => Open(control, field, AnchorOf(field)));
         }
@@ -357,6 +365,10 @@ internal static partial class ValueEntry
     // ---- the box -------------------------------------------------------------------------
 
     private static Action<bool>? _close;   // the open box (one at a time): close it, committing or not
+
+    /// <summary>The (first) value of an attached control; null when it is not attached.</summary>
+    public static ValueField? FieldOf(Control control)
+        => Entries.TryGetValue(control, out var en) && en.Fields() is { Count: > 0 } fs ? fs[0] : null;
 
     /// <summary>Open the box on <paramref name="field"/> of <paramref name="control"/> (the menu, Tab).</summary>
     public static void Open(Control control, ValueField field)

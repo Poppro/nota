@@ -34,6 +34,7 @@ internal sealed class InstrumentCardFactory
         [InstrumentKind.Keys] = new(new KeysInstrumentCard()),
         [InstrumentKind.Mosaic] = new(new MosaicInstrumentCard()),
         [InstrumentKind.Twin] = new(new TwinInstrumentCard()),
+        [InstrumentKind.Basalt] = new(new BasaltInstrumentCard()),
         [InstrumentKind.ExternalMidi] = new(new ExternalMidiInstrumentCard(), RequiresParameters: false),
         [InstrumentKind.Custom] = new(new CustomDevices.CustomInstrumentCard(), RequiresParameters: false),
     };

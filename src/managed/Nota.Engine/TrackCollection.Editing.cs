@@ -162,6 +162,7 @@ public sealed partial class TrackCollection
             InstrumentKind.Twin => NativeMethods.AddTwinTrack(handle),
             InstrumentKind.ExternalMidi => NativeMethods.AddExternalMidiTrack(handle),
             InstrumentKind.Custom => NativeMethods.AddCustomInstrumentTrack(handle),
+            InstrumentKind.Basalt => NativeMethods.AddBasaltTrack(handle),
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
         return NewTrack(id);
@@ -233,4 +234,11 @@ public enum InstrumentKind
     Twin = 18,
     ExternalMidi = 19,
     Custom = 20,
+    Basalt = 21,
+}
+
+public static class InstrumentKinds
+{
+    /// <summary>The kind behind a number from a project, a preset or the browser; Synth when there is none.</summary>
+    public static InstrumentKind Of(int kind) => Enum.IsDefined((InstrumentKind)kind) ? (InstrumentKind)kind : InstrumentKind.Synth;
 }

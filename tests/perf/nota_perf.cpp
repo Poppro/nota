@@ -750,6 +750,7 @@ std::string instrumentName(int kind) {
     case 17: return "Mosaic (no program)";
     case 18: return "Twin";
     case 20: return "Custom instrument (no script)";
+    case 21: return "Basalt";
     default: return "Instrument kind " + std::to_string(kind);
     }
 }

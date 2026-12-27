@@ -70,6 +70,7 @@ internal static class SustainPedalTests
             ("Nota Monolith", e => e.Tracks.AddInstrument(InstrumentKind.Monolith)),
             ("Nota Pentad", e => e.Tracks.AddInstrument(InstrumentKind.Pentad)),
             ("Nota Consort", e => e.Tracks.AddInstrument(InstrumentKind.Consort)),
+            ("Nota Basalt", e => e.Tracks.AddInstrument(InstrumentKind.Basalt)),
             ("Instrument Rack (a Synth chain)", e => { var t = e.Tracks.AddInstrument(InstrumentKind.InstrumentRack); t.Rack.AddChain(0); return t; }),
         };
         foreach (var (name, add) in melodic)

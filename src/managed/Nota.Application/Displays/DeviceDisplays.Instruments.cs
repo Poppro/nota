@@ -437,6 +437,31 @@ public static partial class DeviceDisplays
             Page("Lower A", FilterAndEnv("Lower A · Multimode Cutoff", "Lower A · Multimode Resonance", null,
                 "Lower A · AmpEnv Attack", "Lower A · AmpEnv Decay", "Lower A · AmpEnv Sustain", "Lower A · AmpEnv Release"), HzOf("Lower A · Multimode Cutoff")),
         };
+
+        d["builtin:inst:basalt"] = new[]
+        {
+            Page("Macros", KnobBars),
+            Page("Main", (c, f) =>
+            {
+                int type = c.P.Step("Filter 1 · Type", 5), mid = LedFrame.Top + 13;
+                double cutoff = c.P.N("Filter 1 · Cutoff"), reso = c.P.N("Filter 1 · Resonance");
+                f.Curve(x => Math.Clamp(mid - 20 * Math.Log10(BasaltShapes.FilterGain(type, BasaltShapes.CutoffHz(x / 60.0), cutoff, reso) + 1e-6) * 0.5, LedFrame.Top, LedFrame.Bottom), 0, 60, Widgets.Hot);
+                double a = BasaltShapes.Seconds(c.P.N("Env 1 · Attack")), dec = BasaltShapes.Seconds(c.P.N("Env 1 · Decay")), s = c.P.N("Env 1 · Sustain"), r = BasaltShapes.Seconds(c.P.N("Env 1 · Release"));
+                double held = a + dec * 1.2 + 0.15, span = held + r;
+                f.Curve(x => LedFrame.Bottom - BasaltShapes.Envelope(a, dec, s, r, false, (x - 66) / 61.0 * span, held) * (LedFrame.Bottom - LedFrame.Top), 66, 127, Widgets.Hot);
+            }, c => HzShort(BasaltShapes.CutoffHz(c.P.N("Filter 1 · Cutoff")))),
+            Page("Osc", (c, f) =>
+            {
+                for (int o = 0; o < 3; o++)
+                {
+                    string n = $"Osc {o + 1} · ";
+                    int table = c.P.Step(n + "Table", BasaltShapes.Tables), mode = c.P.Step(n + "Mode", 3), left = o * 43, mid = (LedFrame.Top + LedFrame.Bottom) / 2;
+                    double at = c.P.N(n + "Position"), shape = c.P.N(n + "Shape");
+                    f.Curve(x => mid - 16 * BasaltShapes.Wave(table, mode, Math.Min((x - left) / 40.0, 0.9999), at, shape), left, left + 40, c.P.N(n + "Level") > 0.004 ? Widgets.Hot : Widgets.Dim);
+                }
+            }),
+            Page("FX", KnobBars),
+        };
     }
 
     private static readonly string[] RhythmLabels = { "KICK", "SNR", "CLAP", "RIM", "CH", "OH", "TOM", "PERC" };

@@ -85,6 +85,12 @@
       {"name": "Macros", "params": ["Lower · Macros Macro5", "Lower · Macros Macro6", "Lower · Macros Macro7", "Lower · Macros Macro8", "Lower · Out Volume", "Lower · Voice Glide", "Arp Gate", "Sequencer Rate"]},
       {"name": "Lower A", "params": ["Lower A · Multimode Cutoff", "Lower A · Multimode Resonance", "Lower A · Ladder Cutoff", "Lower A · Ladder Resonance", "Lower A · AmpEnv Attack", "Lower A · AmpEnv Decay", "Lower A · AmpEnv Sustain", "Lower A · AmpEnv Release"]}
     ],
+    "builtin:inst:basalt": [
+      {"name": "Macros", "params": ["Macro 1", "Macro 2", "Macro 3", "Macro 4", "Macro 5", "Macro 6", "Macro 7", "Macro 8"]},
+      {"name": "Main", "params": ["Filter 1 · Cutoff", "Filter 1 · Resonance", "Filter 1 · Drive", "Path · Out", "Env 1 · Attack", "Env 1 · Decay", "Env 1 · Sustain", "Env 1 · Release"]},
+      {"name": "Osc", "params": ["Osc 1 · Position", "Osc 1 · Shape", "Osc 1 · Level", "Osc 2 · Position", "Osc 2 · Shape", "Osc 2 · Level", "Osc 3 · Position", "Osc 3 · Level"]},
+      {"name": "FX", "params": ["Insert 1 · Amount", "Insert 1 · Tone", "Insert 2 · Amount", "Insert 2 · Tone", "Space 1 · Amount", "Space 1 · Size", "Space 2 · Amount", "Space 2 · Size"]}
+    ],
     "builtin:fx:eq-8": [
       {"name": "Bands 1–4", "params": ["1 Freq", "1 Gain", "2 Freq", "2 Gain", "3 Freq", "3 Gain", "4 Freq", "4 Gain"]},
       {"name": "Bands 5–8", "params": ["5 Freq", "5 Gain", "6 Freq", "6 Gain", "7 Freq", "7 Gain", "8 Freq", "8 Gain"]},

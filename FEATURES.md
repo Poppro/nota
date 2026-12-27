@@ -1244,6 +1244,16 @@ audio effects after it keep running and keep their settings; saved with the proj
   Poly/Unison/Mono, poly unison stacks, glide, the Release switch, and **Vintage Drift**
   (seeded per-voice spread — a render is identical for the same seed, so freezing is
   exact). 40 factory presets.
+- **Nota Basalt** (21, this fork) — wavetable synth built around movement, 16 voices. Three oscillators over
+  five wavetables (Edge, Throat, Glass, Reed, Grit) with Position, Shape (Bend / Sync / Formant), Level and
+  ±24 semitones; a fourth, Cross, bends, rings or moves the one it points at; coloured noise and feedback.
+  Two filters (Low 24, Low 12, Band, High, Notch) with drive, from series to side by side. Four envelopes
+  that can loop (Env 1 is the volume) and four movers in the song's time: an LFO, sixteen drawn steps, or a
+  phrase of sixteen shapes. Eight named macros, velocity, key, mod wheel and pressure. **Drag a source onto
+  a knob to connect it** (32 connections, −100…100 %): a dashed ring shows its reach, **⌥-drag** sets the
+  depth, right-click lists, adds and removes. Two inserts (Drive / Crush / Fold), two spaces (Room / Echo /
+  Chorus), three-band EQ, 1–8 unison voices, glide, Poly / Mono, MPE. Card tabs Osc, Filter, Motion, FX.
+  16 factory presets; MCP `get_device_state`, `set_device_params`.
 - **Nota Twin** — morphing analog poly, 4–12 voices: every sound control has a **side A and a
   side B**, and **Morph** sweeps the whole sound between them, effects and modulation depths
   included. Two oscillators running triangle → saw → square with a Metal folder, sync and FM;

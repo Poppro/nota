@@ -23,13 +23,27 @@ internal sealed class CardProbe : IDisposable
         ctx.SetEffectMini(index, mini);
         var header = card.HeaderAccessory(ctx, index)!;
         Body = card.Build(ctx, index);
-        Window = new Window
-        {
-            Width = card.WidthFor(ctx, index), Height = 260,
-            Content = new StackPanel { Children = { header, new Border { Height = 238, Child = Body } } },
-        };
-        Window.Show();
+        Window = Show(header, Body, card.WidthFor(ctx, index));
         Refresh();
+    }
+
+    /// <summary>An instrument card's body, already built, under an empty header.</summary>
+    public CardProbe(Control body, double width, List<Action> refreshers, Action pump)
+    {
+        (_pump, _refreshers, Body) = (pump, refreshers, body);
+        Window = Show(new Border { Height = 22 }, body, width);
+        Refresh();
+    }
+
+    private static Window Show(Control header, Control body, double width)
+    {
+        var window = new Window
+        {
+            Width = width, Height = 260,
+            Content = new StackPanel { Children = { header, new Border { Height = 238, Child = body } } },
+        };
+        window.Show();
+        return window;
     }
 
     public Window Window { get; }

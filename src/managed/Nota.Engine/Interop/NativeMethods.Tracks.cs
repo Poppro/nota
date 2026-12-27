@@ -419,6 +419,9 @@ internal static partial class NativeMethods
     [LibraryImport(Library, EntryPoint = "nota_engine_add_twin_track")]
     internal static partial int AddTwinTrack(EngineHandle engine);
 
+    [LibraryImport(Library, EntryPoint = "nota_engine_add_basalt_track")]
+    internal static partial int AddBasaltTrack(EngineHandle engine);
+
     [LibraryImport(Library, EntryPoint = "nota_engine_add_custom_instrument_track")]
     internal static partial int AddCustomInstrumentTrack(EngineHandle engine);
 

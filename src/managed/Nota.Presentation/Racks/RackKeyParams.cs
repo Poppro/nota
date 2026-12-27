@@ -35,6 +35,7 @@ public static class RackKeyParams
         [15] = ["Filter Cutoff", "Filter Resonance", "Mixer Drive"],            // Nota Consort
         [16] = ["Resonator Bright", "Hammer Hardness", "Tremolo Depth"],        // Nota Keys
         [18] = ["Lower A · Ladder Cutoff", "Lower A · Ladder Resonance", "Lower · Morph"], // Nota Twin
+        [21] = ["Filter 1 · Cutoff", "Macro 1", "Macro 2"],                    // Nota Basalt
     };
 
     // Built-in audio effects by device kind.

@@ -947,7 +947,7 @@ public sealed class ProjectService
                 }
                 else
                 {
-                    var instKind = t.Instrument is { Kind: >= 0 and <= 20 } inst ? (InstrumentKind)inst.Kind : InstrumentKind.Synth;
+                    var instKind = InstrumentKinds.Of(t.Instrument?.Kind ?? 0);
                     track = tracks.AddInstrument(instKind);
                     // External MIDI: its saved port by uid alone (a missing one stays missing, FR-006),
                     // or its role's port — the roles are applied first (ApplyMidiOutputRoles).

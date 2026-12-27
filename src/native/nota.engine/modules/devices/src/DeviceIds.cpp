@@ -55,7 +55,7 @@ constexpr std::array<SlugEntry, 34> kAudioEffects{{
     {33, "attic"},
 }};
 
-constexpr std::array<SlugEntry, 21> kInstruments{{
+constexpr std::array<SlugEntry, 22> kInstruments{{
     {0, "synth"},
     {1, "sampler"},
     {2, "physical"},
@@ -77,6 +77,7 @@ constexpr std::array<SlugEntry, 21> kInstruments{{
     {18, "twin"},
     {19, "external-midi"},
     {20, "custom"},
+    {21, "basalt"},
 }};
 
 constexpr std::array<SlugEntry, 8> kMidiEffects{{

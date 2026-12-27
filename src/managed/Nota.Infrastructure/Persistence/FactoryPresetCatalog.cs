@@ -15,7 +15,7 @@ using Nota.Engine;
 
 namespace Nota.Infrastructure;
 
-public sealed class FactoryPresetCatalog : IFactoryPresets
+public sealed partial class FactoryPresetCatalog : IFactoryPresets
 {
     // Built-in instrument kinds: Synth 0, Physical 2, Aurora 5, Volt 6, Bass 7.
     // Built-in effect kinds: EQ 0, Compressor 1, Reverb 2, Delay 3, Utility 4.
@@ -2639,6 +2639,8 @@ public sealed class FactoryPresetCatalog : IFactoryPresets
         Fx("pump", 32, "Lows breathe", ("Lows Only", 1f), ("Split", 250f), ("Curve", 2f), ("Dry/Wet", 75f));
         Fx("pump", 32, "Follow the kick", ("Trigger", 1f), ("Curve", 1f), ("Sensitivity", 60f));
         Fx("pump", 32, "Kick only dips", ("Trigger", 1f), ("Curve", 9f), ("Length", 0f), ("Dry/Wet", 80f));
+
+        BasaltPresets();
 
         // Nota Attic (specs/153): raw units — amounts in %, Speed / Rate / Highs / Lows in Hz, Length in
         // ms, switches 0 / 1. The device's defaults are Study tape, so a preset names what it changes.
