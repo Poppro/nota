@@ -2928,7 +2928,7 @@ public sealed partial class ArrangementView : UserControl
 
     // The track header menu (spec 034), in the shared group order: header → colour and
     // height rows → naming and inputs → freeze → create / group → clipboard → delete.
-    internal MenuFlyout? BuildTrackMenu(Control anchor, int trackId)
+    internal MenuFlyout? BuildTrackMenu(Control anchor, int trackId, bool heights = true)
     {
         if (_engine is null) return null;
         var flyout = new MenuFlyout();
@@ -3036,7 +3036,7 @@ public sealed partial class ArrangementView : UserControl
 
         MenuKit.AddGroups(flyout.Items,
             new Control[] { MenuKit.Header(vm?.Name ?? "", TrackBrush(EffectiveColorIndex(_engine.Tracks, trackId)), TrackBadge(trackId)) },
-            new Control[] { TrackColourRow(one), TrackHeightRow(one) },
+            heights ? [TrackColourRow(one), TrackHeightRow(one)] : [TrackColourRow(one)],
             new Control?[] { rename, showInModular, recInput, midiInput, midiFrom }.OfType<Control>(),
             FreezeMenuItems?.Invoke(trackId),
             create,

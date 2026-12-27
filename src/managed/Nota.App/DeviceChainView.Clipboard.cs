@@ -561,6 +561,7 @@ public sealed partial class DeviceChainView
     {
         // A right-click inside the selection acts on all of it; outside, it selects that card alone.
         if (!_sel.Contains(SlotOf(kind, di))) SelectDevice(kind, di);
+        if (TopLevel.GetTopLevel(anchor) is null) anchor = this;   // selecting built the cards again: the pressed header is gone
         if (_sel.Count > 1) { ShowSelectionMenu(anchor); return; }
         var flyout = new MenuFlyout();
         string name = kind switch
@@ -577,6 +578,7 @@ public sealed partial class DeviceChainView
         };
         flyout.Items.Add(MenuKit.Header(name.Length > 0 ? name : Loc.T("device_chain.clipboard.device"), null, badge));
         flyout.Items.Add(new Separator());
+        if (LiveDraw.On) flyout.Items.Add(PowerItem(kind, di));
         header?.Invoke(flyout); CustomDevices.CustomDeviceSaveMenu.Add(flyout, CurrentDevices, _trackId, kind == ChainKind.Instrument ? -1 : di, kind == ChainKind.Midi ? 1 : 0, this, s => StatusMessage?.Invoke(s));   // each ends with its own separator
         if (kind == ChainKind.Instrument)
         {
@@ -620,6 +622,19 @@ public sealed partial class DeviceChainView
             new Control[] { GroupItem() },
             new Control[] { MenuKit.Danger(Loc.T("common.delete"), GlyphKind.Trash, DeleteSelectedDevice, MenuKit.DeleteKey, selectable) });
         flyout.ShowAt(anchor, showAtPointer: true);
+    }
+
+    // The device's on / off switch, as an item (the Live look).
+    private MenuItem PowerItem(ChainKind kind, int di)
+    {
+        int slot = kind == ChainKind.Instrument ? -1 : di;
+        bool off = CurrentDevices is { } now && (kind == ChainKind.Midi ? now.IsMidiEffectBypassed(slot) : now.IsAudioEffectBypassed(slot));
+        return MenuKit.Item(off ? Loc.T("live_menu.device_on") : Loc.T("live_menu.device_off"), GlyphKind.Bypass, () =>
+        {
+            if (CurrentDevices is not { } d) return;
+            if (kind == ChainKind.Midi) d.SetMidiEffectBypassed(slot, !off); else d.SetAudioEffectBypassed(slot, !off);
+            Rebuild(); Changed?.Invoke();
+        });
     }
 
     /// <summary>"Edit controller pages…" on a device (specs/051 FR-018): the main window opens the editor.</summary>

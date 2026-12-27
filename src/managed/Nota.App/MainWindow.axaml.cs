@@ -582,6 +582,7 @@ public partial class MainWindow : Window
         HookRecentInstruments();   // "Add track ▸ Recent" in both views' menus
         _session.SlotSelected += OnSessionSlotSelected;
         InitLocate();   // clip menus' Locate ▸ and the Files highlight (spec 092)
+        if (_session is { } grid) grid.TrackMenu = Timeline.SessionTrackMenu;
         Timeline.SessionChanged += () => { _session?.Refresh(); DropDeadEditors(); };   // M5-6; a removed track takes its editors (#530)
         MainContent.Children.Add(_session);
 

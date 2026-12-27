@@ -67,6 +67,8 @@ internal static class LiveWorkspaceChecks
         SessionView? Session() => window.GetVisualDescendants().OfType<SessionView>().FirstOrDefault(v => v.IsEffectivelyVisible);
         void Focus(Control c) { c.Focusable = true; c.Focus(); pump(); }
 
+        var menus = new LiveMenuChecks(Check, pump, Shot, Press, window, engine, tracks);
+
         // ---- views
         Shot("arrangement");
         Focus(timeline);
@@ -77,6 +79,7 @@ internal static class LiveWorkspaceChecks
         if (session is null) return ran;
         SessionLayout(Check, session, engine);
         LiveSelectionChecks.Session(Check, pump, Shot, Press, window, session, engine, tracks);
+        menus.Session(session);
         engine.Session.LaunchSlot(tracks[0], 0, 1f);
         engine.Session.LaunchSlot(tracks[2], 1, 1f);
         for (int i = 0; i < 300; i++) engine.RenderOffline(new float[1024], 512, 48000);
@@ -149,6 +152,7 @@ internal static class LiveWorkspaceChecks
         Fold(1); Fold(2); Fold(3);
         Check(Math.Abs(RowH(1) - open) < 0.6, "opened again it is as high as before");
         LiveSelectionChecks.Arrangement(Check, pump, Shot, Press, window, timeline, engine, tracks);
+        menus.Arrangement(timeline);
         var volume = (MiniFader)Field<System.Collections.IDictionary>(timeline, "_volFaders")[tracks[1].Id]!;
         engine.Tracks.FindById(tracks[1].Id)!.SetVolume(0.5f);
         timeline.UpdateMeters();
@@ -177,6 +181,7 @@ internal static class LiveWorkspaceChecks
         Check(inks.Count > 0 && inks.All(c => c.R < 90 && c.G < 90 && c.B < 90), $"a picked browser row is dark text on pale blue ({string.Join(", ", inks)})");
         Shot("browser-picked");
         list.SelectedIndex = -1;
+        menus.Browser(list);
 
         // ---- search, detail
         Press(PhysicalKey.F, Cmd);
@@ -197,10 +202,12 @@ internal static class LiveWorkspaceChecks
         Shot("arrangement-detail");
         window.GetType().GetMethod("OpenClipEditor", Any)!.Invoke(window, [tracks[2].Id, 0]);
         Shot("clip-midi");
+        menus.Notes();
         window.GetType().GetMethod("OpenAudioClipEditor", Any)!.Invoke(window, [tracks[4].Id, 0]);
         Shot("clip-audio");
         window.GetType().GetMethod("ShowDevices", Any)!.Invoke(window, [tracks[1].Id, true, false]);
         pump();
+        menus.DevicesAndBrowser();
 
         // ---- insert
         timeline.Select(tracks[1].Id, -1);
@@ -244,6 +251,7 @@ internal static class LiveWorkspaceChecks
         Press(PhysicalKey.S);
         Check(!Snap(tracks[0]).IsSoloed && !Snap(tracks[1]).IsSoloed, "and S is a note again");
         Shot("off");
+        menus.Off(timeline);
         LiveWorkspaceSwitch.Set(settings, true);
         pump();
         Check(LiveWorkspace.IsOn(settings.Current) && Grid.GetColumn(window.FindControl<Control>("ConsoleGroup")!) == 3, "switched on again, it is all back");

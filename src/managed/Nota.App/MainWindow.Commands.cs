@@ -173,7 +173,7 @@ public partial class MainWindow
 
         // ---- Piano roll: the clip open in the editor
         B("roll.randomize", () => _clipEditor?.OpenRandomize(), ClipEditorView.RequireMidiClip);
-        B("roll.quantize", () => { if (_editorRoll is { } roll) { roll.QuantizeSelection(); if (roll.SelectedNotes().Count > 0 && _vm is not null) _vm.StatusText = Loc.T("main.commands.quantized_notes"); } }, ClipEditorView.RequireMidiClip);
+        B("roll.quantize", () => { if (_editorRoll is { } roll) { roll.QuantizeSelection(); if ((roll.SelectedNotes().Count > 0 || LiveDraw.On) && _vm is not null) _vm.StatusText = Loc.T("main.commands.quantized_notes"); } }, ClipEditorView.RequireMidiClip);
         B("roll.octaveUp", () => _editorRoll?.TransposeBy(12), ClipEditorView.RequireMidiClip);
         B("roll.octaveDown", () => _editorRoll?.TransposeBy(-12), ClipEditorView.RequireMidiClip);
         B("roll.fitNotes", () => _editorRoll?.FitToNotes(), ClipEditorView.RequireMidiClip);

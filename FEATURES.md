@@ -1940,6 +1940,9 @@ audio effects after it keep running and keep their settings; saved with the proj
   **M** switching the computer MIDI keyboard. A plain drag on a lane or in a clip's body selects
   time across tracks (a clip moves by its title bar), and **Insert MIDI clip** fills it; in the Session a drag from an empty slot,
   ⇧-click or ⇧-arrows select a block of slots to copy, cut, paste, duplicate, delete or drag as one.
+  Right-click menus hold what Live's do: crop, split, reverse, loop or delete the selected time (**Delete time** closes
+  the gap on every track), quantize clips, colour Session clips and scenes, export a clip as a MIDI file, the whole
+  track menu on a Session track, note and grid menus in the piano roll.
   Switching it off restores what it replaced;
   existing installations keep their workspace. Details: `docs/LIVE-WORKSPACE.md`.
 - **Classic look** — **Look: Classic** in Preferences → Appearance wears 0.59's look over

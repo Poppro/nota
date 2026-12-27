@@ -98,8 +98,32 @@ selected it adds one bar.
 ⌘C, ⌘X, ⌘V, ⌘D and Delete act on the whole block. Clips only move to a block of slots that takes
 all of them. The square at the left of an empty slot stops the track, so start the drag right of it.
 
+## Right-click menus
+
+Nota's own menus, plus what Live has in the same place:
+
+| On | Added |
+|---|---|
+| The selected time | Split at its edges, crop, reverse, deactivate, loop, zoom, delete, **Delete time** (on every track, what follows moves up) |
+| A clip | Quantize notes, export as a MIDI file, zoom |
+| An empty lane | Select all clips, automation, show the whole song |
+| The ruler | Follow playhead, show the whole song |
+| A Session clip | Colour, quantize notes, export as a MIDI file |
+| A Session slot, the empty part | Insert scene, capture the playing clips |
+| A Session track's title | The Arrangement's track menu: input, freeze, group, copy, cut, paste, duplicate |
+| A scene | Colour |
+| A note | Quantize, copy, cut, paste, duplicate, delete |
+| The empty note grid | Paste, select all, quantize all, fold, fit |
+| A device's title bar | Turn on or off |
+| A browser row | Load |
+
+The Arrangement's and the note editor's menus also hold the **Grid** settings and **Add track**
+where Live has them. Quantize uses the note editor's Quantize step. ⌘U quantizes the selected
+notes, or the whole clip when none is selected.
+
 ## Where it differs from Live
 
+- An Arrangement clip wears its track's colour. Only Session clips and scenes have their own.
 - A click in a clip's body selects the clip. In Live it only sets the insert marker.
 - Devices are Nota's own. Live's instruments, effects, racks, packs and Max for Live are not
   here, and `.als` sets do not open.
@@ -134,6 +158,7 @@ To keep merges easy, put new work in the `*.Live*.cs` files and leave only a cal
 | Shared styles and controls | `Theme/LiveLook.axaml`, `Controls/LiveControls.cs` |
 | Control bar, window frame, key commands | `MainWindow.LiveTransport.cs`, `.LiveFrame.cs`, `.LiveKeys.cs` |
 | Views | `SessionView.Live.cs`, `ArrangementView.LiveHeaders.cs`, `.LiveKeys.cs`, `BrowserView.Live.cs` |
+| Right-click menus | `LiveMenus.cs`, `ArrangementView.LiveMenus.cs`, `SessionView.LiveMenus.cs`, `PianoRollView.LiveMenus.cs` |
 | Selecting a block of slots | `SessionView.Block.cs` |
 | The Mac app's dock icon | `assets/icons/macos/DockLive.icon` (macOS 26), `assets/icons/svg/dock-live.svg` and `assets/icons/dock-live.png` (older), `scripts/mac-icon.sh` |
 

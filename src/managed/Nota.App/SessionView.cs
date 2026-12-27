@@ -201,7 +201,7 @@ public sealed partial class SessionView : UserControl
         {
             if (!e.GetCurrentPoint(gridArea).Properties.IsRightButtonPressed) return;
             // Only on the background — a fader's right-click belongs to MIDI Learn.
-            if (e.Source is not (Panel or Border or Avalonia.Controls.Presenters.ScrollContentPresenter or ScrollViewer or BlankCell)) return;
+            if (e.Source is not (Panel or Border or Avalonia.Controls.Presenters.ScrollContentPresenter or ScrollViewer or BlankCell or LiveFiller)) return;
             e.Handled = true;
             ShowAddTrackMenu(gridArea, -1);
         };

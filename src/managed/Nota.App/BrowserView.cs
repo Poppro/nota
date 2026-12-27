@@ -1704,7 +1704,7 @@ public sealed partial class BrowserView : UserControl
     // The row's menu with the item named at the top (spec 034).
     private MenuFlyout? BuildContextMenu(BrowserItem item)
     {
-        var flyout = BuildContextMenuItems(item);
+        var flyout = WithLoadItem(item, BuildContextMenuItems(item));
         if (flyout is null || flyout.Items.Count == 0) return flyout;
         flyout.Items.Insert(0, MenuKit.Header(item.Name, null, ItemKindLabel(item)));
         flyout.Items.Insert(1, new Separator());

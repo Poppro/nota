@@ -1211,6 +1211,7 @@ public sealed partial class SessionView
                 new Control[] { MenuKit.Item(Loc.T("common.paste"), GlyphKind.Paste, () => PasteSelection(), MenuKit.PasteKey, CanPaste) },
                 new Control[] { AddTrackSubmenu(c.TrackId) });
         }
+        AddLiveSlotItems(f, track, scene, filled, c.IsInstrument);
         f.ShowAt(anchor, showAtPointer: true);
     }
 
@@ -1246,6 +1247,7 @@ public sealed partial class SessionView
             f.Items.Add(MenuKit.Caption(Loc.T("common.recent")));
             foreach (var mi in recent) f.Items.Add(mi);
         }
+        if (_live && anchorTrackId < 0) MenuKit.AddGroups(f.Items, SceneItems());
         f.ShowAt(anchor, showAtPointer: true);
     }
 
@@ -1262,6 +1264,7 @@ public sealed partial class SessionView
             f.ShowAt(anchor, showAtPointer: true);
             return;
         }
+        if (_live && TrackMenu?.Invoke(anchor, c.TrackId) is { } menu) { menu.ShowAt(anchor, showAtPointer: true); return; }
         if (_engine.Tracks.FindById(c.TrackId) is not { } track) return;
         int pos = NavCols.FindIndex(x => x.TrackId == c.TrackId);
         f.FlyoutPresenterClasses.Add("rows");
@@ -1327,6 +1330,7 @@ public sealed partial class SessionView
             },
             MenuKit.ClipboardGroup(null, null, () => PasteSelection(), () => DuplicateSelection(), ClipTransfer.FromArrangement(_engine.Tracks)),
             new Control[] { MenuKit.Danger(Loc.T("session.grid.delete_scene"), GlyphKind.Trash, () => DeleteSelection(), MenuKit.DeleteKey, _sceneCount > 1) });
+        AddLiveSceneItems(f, scene);
         f.ShowAt(anchor, showAtPointer: true);
     }
 }

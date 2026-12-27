@@ -28,7 +28,8 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
   the **Live** look with its **Live Dark** and **Live Light** themes, Live's layout of the control
   bar, browser, Session, Arrangement and clip editor, and Live's keys, with the computer MIDI
   keyboard as a switch (**M**). A drag selects time across tracks in the Arrangement and a block
-  of slots in the Session. Preferences → Appearance → **Live-style workspace** switches it
+  of slots in the Session. Right-click menus hold what Live's do, from cropping or deleting the
+  selected time to exporting a clip as a MIDI file. Preferences → Appearance → **Live-style workspace** switches it
   off and brings your own look, layout and keys back. The Mac app has its own dock icon.
   See `docs/LIVE-WORKSPACE.md`.
 - **Nota Transient** shapes the attack and the sustain of a sound without a threshold, so it
@@ -103,6 +104,8 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
 
 ### Fixed
 
+- **Right-click on a device** that is not selected opens its menu at once. The first click only
+  selected the device.
 - **MIDI effects and racks** (#1247). **Esc** takes back a drag in Arp's Groove lanes, on a chord's shifts, on a
   rack's zones and ranges and on a macro's range, and leaves no undo step, also after a rack's sliders. Arp no
   longer keeps a step lit without its device. Each Drum Rack keeps its own view and bank, and a new project no

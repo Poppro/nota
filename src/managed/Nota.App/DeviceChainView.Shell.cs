@@ -483,7 +483,7 @@ public sealed partial class DeviceChainView
             if (s.Kind == ChainKind.Effect && _tracks.FindById(_trackId)?.Devices.GetAudioEffectBuiltinKind(di) == CustomDevices.CustomDeviceBody.Kind)
             {
                 var script = new MenuItem { Header = Loc.T("custom.card.edit_script"), Icon = MenuKit.Icon(GlyphKind.Edit) };
-                script.Click += (_, _) => CustomDevices.CustomDeviceBody.Open(_tracks, App.Services?.GetService(typeof(Nota.Engine.CustomDevices)) as Nota.Engine.CustomDevices, _trackId, di, headerBar, () => { Rebuild(); Changed?.Invoke(); });
+                script.Click += (_, _) => CustomDevices.CustomDeviceBody.Open(_tracks, App.Services?.GetService(typeof(Nota.Engine.CustomDevices)) as Nota.Engine.CustomDevices, _trackId, di, this, () => { Rebuild(); Changed?.Invoke(); });
                 flyout.Items.Add(script);
             }
             // This device's page in the user manual (a plug-in gets the plug-ins page).
@@ -496,7 +496,7 @@ public sealed partial class DeviceChainView
                     ChainKind.Midi => CurrentDevices?.GetMidiEffectKind(di) ?? 0,
                     _ => CurrentDevices?.GetAudioEffectBuiltinKind(di) ?? 0,
                 };
-                NotaDocs.Open(headerBar, NotaDocs.DevicePage(s.Kind, kind));
+                NotaDocs.Open(this, NotaDocs.DevicePage(s.Kind, kind));
             };
             flyout.Items.Add(docs);
             var fold = new MenuItem { Header = Loc.T("device_chain.shell.fold") };   // the header's double-click, findable

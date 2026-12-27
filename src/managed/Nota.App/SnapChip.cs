@@ -128,7 +128,9 @@ internal sealed class SnapChip
 
     /// <summary>The grid menu's items — the chip's own menu, and the Grid submenu of the
     /// transport bar's ⋯ menu when the chip is shed (#520).</summary>
-    public List<Control> BuildItems()
+    public List<Control> BuildItems() => MenuItems(_kind);
+
+    internal static List<Control> MenuItems(EditorKind _kind)
     {
         var s = Grids.Get(_kind);
         var f = new List<Control>();

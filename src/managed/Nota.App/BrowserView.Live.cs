@@ -11,6 +11,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Nota.Application;
 using Nota.Application.Localization;
+using Nota.Presentation;
 
 namespace Nota.App;
 
@@ -88,5 +89,17 @@ public sealed partial class BrowserView
         foreach (var tab in _iconRailOnly) ((Border)tab).BorderThickness = new Thickness(0, _live ? 0 : 1, 0, 0);
         foreach (var tab in _tabs)
             ((Grid)tab.Child!).Children[0].HorizontalAlignment = named ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+    }
+
+    // The Live look: a row that loads by double-click says so in its menu too.
+    private MenuFlyout? WithLoadItem(BrowserItem item, MenuFlyout? menu)
+    {
+        bool loads = item.Kind is BrowserItemKind.BuiltinInstrument or BrowserItemKind.PluginInstrument or BrowserItemKind.BuiltinEffect or BrowserItemKind.PluginEffect
+            or BrowserItemKind.BuiltinMidiEffect or BrowserItemKind.Sample or BrowserItemKind.MidiFile or BrowserItemKind.Preset;
+        if (!_live || !loads) return menu;
+        menu ??= new MenuFlyout();
+        menu.Items.Insert(0, MenuKit.Item(Loc.T("live_menu.load"), GlyphKind.Plus, () => { DismissPreview(); ItemActivated?.Invoke(item, Avalonia.Input.KeyModifiers.None); }));
+        if (menu.Items.Count > 1) menu.Items.Insert(1, new Separator());
+        return menu;
     }
 }

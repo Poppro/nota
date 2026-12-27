@@ -1306,6 +1306,7 @@ public sealed partial class ArrangementView
                 flyout.Items.Add(dupTime);
                 flyout.Items.Add(silence);
             }
+            _o.AddLiveLaneItems(flyout, trackId, inRange);
             flyout.ShowAt(this, showAtPointer: true);
         }
 
@@ -1480,6 +1481,7 @@ public sealed partial class ArrangementView
 
             MenuKit.AddGroups(flyout.Items, new Control[] { header }, new Control[] { rename }, locate, edits, audio, session,
                               clipboard, new Control[] { del });
+            _o.AddLiveClipItems(flyout, trackId, clip, EnsureSelected);
             return flyout;
         }
 

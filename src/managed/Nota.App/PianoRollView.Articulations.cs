@@ -179,6 +179,7 @@ public sealed partial class PianoRollView
         if (map is null || targets.Count == 0)
         {
             flyout.Items.Add(MenuKit.Item(map is null ? Loc.T("articulations.menu.no_map") : Loc.T("articulations.menu.locked"), enabled: false));
+            AddLiveNoteItems(flyout);
             flyout.ShowAt(anchor, showAtPointer: true);
             return;
         }
@@ -201,6 +202,7 @@ public sealed partial class PianoRollView
         sub.Items.Add(MenuKit.Item(missing ? Loc.T("articulations.menu.clear_missing") : Loc.T("articulations.menu.clear"),
             click: () => { if (StillHeld(held) is { } now) SetArticulation(now, 0); }, enabled: ids.Any(i => i != 0)));
         flyout.Items.Add(sub);
+        AddLiveNoteItems(flyout);
         flyout.ShowAt(anchor, showAtPointer: true);
     }
 

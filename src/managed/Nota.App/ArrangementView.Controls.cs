@@ -144,6 +144,13 @@ public sealed partial class ArrangementView
             flyout.Items.Add(sel);
             flyout.Items.Add(new Separator());
             flyout.Items.Add(clear);
+            if (_o.LiveHeaders)
+                MenuKit.AddGroups(flyout.Items,
+                    [
+                        LiveMenus.Command(this, Loc.T("commands.follow_playhead"), GlyphKind.Follow, "view.follow"),
+                        LiveMenus.Command(this, Loc.T("commands.fit_width"), GlyphKind.Search, "view.fitWidth"),
+                        LiveMenus.Grid(EditorKind.Arrangement),
+                    ]);
             flyout.ShowAt(this, showAtPointer: true);
         }
 

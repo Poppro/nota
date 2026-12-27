@@ -1458,9 +1458,10 @@ public sealed partial class PianoRollView : UserControl
 
     private void Quantize(double strength, bool selectedOnly)
     {
-        if (selectedOnly && _selection.Count == 0) return;
+        bool needsNotes = selectedOnly && !LiveDraw.On;   // the Live look: with none selected, the clip's notes
+        if (needsNotes && _selection.Count == 0) return;
         SettlePlacement();
-        if (selectedOnly && _selection.Count == 0) return;
+        if (needsNotes && _selection.Count == 0) return;
         double qStep = Grids.Quantize.Beats(_beatsPerBar);
         bool selected = _selection.Count > 0;
         bool changed = false;
@@ -2970,6 +2971,7 @@ public sealed partial class PianoRollView : UserControl
             {
                 if (ToolRightPress(e)) return;
                 int rhit = HitTest(e.GetPosition(this), out _);
+                if (rhit < 0 && LiveDraw.On) { _o.LiveGridMenu().ShowAt(this, showAtPointer: true); e.Handled = true; }
                 if (rhit < 0) return;
                 // A pending paste / drawn note lands first (settling can cut or remove notes): hit again.
                 if (!_o._selection.Contains(rhit) && _o.SettlePlacement()) rhit = HitTest(e.GetPosition(this), out _);
