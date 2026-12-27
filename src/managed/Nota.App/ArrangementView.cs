@@ -542,6 +542,7 @@ public sealed partial class ArrangementView : UserControl
         island.BindResource(Border.BorderBrushProperty, "Brush.BorderDefault");
         Content = island;
         AddHandler(PointerWheelChangedEvent, OnTrackZoomWheel, RoutingStrategies.Tunnel);
+        WheelInput.OnPinch(this, OnPinch);
         DetachedFromVisualTree += (_, _) => StopTrackZoom();
     }
 

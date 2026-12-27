@@ -841,6 +841,7 @@ public sealed class AudioClipEditorView : UserControl
         public Control PlayheadLayer { get; }
         public WaveformView()
         {
+            WheelInput.OnPinch(this, (e, factor) => { ZoomAt(factor, e.GetPosition(this).X); return true; });
             PlayheadLayer = new PlayheadOverlay(this);
             Envelope = new ClipEnvelopeEditor(this, EnvFrame)
             {
@@ -1397,18 +1398,28 @@ public sealed class AudioClipEditorView : UserControl
             if (_markers.IsInner(h)) { _drag = h; Hold(e); }
         }
 
-        // Wheel scrolls the clip horizontally; ⌘/Ctrl+wheel zooms toward the cursor.
+        // Zoom with the point at x kept where it is (view space).
+        private void ZoomAt(double factor, double x)
+        {
+            double anchor = XToFracView(x, Bounds.Width);
+            double old = _zoom;
+            _zoom = Math.Clamp(_zoom * factor, 1.0, MaxZoom);
+            if (Math.Abs(_zoom - old) < 1e-9) return;
+            _scrollFrac = Math.Clamp(anchor - (anchor - _scrollFrac) * (old / _zoom), 0, MaxScrollFrac);
+            ViewChanged?.Invoke();
+            Redraw();
+        }
+
+        // Wheel scrolls the clip horizontally; ⌘/Ctrl+wheel and a pinch zoom toward the cursor.
         protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
         {
             double w = Bounds.Width;
             var mods = e.KeyModifiers;
             if ((mods & (KeyModifiers.Control | KeyModifiers.Meta)) != 0)
             {
-                double anchor = XToFracView(e.GetPosition(this).X, w);      // keep the point under the cursor fixed (view space)
-                double old = _zoom;
-                _zoom = Math.Clamp(_zoom * WheelInput.ZoomFactor(e.Delta.Y, 1.2), 1.0, MaxZoom);
-                if (Math.Abs(_zoom - old) < 1e-9) { e.Handled = true; return; }
-                _scrollFrac = Math.Clamp(anchor - (anchor - _scrollFrac) * (old / _zoom), 0, MaxScrollFrac);
+                ZoomAt(WheelInput.ZoomFactor(e.Delta.Y, 1.2), e.GetPosition(this).X);
+                e.Handled = true;
+                return;
             }
             else
             {

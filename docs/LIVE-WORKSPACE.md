@@ -75,6 +75,17 @@ On Windows and Linux, ⌘ is Ctrl and ⌥ is Alt.
 
 With the computer MIDI keyboard on, letters play notes and come before the shortcuts above.
 
+## Zooming with the trackpad and the mouse
+
+| | In the Arrangement | In the note editor |
+|---|---|---|
+| Pinch, or ⌘ and scroll | Zooms time around the pointer | The same |
+| ⌥ and pinch | Zooms the track heights, over a header only that track | Zooms the rows |
+| ⌥ and scroll | The same as ⌥ and pinch | Scrolls (⌥⌘ and scroll zooms the rows) |
+
+A pinch works over the tracks, their headers, the overview and the rulers. It also zooms an audio
+clip's waveform and the Modular view.
+
 ## Selecting with the mouse
 
 | In the Arrangement | Does |

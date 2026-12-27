@@ -419,6 +419,12 @@ public partial class MainWindow
     private bool TryCommandKey(KeyEventArgs e)
     {
         if (KeyTokens.Chord(e) is not { } chord || Keys.Claimed(e)) return false;
+        // On many layouts + is ⇧ and the = key: it answers as that key where ⇧= has no command of its own.
+        return TryCommandKey(e, chord) || chord == Shortcut.Shift("=") && TryCommandKey(e, Shortcut.None("="));
+    }
+
+    private bool TryCommandKey(KeyEventArgs e, Shortcut chord)
+    {
         var focus = ScopeOf(e.Source);
         foreach (var a in Keys.Bindings.Actions)
         {

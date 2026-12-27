@@ -176,7 +176,7 @@ public sealed partial class ArrangementView
 
         private double SpanBeats => _o.OverviewSpan;
         private double BeatToX(double beat) => beat / SpanBeats * Bounds.Width;
-        private double BeatAt(double x) => Math.Max(0, x / Math.Max(1, Bounds.Width) * SpanBeats);
+        internal double BeatAt(double x) => Math.Max(0, x / Math.Max(1, Bounds.Width) * SpanBeats);
 
         // ---- input ---------------------------------------------------------
 

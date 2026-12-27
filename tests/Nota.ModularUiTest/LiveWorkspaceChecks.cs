@@ -141,6 +141,7 @@ internal static class LiveWorkspaceChecks
         Check(Math.Abs(Ppb(timeline) - ppb) < 0.01, "X goes back");
         Press(PhysicalKey.H);
         Shot("arrangement-fit-height");
+        TrackpadZoomChecks.Arrangement(Check, pump, Press, window, timeline);
 
         // ---- track headers: folded to one row and open again, wired as Nota's own
         void Fold(int i) { timeline.GetType().GetMethod("FoldRow", Any)!.Invoke(timeline, [tracks[i].Id]); pump(); }
@@ -202,9 +203,11 @@ internal static class LiveWorkspaceChecks
         Shot("arrangement-detail");
         window.GetType().GetMethod("OpenClipEditor", Any)!.Invoke(window, [tracks[2].Id, 0]);
         Shot("clip-midi");
+        TrackpadZoomChecks.Notes(Check, pump, window);
         menus.Notes();
         window.GetType().GetMethod("OpenAudioClipEditor", Any)!.Invoke(window, [tracks[4].Id, 0]);
         Shot("clip-audio");
+        TrackpadZoomChecks.Audio(Check, pump, window);
         window.GetType().GetMethod("ShowDevices", Any)!.Invoke(window, [tracks[1].Id, true, false]);
         pump();
         menus.DevicesAndBrowser();

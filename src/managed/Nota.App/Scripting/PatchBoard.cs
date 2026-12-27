@@ -84,6 +84,7 @@ internal sealed class PatchBoard : Panel
         PointerReleased += OnReleased;
         KeyDown += OnKey;
         PointerWheelChanged += OnWheel;
+        WheelInput.OnPinch(this, (e, factor) => { ZoomAt(_zoom * factor, e.GetPosition(this)); return true; });
     }
 
     /// <summary>The pan or zoom changed, or the boxes did (the map follows).</summary>

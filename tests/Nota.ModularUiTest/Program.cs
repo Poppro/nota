@@ -2302,9 +2302,17 @@ static class CardChecks
             && !c.GetVisualAncestors().OfType<Control>().Any(a => MidiLearn.GetBinding(a) is not null));
         check(plain is null || !view.TryLinkAtControl(plain, lfo), "a control that drives nothing doesn't link (the picker opens instead)");
 
+        var win = (Window)TopLevel.GetTopLevel(view)!;
+        double Scale() => (double)typeof(ModularView).GetField("_scale", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(view)!;
+        double scale = Scale();
+        TrackpadZoomChecks.Pinch(win, pump, view.TranslatePoint(new Point(300, 300), win)!.Value, -0.3);
+        check(Scale() < scale * 0.85, $"a pinch zooms the canvas ({scale:0.00} → {Scale():0.00})");
+        typeof(ModularView).GetMethod("ZoomAround", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .Invoke(view, new object[] { view.TranslatePoint(new Point(300, 300), (Visual)typeof(ModularView).GetField("_viewport", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(view)!)!.Value, scale / Scale() });
+        pump();
+
         // A real cable drag with the mouse, on a zoomed canvas: from the LFO's CV out onto the
         // card's Release knob — the drop links it and no picker opens.
-        var win = (Window)TopLevel.GetTopLevel(view)!;
         typeof(ModularView).GetMethod("ZoomAround", BindingFlags.NonPublic | BindingFlags.Instance)!
             .Invoke(view, new object[] { new Point(300, 300), 0.8 });
         pump();

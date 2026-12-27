@@ -113,6 +113,10 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
 
 ### Fixed
 
+- **Pinch to zoom on a Mac trackpad** (this fork). A pinch over the Arrangement did nothing. It now zooms time
+  around the pointer there, in the note editor, on an audio clip's waveform and in the Modular view. ⌥ and a
+  pinch zooms the track heights, or the rows of the note editor. In the Live-style workspace ⌥ and a scroll
+  zooms the track heights too, and **+** zooms in when it is typed with ⇧ or on the number pad.
 - **Audio takes land on the beat on macOS**. A take is moved earlier by the delay macOS reports for the
   input and the output; until now that was counted as zero on a Mac. Loop takes are corrected too, on
   every system: each pass used to land late by the whole round trip.

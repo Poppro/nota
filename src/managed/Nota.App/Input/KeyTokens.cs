@@ -23,6 +23,7 @@ public static class KeyTokens
         [Key.OemComma] = ",", [Key.OemPeriod] = ".", [Key.OemQuestion] = "/", [Key.OemSemicolon] = ";",
         [Key.OemQuotes] = "'", [Key.OemOpenBrackets] = "[", [Key.OemCloseBrackets] = "]", [Key.OemPipe] = "\\",
         [Key.OemBackslash] = "\\", [Key.OemMinus] = "-", [Key.OemPlus] = "=", [Key.OemTilde] = "`",
+        [Key.Add] = "=", [Key.Subtract] = "-",   // the number pad's, after the main row's so those win in reverse
     };
 
     private static readonly Dictionary<string, Key> Reverse = BuildReverse();

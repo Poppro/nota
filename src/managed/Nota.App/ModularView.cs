@@ -250,6 +250,7 @@ public sealed partial class ModularView : UserControl
         // On macOS the button-up can come after a lost pointer, and it goes first.
         _viewport.PointerCaptureLost += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => { _panning = false; CancelCable(); });
         _viewport.PointerWheelChanged += OnWheel;
+        WheelInput.OnPinch(_viewport, (e, factor) => { ZoomAround(e.GetPosition(_viewport), factor); return true; });
         _viewport.PointerMoved += (_, e) => _pointerInViewport = e.GetPosition(_viewport);
         _viewport.PointerExited += (_, _) => _pointerInViewport = null;
         Focusable = true;

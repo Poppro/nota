@@ -56,6 +56,8 @@ public static class ShortcutLayout
                 F(Loc.T("preferences.arrangement_clip_slip_drag"), Loc.T("preferences.arrangement_clip_slip_drag_help")),
                 F(Loc.T("preferences.arrangement_midi_stretch_drag"), Loc.T("preferences.arrangement_midi_stretch_drag_help")),
                 F(Loc.T("preferences.arrangement_track_zoom_wheel"), Loc.T("preferences.zoom_arrangement_track_heights")),
+                F(Loc.T("preferences.pinch"), Loc.T("preferences.zoom_time_trackpad")),
+                F(Loc.T("preferences.alt_pinch"), Loc.T("preferences.zoom_tracks_trackpad")),
                 F("⇧-click   ⌘-click", Loc.T("preferences.select_a_range_of_tracks")),
                 F(Loc.T("keys.fixed.auto_range_drag"), Loc.T("keys.fixed.auto_range_drag_action")),
             ],
@@ -106,7 +108,8 @@ public static class ShortcutLayout
                 F(Loc.T("preferences.cmd_alt_wheel"), Loc.T("preferences.zoom_rows_vertical_zoom")),
                 F(Loc.T("preferences.click_a_key"), Loc.T("preferences.play_it_on_the_tracks")),
                 F(Loc.T("preferences.drag_on_the_keys"), Loc.T("preferences.zoom_rows_down_taller_up")),
-                F("⌥ + pinch", Loc.T("preferences.zoom_rows_trackpad")),
+                F(Loc.T("preferences.pinch"), Loc.T("preferences.zoom_time_trackpad")),
+                F(Loc.T("preferences.alt_pinch"), Loc.T("preferences.zoom_rows_trackpad")),
             ],
             [tools] =
             [

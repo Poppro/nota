@@ -247,11 +247,28 @@ public sealed partial class ArrangementView
 
     private void OnTrackZoomWheel(object? sender, PointerWheelEventArgs e)
     {
+        // ⌘⌥ + wheel, and in the Live-style workspace ⌥ + wheel as Live has it.
         var mods = e.KeyModifiers;
-        if (!IsPrimaryDown(mods) || (mods & (KeyModifiers.Alt | KeyModifiers.Shift)) != KeyModifiers.Alt
+        if (!(IsPrimaryDown(mods) || LiveDraw.On) || (mods & (KeyModifiers.Alt | KeyModifiers.Shift)) != KeyModifiers.Alt
             || !WheelInput.IsVertical(e)) return;
 
         e.Handled = true;
+        ZoomTracksUnder(e, WheelInput.ZoomFactor(e.Delta.Y, 1.25));
+    }
+
+    // A pinch on a trackpad: time around the pointer, or with ⌥ the track heights. One handler for
+    // the lanes, the headers and the strips above them, so it works wherever the pointer is.
+    private bool OnPinch(PointerDeltaEventArgs e, double factor)
+    {
+        if ((e.KeyModifiers & KeyModifiers.Alt) != 0) ZoomTracksUnder(e, factor);
+        else if (ReferenceEquals(e.Source, _overview)) ZoomAtBeat(factor, _overview.BeatAt(e.GetPosition(_overview).X));
+        else ZoomAtBeat(factor, XToBeat(Math.Clamp(e.GetPosition(_lanes).X, 0, Math.Max(0, _lanes.Bounds.Width))));
+        return true;
+    }
+
+    // Over a header its track, elsewhere every track, around the pointer.
+    private void ZoomTracksUnder(PointerEventArgs e, double scale)
+    {
         if (_tracks.Count == 0 || _rowResizing) return;
         double viewportY = e.GetPosition(_scroller).Y;
         double laneY = e.GetPosition(_lanes).Y;
@@ -266,7 +283,7 @@ public sealed partial class ArrangementView
         double viewportAnchor = Math.Clamp(viewportY, 0, _scroller.Viewport.Height);
         double anchorY = Math.Clamp(laneY + viewportAnchor - viewportY, 0, Math.BitDecrement(RowsHeight));
         int anchorRow = RowAtY(anchorY);
-        ZoomTrackHeights(ids, anchorRow, anchorY, viewportY + anchorY - laneY, WheelInput.ZoomFactor(e.Delta.Y, 1.25));
+        ZoomTrackHeights(ids, anchorRow, anchorY, viewportY + anchorY - laneY, scale);
     }
 
     private void ZoomTrackHeights(IEnumerable<int> ids, int row, double laneY, double pointerY, double scale)

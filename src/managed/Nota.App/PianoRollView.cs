@@ -456,6 +456,7 @@ public sealed partial class PianoRollView : UserControl
     {
         AddHandler(PointerPressedEvent, (_, e) => _navigationPointer = e.Pointer,
             Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        WheelInput.OnPinch(this, Pinch);
         // Clip the horizontally-scrolling lanes to their own column so notes / beat marks
         // scrolled past the left edge don't bleed over the fixed keyboard + label gutter.
         _ruler = new RulerLane(this) { ClipToBounds = true };
@@ -2001,6 +2002,14 @@ public sealed partial class PianoRollView : UserControl
         e.Handled = true;
     }
 
+    // A pinch on a trackpad zooms time around the pointer, with ⌥ the rows; also over the envelope overlay, which lies in the roll.
+    private bool Pinch(PointerDeltaEventArgs e, double factor)
+    {
+        if ((e.KeyModifiers & KeyModifiers.Alt) != 0) ZoomRowsAt(factor, e.GetPosition(_bodyScroll).Y);
+        else ZoomAt(factor, XToBeat(Math.Clamp(e.GetPosition(_gridControl).X, 0, Math.Max(0, _gridControl.Bounds.Width))));
+        return true;
+    }
+
     /// <summary>Darkens everything outside the open clips and marks each covered stretch's
     /// edges with a line.</summary>
     private void DrawOutsideClip(DrawingContext ctx, double w, double h)
@@ -2697,13 +2706,6 @@ public sealed partial class PianoRollView : UserControl
                 _o.StopAudition();
                 _o.SettlePlacement();
             };
-            // ⌥+pinch on a trackpad zooms rows (raised by the macOS backend; elsewhere never).
-            AddHandler(PointerTouchPadGestureMagnifyEvent, (_, e) =>
-            {
-                if ((e.KeyModifiers & KeyModifiers.Alt) == 0) return;
-                _o.ZoomRowsAt(1 + e.Delta.X, e.GetPosition(_o._bodyScroll).Y);
-                e.Handled = true;
-            });
         }
 
         private double Ppb => _o.PixelsPerBeat;

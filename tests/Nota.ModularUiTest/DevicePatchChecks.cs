@@ -147,6 +147,11 @@ internal static class DevicePatchChecks
         var p0 = board.ToPatch(new Avalonia.Point(200, 100));
         var p1 = board.ToPatch(new Avalonia.Point(300, 100));
         check(Math.Abs(p1.X - p0.X - 50) < 1e-6, $"at 200 % a board pixel is half a patch pixel ({p1.X - p0.X})");
+        var middle = new Avalonia.Point(board.Bounds.Width / 2, board.Bounds.Height / 2);
+        var under = board.ToPatch(middle);
+        TrackpadZoomChecks.Pinch(window, pump, board.TranslatePoint(middle, window)!.Value, -0.4);
+        var still = board.ToPatch(middle);
+        check(board.Zoom < 1.5 && Math.Abs(still.X - under.X) + Math.Abs(still.Y - under.Y) < 1e-6, $"a pinch zooms the board around the pointer (2.00 → {board.Zoom:0.00})");
         board.Fit();
         pump();
         check(board.Zoom <= 1.25 && board.Extents().All(b => board.Viewport.Contains(b.Box)), "Fit shows every box");

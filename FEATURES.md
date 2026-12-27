@@ -201,6 +201,7 @@ own window — see
   clips it crosses; with ⇧ it selects a time range.
   Command+Option (Ctrl+Alt on Windows and Linux) plus the mouse wheel resizes a track
   when the pointer is over its header, or scales all tracks elsewhere in Arrangement.
+  On a Mac trackpad a pinch zooms time around the pointer and ⌥ + pinch the track heights.
   - **Sections** — a lane between the Overview and the ruler names spans of the song
     (Intro, Verse, Drop). Drag the empty lane to mark one, click it to jump the playhead
     there, double-click to rename, ⌥-drag its body to move the marker alone and drag its
@@ -579,7 +580,7 @@ own window — see
     notes, or the pitches in use when no scale is set. On a Drum Rack it keeps one row per pad,
     named after it. A pitch that holds a note always keeps its row, and ↑/↓ and drags move
     between the visible rows. Saved per track.
-  - Ctrl+wheel (⌘+wheel on macOS) zooms time around the pointer. Horizontal panning can bring either clip boundary to the center of the editor. Space outside the clip is shaded, with a line at each boundary.
+  - Ctrl+wheel (⌘+wheel on macOS) or a pinch on a Mac trackpad zooms time around the pointer. Horizontal panning can bring either clip boundary to the center of the editor. Space outside the clip is shaded, with a line at each boundary.
   - **Vertical zoom**: rows from 6 to 36 px (all 88 keys fit at the smallest) with
     ⌘⌥ + wheel (Ctrl + Alt on Windows / Linux), a drag on the keys (down taller, up
     shorter) or ⌥ + pinch on a trackpad, keeping the pitch under the pointer in place.

@@ -44,6 +44,15 @@ internal static class WheelInput
     public static double ZoomFactor(double delta, double perNotch)
         => Math.Pow(perNotch, Notches(delta));
 
+    /// <summary>Answer a trackpad pinch over <paramref name="view"/>. macOS reports a pinch as a run of
+    /// small steps, each the fraction the fingers spread by: <paramref name="zoom"/> gets the factor for
+    /// one step and says whether it took it. Other systems send a pinch as Ctrl + wheel.</summary>
+    public static void OnPinch(InputElement view, Func<PointerDeltaEventArgs, double, bool> zoom)
+        => view.AddHandler(InputElement.PointerTouchPadGestureMagnifyEvent, (_, e) =>
+        {
+            if (!e.Handled && zoom(e, Math.Clamp(1 + e.Delta.X, 0.5, 2))) e.Handled = true;
+        });
+
     /// <summary>The wheel is mostly vertical — a control may take it as an adjustment. A sideways
     /// (or mostly sideways) swipe is someone scrolling the view the control sits in: leave it
     /// unhandled so it reaches that view's scroller (#262).</summary>
