@@ -21,6 +21,9 @@ class NOTA_IO_API IAudioInputStream {
     virtual bool isRunning() const = 0;
     virtual double sampleRate() const = 0;
     virtual int32_t channelCount() const = 0;
+    /// How late a captured frame arrives, in frames of this stream's own rate; 0 when the backend doesn't know
+    /// or the output stream already reports it (a coupled stream).
+    virtual int32_t latencyFrames() const { return 0; }
     virtual std::string channelName(int32_t index) const = 0;
 };
 

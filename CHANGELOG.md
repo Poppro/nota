@@ -113,6 +113,9 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
 
 ### Fixed
 
+- **Audio takes land on the beat on macOS**. A take is moved earlier by the delay macOS reports for the
+  input and the output; until now that was counted as zero on a Mac. Loop takes are corrected too, on
+  every system: each pass used to land late by the whole round trip.
 - **Right-click on a device** that is not selected opens its menu at once. The first click only
   selected the device.
 - **MIDI effects and racks** (#1247). **Esc** takes back a drag in Arp's Groove lanes, on a chord's shifts, on a

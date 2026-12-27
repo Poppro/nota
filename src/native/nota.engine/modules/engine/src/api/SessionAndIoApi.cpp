@@ -465,7 +465,7 @@ int32_t Engine::AudioIo::probeInput() {
 }
 int32_t Engine::AudioIo::inputLatencyFrames() const {
     auto p = impl_.lock();
-    return p ? p->runtime.io().audioInputLatencyFrames() : 0;
+    return p ? p->runtime.recorder().hardwareInputLatencyFrames() : 0;
 }
 int32_t Engine::AudioIo::outputLatencyFrames() const {
     auto p = impl_.lock();

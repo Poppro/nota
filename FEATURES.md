@@ -903,6 +903,9 @@ own window — see
   (what plays stays) or **Flatten takes** (the comp becomes one clip and those takes go).
   Each is one undo step. Takes are saved with the project. One pass, the loop off, MIDI
   and Session slots stay a single clip.
+- **Latency-corrected takes**: an Arrangement audio take, straight or looped, is moved earlier by the
+  delay the devices report for the input and the output (CoreAudio, ASIO), so it lands where it was
+  played. Bluetooth headsets often report less than their real delay.
 - **Audio clips as samples** — drag an arrangement clip onto a track with a Sampler, Nota
   Grain, Drum Rack (next free pad) or Instrument Rack, or anywhere a sample goes (a pad, a
   Rhythm voice, a Session slot); hovering an instrument track opens its devices. The sample

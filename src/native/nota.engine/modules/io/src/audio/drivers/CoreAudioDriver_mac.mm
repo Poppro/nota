@@ -13,6 +13,7 @@
 #include <os/workgroup.h>
 
 #include <algorithm>
+#include <cmath>
 #include <atomic>
 #include <cstddef>
 #include <string>
@@ -85,6 +86,12 @@ const AudioObjectPropertyAddress kOverloadAddr{
     kAudioDeviceProcessorOverload, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain};
 const AudioObjectPropertyAddress kAliveAddr{
     kAudioDevicePropertyDeviceIsAlive, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain};
+
+// Frames of a device's own rate, as frames of the stream's.
+int32_t framesAt(double streamRate, AudioDeviceID dev, int32_t frames) {
+    const double rate = coreaudio::deviceNominalSampleRate(dev);
+    return rate > 0.0 && streamRate > 0.0 ? static_cast<int32_t>(std::lround(frames * streamRate / rate)) : frames;
+}
 
 class CoreAudioOutputStream final : public IAudioOutputStream {
   public:
@@ -262,6 +269,10 @@ class CoreAudioOutputStream final : public IAudioOutputStream {
 
     double sampleRate() const override { return sampleRate_; }
     int32_t bufferFrames() const override { return bufferFrames_; }
+    // Read when asked: Bluetooth headphones change it when their microphone opens.
+    int32_t outputLatencyFrames() const override {
+        return running_ ? framesAt(sampleRate_, device_, coreaudio::deviceLatencyFrames(device_, false)) : 0;
+    }
     bool isRunning() const override { return running_; }
     void setXrunCallback(XrunCallback cb) override { onXrun_ = std::move(cb); }
     void* ioWorkgroup() const override { return workgroup_; }
@@ -359,6 +370,7 @@ class CoreAudioInputStream final : public IAudioInputStream {
             }
         }
         if (preferredRate > 0.0) coreaudio::setDeviceNominalSampleRate(dev, preferredRate);
+        device_ = dev;
 
         if (AudioUnitSetProperty(
                 unit_, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &dev, sizeof(dev)) != noErr) {
@@ -433,11 +445,15 @@ class CoreAudioInputStream final : public IAudioInputStream {
             AudioComponentInstanceDispose(unit_);
             unit_ = nullptr;
         }
+        device_ = kAudioObjectUnknown;
         running_ = false;
     }
 
     bool isRunning() const override { return running_; }
     double sampleRate() const override { return sampleRate_; }
+    int32_t latencyFrames() const override {
+        return running_ ? framesAt(sampleRate_, device_, coreaudio::deviceLatencyFrames(device_, true)) : 0;
+    }
     int32_t channelCount() const override {
         if (!running_) return 0;
         return static_cast<int32_t>(std::min<UInt32>(channels_, static_cast<UInt32>(kMaxInputChannels)));
@@ -475,6 +491,7 @@ class CoreAudioInputStream final : public IAudioInputStream {
     std::vector<std::string> names_;
     InputCallback cb_;
     double sampleRate_ = 0.0;
+    AudioDeviceID device_ = kAudioObjectUnknown;
     bool running_ = false;
 };
 

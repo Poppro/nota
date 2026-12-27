@@ -133,6 +133,7 @@ class RecordingOps {
     void materialiseCaptureLane(CaptureLane& lane, const TakeGeometry& g);
     void materialiseLoopTakes(
         Track& nt, std::vector<LoopPass>& passes, size_t loopFrames, double loopStartBeat, double sampleRate);
+    int32_t hardwareInputLatencyFrames() const;
     static double latencyCompensatedStart(
         double startBeat, int32_t latencyFrames, double samplesPerBeat, double* trimFrames = nullptr);
     int32_t audioRecordChannels(int32_t trackId = 0) const;
@@ -265,6 +266,7 @@ class RecordingOps {
     // Capture buffer & loop punch state
     std::vector<float> captureBlock_;
     size_t captureWritePos_ = 0;
+    size_t captureLateFrames_ = 0; // still to drop at the start of a loop take: the device's round trip
     bool captureLoop_ = false;
     bool captureWrapped_ = false;
     size_t captureLoopFrames_ = 0;

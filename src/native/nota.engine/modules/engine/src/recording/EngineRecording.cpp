@@ -183,6 +183,7 @@ void RecordingOps::beginCaptureLayout() {
     captureLoop_ = false;
     captureWrapped_ = false;
     captureWritePos_ = 0;
+    captureLateFrames_ = 0;
     captureOrigin_ = 0;
     capturePassFrom_ = 0;
     for (auto& l : rt_.captureLanes_) {
@@ -226,6 +227,10 @@ void RecordingOps::activateLoopPunch(double atBeat) {
         captureLoopFrames_;
     captureWritePos_ = captureOrigin_;
     captureWrapped_ = false;
+    // What arrives first was played before the take began, by the device's round trip. Without it every pass lands
+    // where it was performed, as a straight take does; the take then ends that much before the stop.
+    captureLateFrames_ = static_cast<size_t>(
+        std::llround(std::max(0, audioRecordLatencyFrames_) * (devSR > 0.0 ? audioRecordSampleRate_ / devSR : 1.0)));
     for (auto& l : rt_.captureLanes_) {
         l.buf.assign(captureLoopFrames_ * static_cast<size_t>(l.channels), 0.0f); // fresh loop-region buffer, zeroed
         for (size_t lv = 0; lv < CaptureLane::kPeakLevels; ++lv) {
@@ -270,6 +275,16 @@ const CaptureLane* RecordingOps::captureLaneOf(int32_t trackId) const {
     return nullptr;
 }
 
+// The open input's delay in the transport's frames: a coupled driver reports it with its output, a stream of its own
+// in its own rate.
+int32_t RecordingOps::hardwareInputLatencyFrames() const {
+    const int32_t coupled = rt_.io().audioInputLatencyFrames();
+    if (coupled > 0 || !rt_.input_ || !rt_.input_->isRunning()) return coupled;
+    const double inSR = rt_.input_->sampleRate(), devSR = rt_.transport_.sampleRate();
+    return static_cast<int32_t>(
+        std::lround(rt_.input_->latencyFrames() * (inSR > 0.0 && devSR > 0.0 ? devSR / inSR : 1.0)));
+}
+
 double RecordingOps::audioRecordLengthBeats(int32_t trackId) const {
     if (!rt_.audioRecording_) return 0.0;
     const CaptureLane* l =
@@ -286,10 +301,10 @@ double RecordingOps::audioRecordLengthBeats(int32_t trackId) const {
     // so a fixed length is measured from where the take records, not from the retry press.
     if (l->scene >= 0 && !std::isnan(rt_.retryStartBeat_)) {
         const int64_t have = static_cast<int64_t>(l->buf.size() / static_cast<size_t>(l->channels));
-        const int64_t kept = retryKeepFrom_ < 0
-                                 ? 0
-                                 : std::max<int64_t>(0,
-                                       have - std::max<int64_t>(0, retryKeepFrom_ - static_cast<int64_t>(l->offset)));
+        const int64_t kept =
+            retryKeepFrom_ < 0
+                ? 0
+                : std::max<int64_t>(0, have - std::max<int64_t>(0, retryKeepFrom_ - static_cast<int64_t>(l->offset)));
         frames = static_cast<double>(kept);
     }
     // The tempo map turns the captured seconds into the beats they cover — for the Session lane
@@ -304,8 +319,7 @@ double RecordingOps::audioRecordLengthBeats(int32_t trackId) const {
     if (captureTempoMap_) {
         double origin = rt_.audioRecordStartBeat_;
         if (!std::isnan(l->startBeat)) origin = l->startBeat;
-        if (l->scene >= 0 && !std::isnan(rt_.retryStartBeat_))
-            origin = std::max(origin, rt_.retryStartBeat_);
+        if (l->scene >= 0 && !std::isnan(rt_.retryStartBeat_)) origin = std::max(origin, rt_.retryStartBeat_);
         if (captureLoop_) origin = captureLoopStartBeat_;
         const double secs = frames / sampleSR;
         // A running transport loop replays the loop region's tempo: elapsed time folds back to the
@@ -343,7 +357,8 @@ double RecordingOps::audioRecordLengthBeats(int32_t trackId) const {
         // anchoring on every call would add the played climb again each time (it runs away).
         if (std::isnan(l->lenFloor) && !std::isnan(l->lenLast) && len < l->lenLast) l->lenFloor = l->lenLast;
         if (!std::isnan(l->lenFloor))
-            len = std::max(len, l->lenFloor + std::max(0.0, takeTransportBeats() - rt_.transport_.uiPastLoopFromBeats()));
+            len =
+                std::max(len, l->lenFloor + std::max(0.0, takeTransportBeats() - rt_.transport_.uiPastLoopFromBeats()));
     }
     l->lenLast = len;
     return len;
@@ -443,7 +458,9 @@ void RecordingOps::drainInputQueue() {
         // loop length so each pass overwrites the previous in place (frame-count clock → clean seams).
         size_t runStart = captureWritePos_;
         size_t runLen = 0;
-        for (size_t i = 0; i < toLoop; ++i) {
+        const size_t late = std::min(captureLateFrames_, toLoop);
+        captureLateFrames_ -= late;
+        for (size_t i = late; i < toLoop; ++i) {
             for (auto& l : rt_.captureLanes_) {
                 const size_t ch = static_cast<size_t>(l.channels);
                 for (size_t c = 0; c < ch; ++c) l.buf[captureWritePos_ * ch + c] = l.scratch[i * ch + c];
@@ -591,7 +608,7 @@ bool RecordingOps::startAudioRecordingLanes(const std::vector<int32_t>& trackIds
     audioRecordTrackId_ = rt_.captureLanes_[0].trackId;
     // A hardware take is late by the device's round trip (in + out); 0 on backends that don't
     // report it (specs/049, research R7). Every lane gets the same correction (specs/086).
-    audioRecordLatencyFrames_ = rt_.io().audioInputLatencyFrames() + rt_.io().audioOutputLatencyFrames();
+    audioRecordLatencyFrames_ = hardwareInputLatencyFrames() + rt_.io().audioOutputLatencyFrames();
     rt_.recordRing_.clear();
     {
         InputFrame stale;

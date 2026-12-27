@@ -311,7 +311,8 @@ void RecordingOps::materialiseCaptureLane(CaptureLane& lane, const TakeGeometry&
         }
     } else {
         // Linear take: move it earlier by the device latency so it lines up with what was
-        // playing when it was performed. (Loop and session takes keep their grid as before.)
+        // playing when it was performed. (A loop take dropped its late frames as they came in; a
+        // Session take keeps its grid.)
         double trimDevice = 0.0;
         clip.startBeat =
             latencyCompensatedStart(rt_.audioRecordStartBeat_, audioRecordLatencyFrames_, spb, &trimDevice);
@@ -828,6 +829,39 @@ bool RecordingOps::audioRecordSelfTest() {
         auto recorded = rec.findTrackAuthoring(track);
         if (!recorded || recorded->clips.size() != 1 || std::abs(recorded->clips[0].startBeat - 5.0) > 1e-9)
             return false;
+    }
+    for (int32_t late : {0, 9600}) { // a hit played on beat 1 of each pass lands there, however late the device is
+        auto storage = std::make_unique<EngineRuntime>();
+        EngineRuntime& rec = *storage;
+        rec.transport_.setSampleRate(48000);
+        rec.transport_.setBpm(120);
+        const int32_t track = rec.tracks().addAudioTrack();
+        rec.recorder().beginTestLane(track, 0, 2);
+        rec.audioRecordStartBeat_ = 0.0;
+        rec.recorder().audioRecordSampleRate_ = 24000; // the input runs at its own rate, as a headset's does
+        rec.recorder().audioRecordLatencyFrames_ = late;
+        rec.audioRecording_ = true;
+        rec.loopEnabled_ = true;
+        rec.loopStart_ = 0;
+        rec.loopEnd_ = 4;
+        rec.recorder().beginCaptureLayout();
+        constexpr int32_t kPass = 48000, kBeat = 12000, kBlock = 480; // at 24 kHz
+        const int32_t delay = late / 2, frames = 2 * kPass + delay;
+        std::vector<float> input(static_cast<size_t>(frames) * 2, 0.0f);
+        for (int32_t pass = 0; pass < 2; ++pass)
+            input[static_cast<size_t>(pass * kPass + kBeat + delay) * 2] = 0.5f + 0.25f * static_cast<float>(pass);
+        for (int32_t at = 0; at < frames; at += kBlock)
+            rec.recorder().feedInputForTest(
+                input.data() + static_cast<size_t>(at) * 2, std::min(kBlock, frames - at), 2);
+        rec.recorder().stopAudioRecording();
+        const auto recorded = rec.findTrackAuthoring(track);
+        if (!recorded || recorded->takes.size() != 2) return false;
+        for (size_t pass = 0; pass < 2; ++pass) {
+            const auto& take = recorded->takes[pass].sample;
+            if (!take || take->frames != kPass) return false;
+            const float hit = take->samples[static_cast<size_t>(kBeat) * static_cast<size_t>(take->channels)];
+            if (std::abs(hit - (0.5f + 0.25f * static_cast<float>(pass))) > 1e-6f) return false;
+        }
     }
     for (double start : {0.0, 5.0}) {
         auto mappedStorage = std::make_unique<EngineRuntime>();
