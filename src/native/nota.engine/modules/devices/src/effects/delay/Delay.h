@@ -74,9 +74,14 @@ class Delay : public Device {
     enum { A_ClearLoop = 0, A_Reset = 1 }; // A_Reset: the loop, the wow phase and the time glide, as new
 
     static constexpr float kMaxTimeMs = 2000.0f;
-    static constexpr int kNumDiv = 8;
-    // Division lengths in beats (quarter = 1): 1/16, 1/8T, 1/8, 1/8·, 1/4T, 1/4, 1/4·, 1/2.
-    static constexpr double kDivBeats[kNumDiv] = {0.25, 1.0 / 3.0, 0.5, 0.75, 2.0 / 3.0, 1.0, 1.5, 2.0};
+    static constexpr int kNumDiv = 12;
+    // Division lengths in beats (quarter = 1): 1/64, 1/32T, 1/32, 1/16T, then 1/16, 1/8T, 1/8, 1/8·,
+    // 1/4T, 1/4, 1/4·, 1/2. Div L / Div R hold 1/16 … 1/2 as k / 7 of 0..1; the kFastDiv faster ones
+    // came later and go on below 0 (−1/7 … −4/7), so a saved value still means what it did.
+    static constexpr int kFastDiv = 4;
+    static constexpr float kDivSteps = 7.0f;
+    static constexpr double kDivBeats[kNumDiv] = {
+        0.0625, 1.0 / 12.0, 0.125, 1.0 / 6.0, 0.25, 1.0 / 3.0, 0.5, 0.75, 2.0 / 3.0, 1.0, 1.5, 2.0};
 
     Delay();
     void setSampleRate(double sr, int32_t maxBlock) override;
@@ -93,7 +98,9 @@ class Delay : public Device {
     int32_t builtinKind() const override { return 3; }
     int32_t paramCount() const override { return kNumParams; }
     const char* paramName(int32_t i) const override;
-    float paramMin(int32_t) const override { return 0.0f; }
+    float paramMin(int32_t i) const override {
+        return i == DivL || i == DivR ? -static_cast<float>(kFastDiv) / kDivSteps : 0.0f;
+    }
     float paramMax(int32_t) const override { return 1.0f; }
     float getParam(int32_t i) const override;
     void setParam(int32_t i, float v) override;
@@ -140,8 +147,7 @@ class Delay : public Device {
     }
 
     int divIndex(int p) const {
-        return std::clamp(
-            static_cast<int>(std::lround(std::clamp(getParam(p), 0.0f, 1.0f) * (kNumDiv - 1))), 0, kNumDiv - 1);
+        return std::clamp(static_cast<int>(std::lround(getParam(p) * kDivSteps)) + kFastDiv, 0, kNumDiv - 1);
     }
 
     double delaySamples(int timeParam, int divParam, bool sync) const;

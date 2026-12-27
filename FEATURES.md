@@ -1369,7 +1369,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   tail under it) / Tone · Mod (the decay across frequency with the cut handles and the tail's
   live spectrum), each with its knobs beside it, and a right panel that follows them
   (Space · Mod) over Dry, Mix and Out. 30 factory presets.
-- **Nota Delay** (3) — in two sizes (L 700 / S 260, S·L toggle) — independent L/R times (ms or tempo-synced 1/16…1/2 with triplets
+- **Nota Delay** (3) — in two sizes (L 700 / S 260, S·L toggle) — independent L/R times (ms or tempo-synced 1/64…1/2 with triplets
   and dotted values), Link, feedback, spread, ping-pong; a tone stage in the loop (low cut,
   high cut, allpass diffusion, tape saturation) with tape WOW modulation; Freeze (loop held,
   input muted) and Clear loop; a time change either crossfades (Fade on change) or glides,

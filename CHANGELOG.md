@@ -41,6 +41,10 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
 - **Nota Attic** (this fork) makes a sound old: tape warble, vinyl dust, an old sampler's grit, dropouts,
   a small room and a closed-in tone, with one Age knob for all of it and a tape stop to hold. Includes
   16 factory presets.
+- **Nota Delay syncs to 1/16T, 1/32, 1/32T and 1/64** (this fork). The time knobs, the graph's
+  handle and typing a value all reach them, for ticks and rolls from a single hit. Saved projects,
+  presets and automation keep their timing; a MIDI controller or a modulator on Div L / Div R now
+  sweeps the longer list.
 - **Nota Transient** shapes the attack and the sustain of a sound without a threshold, so it
   behaves the same at any level (#670). Attack and Sustain go from −100 to +100 %; Speed,
   Rise and Release set how the detector follows each hit, and Lookahead delays the sound by

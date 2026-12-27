@@ -24,6 +24,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Nota.Application;
 using static Nota.App.DeviceCardKit;
+using Nota.Application.Instruments;
 using Nota.Application.Localization;
 
 namespace Nota.App;
@@ -40,9 +41,6 @@ internal sealed class DelayDeviceBody : IDeviceBody
         S_DiffuseSmp = 6, S_Frozen = 7, S_MsL = 8, S_MsR = 9, S_Latency = 10, kScope = 11;
     private const int A_ClearLoop = 0;
 
-    private static readonly string[] DivNames = { "1/16", "1/8T", "1/8", "1/8.", "1/4T", "1/4", "1/4.", "1/2" };
-    private static readonly double[] DivBeats = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1.0, 1.5, 2.0 };
-    private const double SyncWindowBeats = 8.0;   // the repeat window spans two 4/4 bars
     private static readonly double[] WindowRanges = { 0.25, 0.4, 0.6, 0.8, 1.2, 1.6, 2.4, 3.2, 4.8, 6.4, 9.6 };
 
     public double Width => 700;
@@ -58,6 +56,7 @@ internal sealed class DelayDeviceBody : IDeviceBody
         void Begin(int p) => edit.Begin(p);
         void End(int p) => edit.End(p);
         void Raw(int p, float v) => edit.Set(p, Math.Clamp(v, 0f, 1f));
+        void RawDiv(int p, int index) => edit.Set(p, DelayDivisions.Value(index));   // may be below 0
         // A discrete edit (a click) is one automation gesture, so it records while the transport does.
         void SetP(int p, float v) { Begin(p); Raw(p, v); End(p); }
         void Reset(int p) { Begin(p); Raw(p, edit.Default(p)); End(p); }
@@ -95,8 +94,11 @@ internal sealed class DelayDeviceBody : IDeviceBody
         double BeatMs() => 60000.0 / Bpm();
         // The set times, as the knobs read them. The engine's own figures (smoothed, and
         // shortened by the diffuser compensation) reach the card through S_MsL / S_MsR.
-        double MsL() => On(SyncMode) ? DivBeats[Sel(DivL, 8)] * BeatMs() : P(TimeL) * 2000;
-        double MsR() => On(LinkLR) ? MsL() : On(SyncMode) ? DivBeats[Sel(DivR, 8)] * BeatMs() : P(TimeR) * 2000;
+        // The note values: 1/64 … 1/2 (DelayDivisions says where each sits on Div L / Div R).
+        string DivName(int p) => DelayDivisions.Names[DelayDivisions.Index(P(p))];
+        double DivBeats(int p) => DelayDivisions.Beats[DelayDivisions.Index(P(p))];
+        double MsL() => On(SyncMode) ? DivBeats(DivL) * BeatMs() : P(TimeL) * 2000;
+        double MsR() => On(LinkLR) ? MsL() : On(SyncMode) ? DivBeats(DivR) * BeatMs() : P(TimeR) * 2000;
         double SpreadMs() => P(Spread) * 50;
 
         // ---- small builders ---------------------------------------------------------
@@ -108,17 +110,35 @@ internal sealed class DelayDeviceBody : IDeviceBody
 
         // Gauge knob bound to a device param (automation gesture + MIDI learn + live follow).
         Control K(int p, string name, Func<double, string> fmt, double size = 34, double cellW = 50, IBrush? arc = null, Action? onChange = null,
-            Func<double, double>? snap = null, Func<bool>? dim = null)
+            Func<bool>? dim = null)
         {
             var val = Mono(fmt(P(p)), 7, TextPrimary);
             var knob = new Knob(P(p), 1.0) { Accent = true, ArcColor = arc, Default = edit.Default(p), Width = size, Height = size };
             knob.Format = v => fmt(v);   // read-out at any value: typing searches it
-            knob.ValueChanged += v => { Raw(p, (float)(snap is null ? v : snap(v))); val.Text = fmt(P(p)); onChange?.Invoke(); };
+            knob.ValueChanged += v => { Raw(p, (float)v); val.Text = fmt(P(p)); onChange?.Invoke(); };
             if (dim is not null) readouts.Add(() => knob.IsDim = dim());
             knob.GestureBegin += () => Begin(p);
             knob.GestureEnd += () => End(p);
             edit.Learn(knob, p, edit.Name(p));
             readouts.Add(() => { if (knob.Dragging) return; float c = P(p); if (Math.Abs(c - knob.Value) > 1e-4) knob.Value = c; val.Text = fmt(c); });
+            return KnobCell(name, knob, val, cellW);
+        }
+
+        // The note value of a lane: a knob over the whole list, stepping value by value. Its
+        // parameter goes below 0 for the values faster than 1/16, so it turns 0..1 of its own.
+        Control DivKnob(string name, int p, Func<bool>? linked, double cellW)
+        {
+            string At(double position) => linked?.Invoke() == true ? DivName(DivL) : DelayDivisions.Names[DelayDivisions.AtKnob(position)];
+            double Place() => DelayDivisions.ToKnob(P(p));
+            var val = Mono(At(Place()), 7, TextPrimary);
+            var knob = new Knob(Place(), 1.0) { Accent = true, Default = DelayDivisions.ToKnob(edit.Default(p)), Width = 34, Height = 34 };
+            knob.Format = At;   // typing "1/32" finds it
+            knob.ValueChanged += v => { RawDiv(p, DelayDivisions.AtKnob(v)); val.Text = At(Place()); SyncTaps(); };
+            if (linked is not null) readouts.Add(() => knob.IsDim = linked());
+            knob.GestureBegin += () => Begin(p);
+            knob.GestureEnd += () => End(p);
+            edit.Learn(knob, p, edit.Name(p));
+            readouts.Add(() => { if (knob.Dragging) return; double c = Place(); if (Math.Abs(c - knob.Value) > 1e-4) knob.Value = c; val.Text = At(c); });
             return KnobCell(name, knob, val, cellW);
         }
 
@@ -214,10 +234,7 @@ internal sealed class DelayDeviceBody : IDeviceBody
                 if (!l) ms -= On(PingPong) ? MsL() : SpreadMs();
                 if (On(SyncMode))
                 {
-                    double beats = ms / BeatMs();
-                    int best = 0;
-                    for (int k = 1; k < DivBeats.Length; k++) if (Math.Abs(DivBeats[k] - beats) < Math.Abs(DivBeats[best] - beats)) best = k;
-                    Raw(l ? DivL : DivR, best / 7f);
+                    RawDiv(l ? DivL : DivR, DelayDivisions.Nearest(ms / BeatMs()));
                 }
                 else Raw(l ? TimeL : TimeR, (float)(Math.Max(1, ms) / 2000.0));
                 SyncTaps(); foreach (var a in readouts) a();
@@ -233,16 +250,15 @@ internal sealed class DelayDeviceBody : IDeviceBody
             double msl = MsL(), msr = link ? msl : MsR();
             // The window holds still while a handle is dragged, so the echo stays under the pointer.
             if (!tapDrag)
-                windowSec = sync ? SyncWindowBeats * BeatMs() / 1000.0 : NiceWindow(Math.Max(msl, msr + SpreadMs()) * 3.2 / 1000.0);
+                windowSec = sync ? DelayDivisions.WindowBeats(Math.Max(msl, msr) / BeatMs()) * BeatMs() / 1000.0 : NiceWindow(Math.Max(msl, msr + SpreadMs()) * 3.2 / 1000.0);
             double winMs = windowSec * 1000.0;
             double fracL = msl / winMs, fracR = (msr + (On(PingPong) ? 0 : SpreadMs())) / winMs;
             string labelL, labelR;
             var ticks = new List<(double, string)>();
             if (sync)
             {
-                int dl = Sel(DivL, 8), dr = link ? dl : Sel(DivR, 8);
-                labelL = NotaNum.F($"{DivNames[dl]} · {Ms(msl)}");
-                labelR = NotaNum.F($"{DivNames[dr]} · {Ms(msr)}");
+                labelL = NotaNum.F($"{DivName(DivL)} · {Ms(msl)}");
+                labelR = NotaNum.F($"{DivName(link ? DivL : DivR)} · {Ms(msr)}");
                 string[] beatNames = { "1/4", "1/2", "3/4", "1 bar", "5/4", "6/4", "7/4", "2 bars" };
                 double bpw = winMs / BeatMs();
                 for (int b = 1; b <= beatNames.Length && b <= bpw + 1e-6; b++) ticks.Add((b * BeatMs() / winMs, beatNames[b - 1]));
@@ -287,8 +303,7 @@ internal sealed class DelayDeviceBody : IDeviceBody
         Control TimeKnob(string name, int timeP, int divP, Func<bool>? linked, double cellW)
         {
             var free = K(timeP, name, v => linked?.Invoke() == true ? Ms(P(TimeL) * 2000) : Ms(v * 2000), 34, cellW, null, SyncTaps, dim: linked);
-            var div = K(divP, name, v => linked?.Invoke() == true ? DivNames[Sel(DivL, 8)] : DivNames[Math.Clamp((int)Math.Round(v * 7), 0, 7)], 34, cellW, null, SyncTaps,
-                snap: v => Math.Round(v * 7) / 7, dim: linked);
+            var div = DivKnob(name, divP, linked, cellW);
             readouts.Add(() => { free.IsVisible = !On(SyncMode); div.IsVisible = On(SyncMode); });
             return new Panel { Children = { free, div } };
         }
@@ -439,7 +454,7 @@ internal sealed class DelayDeviceBody : IDeviceBody
             if (centreTab == 0)
             {
                 extras.Text = On(SyncMode)
-                    ? NotaNum.F($"{DivNames[Sel(DivL, 8)]} = {Ms(MsL())} · {(On(PingPong) ? "ping-pong" : "parallel")}")
+                    ? NotaNum.F($"{DivName(DivL)} = {Ms(MsL())} · {(On(PingPong) ? "ping-pong" : "parallel")}")
                     : NotaNum.F($"L {Ms(MsL())} · R {Ms(On(LinkLR) ? MsL() : MsR())} · window {Window(windowSec)}");
                 extras.Foreground = TextTertiary;
             }

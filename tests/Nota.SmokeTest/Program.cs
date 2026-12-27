@@ -5891,6 +5891,26 @@ Console.WriteLine("-- Nota Delay --");
     string text = dt.Devices.GetAudioEffectText(dd, 0);
     Check(text.Contains("1/8"), $"Delay status text names the division (got '{text}')");
 
+    // The values faster than 1/16 sit below 0; save → open keeps them, and an old 0 stays 1/16.
+    dt.Devices.SetAudioEffectParameter(dd, DivL, Nota.Application.Instruments.DelayDivisions.Value(2));
+    { var b = new float[512]; de.Transport.Play(); de.RenderOffline(b, 256, sampleRate: null); de.Transport.Stop(); }
+    Check(dt.Devices.GetAudioEffectText(dd, 0).Contains("1/32"), $"Delay plays 1/32 (got '{dt.Devices.GetAudioEffectText(dd, 0)}')");
+    {
+        string dir = Path.Combine(Path.GetTempPath(), $"nota-delay-{Guid.NewGuid():N}.nota");
+        try
+        {
+            ProjectService.Save(ProjectService.Capture(de.Project(), new TransportState(120, 1, false, false), new List<string>()), dir, de.Audio);
+            using var opened = new Nota.Engine.Engine();
+            ProjectService.Apply(ProjectService.Load(dir), opened.Project(), dir);
+            var od = opened.Tracks.At(0)!.Devices;
+            Check(Nota.Application.Instruments.DelayDivisions.Index(od.GetAudioEffectParameter(dd, DivL)) == 2,
+                  $"a saved project reopens with the Delay at 1/32 ({od.GetAudioEffectParameter(dd, DivL):F4})");
+            Check(od.GetAudioEffectParameterMin(dd, DivL) < -0.57f && od.GetAudioEffectParameterMin(dd, Feedback) == 0f,
+                  "Delay's Div range starts below 0, its other params at 0");
+        }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+    }
+
     // Clone: duplicating the track keeps the appended params.
     dt.Devices.SetAudioEffectParameter(dd, Diffuse, 0.44f);
     int t2 = de.Tracks.Duplicate(dt)?.Id ?? -1;

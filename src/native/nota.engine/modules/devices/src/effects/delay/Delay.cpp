@@ -321,7 +321,7 @@ float Delay::getParam(int32_t i) const {
 }
 
 void Delay::setParam(int32_t i, float v) {
-    if (i >= 0 && i < kNumParams) p_[i].store(std::clamp(v, 0.0f, 1.0f), std::memory_order_relaxed);
+    if (i >= 0 && i < kNumParams) p_[i].store(std::clamp(v, paramMin(i), paramMax(i)), std::memory_order_relaxed);
     wake();
 }
 
@@ -359,7 +359,8 @@ std::string Delay::deviceText(int32_t id) const {
             getParam(DryWet) * 100.0f);
     } else if (sync) {
         const int dl = divIndex(DivL), dr = link ? dl : divIndex(DivR);
-        static const char* nm[kNumDiv] = {"1/16", "1/8T", "1/8", "1/8.", "1/4T", "1/4", "1/4.", "1/2"};
+        static const char* nm[kNumDiv] = {
+            "1/64", "1/32T", "1/32", "1/16T", "1/16", "1/8T", "1/8", "1/8.", "1/4T", "1/4", "1/4.", "1/2"};
         std::snprintf(b, sizeof b, "Sync %s / %s%s - feedback %.0f %% - mix %.0f %%", nm[dl], nm[dr],
             getParam(PingPong) >= 0.5f ? " - ping-pong" : "", getParam(Feedback) * 100.0f, getParam(DryWet) * 100.0f);
     } else {

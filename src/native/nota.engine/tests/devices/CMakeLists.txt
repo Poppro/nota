@@ -95,6 +95,15 @@ nota_add_catch2_test(catch2_test_devices_pump
         nota::dsp
         nota::math)
 
+nota_add_catch2_test(catch2_test_devices_delay
+    PREFIX
+        devices_delay
+    SOURCE
+        test_devices_delay.cpp
+    LIBRARIES
+        nota::devices
+        nota::dsp)
+
 nota_add_catch2_test(catch2_test_devices_attic
     PREFIX
         devices_attic

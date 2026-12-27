@@ -98,7 +98,7 @@ public static class KitFx
     // ---- devices -------------------------------------------------------------------------
 
     private const int Room = 1, Plate = 2;              // Reverb algorithms: Hall, Room, Plate, Chamber
-    private const int Sixteenth = 0, DottedEighth = 3;   // Delay's division list: 1/16, 1/8T, 1/8, 1/8., 1/4T, 1/4, 1/4., 1/2
+    private const int Sixteenth = 0, DottedEighth = 3;   // Delay's Div parameters in sevenths: 1/16, 1/8T, 1/8, 1/8., 1/4T, 1/4, 1/4., 1/2 (faster ones are below 0)
 
     // Parallel saturation: a few dB of drive into one Tube (or Tape) stage, half wet. The output
     // trim takes back what the wet half adds, so the pad lands at the level it had.

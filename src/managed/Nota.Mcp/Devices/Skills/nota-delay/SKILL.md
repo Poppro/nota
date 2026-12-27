@@ -26,14 +26,18 @@ Input → delay lines (`Sync` with `Div L` / `Div R`, or `Time L` / `Time R`; `L
 
 ## Parameters that matter
 
-No profile: raw parameters (all 0..1) with `set_device_params` raw edits; text id 0 shows the
-divisions or times the values make.
+No profile: raw parameters with `set_device_params` raw edits; text id 0 shows the divisions or
+times the values make. All run 0..1 except `Div L` / `Div R`, which step in sevenths from −4/7:
+1/64 −0.571 · 1/32T −0.429 · 1/32 −0.286 · 1/16T −0.143 · 1/16 0 · 1/8T 0.143 · 1/8 0.286 ·
+1/8 dotted 0.429 · 1/4T 0.571 · 1/4 0.714 · 1/4 dotted 0.857 · 1/2 1.
 
 ## Recipes
 
 - **Vocal throw**: Delay on a return with `Wet Only`, Sync 1/4 dotted or 1/8, Feedback 30–40 %,
   Low Cut 300 Hz, High Cut 5 kHz; automate the send on the last word of a phrase.
 - **Slapback**: Sync off, Time about 80–120 ms, Feedback low, Dry/Wet 20 %.
+- **Tick roll from one hit**: Sync 1/32, `Link L/R` on, Feedback 85–94 %, Dry/Wet 50 % on a drum pad;
+  Feedback sets how long the roll lasts.
 - **Ping-pong width**: Ping-Pong on, Sync 1/8, Feedback 35 %.
 - **Dub swell**: Tape Mode on, Feedback high, automate High Cut down while it builds.
 
