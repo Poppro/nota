@@ -35,6 +35,7 @@ set(NOTA_DEVICES_SOURCES
     src/effects/color/ColorDsp.cpp
     src/effects/shifter/Shifter.cpp
     src/effects/transient/Transient.cpp
+    src/effects/pump/Pump.cpp
     src/effects/fusion/Fusion.cpp
     src/effects/fusion/FusionProcess.cpp
     src/effects/fusion/FusionMorphDsp.cpp

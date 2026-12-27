@@ -49,6 +49,7 @@ internal sealed class DeviceCardFactory
         [29] = new FusionDeviceBody(),
         [30] = new ShifterDeviceBody(),
         [31] = new TransientDeviceBody(),
+        [32] = new PumpDeviceBody(),
     };
 
     /// <summary>Resolve the body for a built-in device: its mapped body, or the generic

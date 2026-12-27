@@ -1,0 +1,42 @@
+{
+  "id": "nota-pump",
+  "family": "audio",
+  "kind": 32,
+  "version": 1,
+  "values": [],
+  "parts": {},
+  "readouts": [
+    "summary",
+    "live",
+    "curve",
+    "length",
+    "trigger",
+    "gainDb",
+    "lowestDb",
+    "inputDb",
+    "outputDb",
+    "keyDb",
+    "externalKey",
+    "keySourceTrackId",
+    "hits",
+    "playing",
+    "bpm",
+    "barBeats",
+    "beat",
+    "bar"
+  ],
+  "actions": [],
+  "options": [],
+  "raw": [
+    "Dry/Wet",
+    "Curve",
+    "Slope",
+    "Length",
+    "Trigger",
+    "Sensitivity",
+    "Loop",
+    "Lows Only",
+    "Split",
+    "View"
+  ]
+}

@@ -31,7 +31,7 @@ public sealed class DeviceTools(TrackCollection tracks, Mixer mixer, EditHistory
         (6, "Nota Valve"), (7, "Auto Filter"), (8, "Nota Vintage"), (9, "Nota Orbit"), (10, "Auto Shift"),
         (11, "Beat Repeat"), (12, "Crush"), (13, "Dynamic EQ-8"), (14, "Ceiling"), (15, "Strata"),
         (16, "Nota EQ-3"), (17, "Forge"), (18, "Nota Level"), (19, "Nota Shutter"), (20, "Nota Chamber"), (21, "Nota Prism"),
-        (22, "Nota Lens"), (23, "Nota Flanger"), (24, "Nota Phaser"), (25, "Nota Chorus"), (26, "Nota Vocoder"), (27, "Nota Color"), (29, "Nota Fusion"), (30, "Nota Shifter"), (31, "Nota Transient"),
+        (22, "Nota Lens"), (23, "Nota Flanger"), (24, "Nota Phaser"), (25, "Nota Chorus"), (26, "Nota Vocoder"), (27, "Nota Color"), (29, "Nota Fusion"), (30, "Nota Shifter"), (31, "Nota Transient"), (32, "Nota Pump"),
     };
 
     public sealed record DeviceKind(int Kind, string Name);
@@ -528,6 +528,49 @@ public sealed class DeviceTools(TrackCollection tracks, Mixer mixer, EditHistory
             R1(V(15)), R1(V(16)), R1(V(17)), Math.Round(V(7), 2), win, (int)V(8), (int)V(9), (int)V(12), pts.ToArray(), V(10),
             new[] { "Off", "Volume", "Map" }[Math.Clamp((int)Math.Round(V(pat + 4)), 0, 2)], (int)V(pat + 1) + 1, (int)V(pat + 5),
             Math.Round(V(pat), 3), Math.Round(V(pat + 3), 3));
+    });
+
+    public sealed record PumpPoint(double Beat, double GainDb, double OutputDb, bool Hit);
+    public sealed record PumpReading(string Summary, string Live, string Curve, string Length, string Trigger, double GainDb, double LowestDb,
+        double InputDb, double OutputDb, double KeyDb, bool ExternalKey, int KeySourceTrackId, int Hits, bool Playing, double Bpm,
+        double BarBeats, double Beat, PumpPoint[] Bar);
+
+    [ProfileRead(ProfileFamily.Audio, 32, "nota-pump"), Description(
+        "Read what a Nota Pump (built-in effect kind 32 — beat ducker) is doing right now: the picked curve, the gain it applies now "
+        + "and the lowest gain of the last bar (dB), the input, output and key levels (dBFS, −120 = silence), whether an external "
+        + "sidechain drives it and its source track, how many hits it has heard, the tempo, and the last bar in 16 steps (beat, "
+        + "lowest gain dB, output peak dB, whether a hit fell there). Its raw parameters are in units: Dry/Wet 0..100 %, Curve 0..15 "
+        + "(Classic, Tight, Round, Late, Ramp, Hold, Snap, Half, Shallow, Dip, Valley, Double, Triplet, Stairs, Bounce, Swell), Slope "
+        + "−100..100 (+ = the volume comes back later), Length 0..3 = 1/8, 1/4, 1/2, 1/1, Trigger 0 = Beat (the song) / 1 = Audio "
+        + "(hits in the key), Sensitivity 0..100 %, Loop 0 / 1 (Audio: repeat until the next hit), Lows Only 0 / 1, Split 40..1000 Hz. "
+        + "Route a key with set_device_sidechain.")]
+    public Task<PumpReading> ReadPump(int trackId, int deviceIndex) => Read(() =>
+    {
+        const int tele = 10, bins = 512, steps = 16;
+        var sc = new float[tele + 3 * bins];
+        bool has = Scope(trackId, deviceIndex, sc, sc.Length) >= sc.Length;
+        static double Db(double lin) => lin > 1e-6 ? Math.Round(20 * Math.Log10(lin), 1) : -120;
+        int Pick(int p, int n) => Math.Clamp((int)Math.Round(GetParam(trackId, deviceIndex, p)), 0, n - 1);
+        double bar = has ? sc[7] : 4, lowest = 1;
+        var points = new PumpPoint[has ? steps : 0];
+        for (int s = 0; s < points.Length; s++)
+        {
+            double low = 1, peak = 0;
+            bool hit = false;
+            for (int k = s * bins / steps; k < (s + 1) * bins / steps; k++)
+            {
+                peak = Math.Max(peak, sc[tele + k]);
+                low = Math.Min(low, sc[tele + bins + k]);
+                hit |= sc[tele + 2 * bins + k] > 0.5f;
+            }
+            lowest = Math.Min(lowest, low);
+            points[s] = new PumpPoint(Math.Round(s * bar / steps, 2), Db(low), Db(peak), hit);
+        }
+        string[] curves = ["Classic", "Tight", "Round", "Late", "Ramp", "Hold", "Snap", "Half", "Shallow", "Dip", "Valley", "Double", "Triplet", "Stairs", "Bounce", "Swell"];
+        return new PumpReading(Text(trackId, deviceIndex, 0), Text(trackId, deviceIndex, 1), curves[Pick(1, 16)],
+            new[] { "1/8", "1/4", "1/2", "1/1" }[Pick(3, 4)], Pick(4, 2) == 1 ? "Audio" : "Beat", Db(has ? sc[0] : 1), Db(lowest),
+            Db(sc[1]), Db(sc[2]), Db(sc[3]), sc[4] > 0.5f, Devices(trackId)?.GetAudioEffectSidechainSource(deviceIndex) ?? -1,
+            (int)sc[5], sc[8] > 0.5f, Math.Round(sc[9], 2), bar, Math.Round(sc[6] * bar, 2), points);
     });
 
     public sealed record TransientPoint(double Ms, double GainDb, double InputDb);

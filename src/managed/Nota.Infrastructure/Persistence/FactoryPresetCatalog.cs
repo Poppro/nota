@@ -2619,6 +2619,27 @@ public sealed class FactoryPresetCatalog : IFactoryPresets
         Fx("transient", 31, "Low punch", ("Attack", 60f), ("Sustain", -10f), ("Speed", 10f), ("Release", 150f), ("Focus", 1f), ("Split", 150f));
         Fx("transient", 31, "Air snap", ("Attack", 50f), ("Sustain", -10f), ("Speed", 3f), ("Release", 100f), ("Focus", 2f), ("Split", 3000f));
 
+        // Nota Pump (specs/152): raw units — Dry/Wet and Sensitivity in %, Curve 0…15, Slope ±100,
+        // Length 0…3 = 1/8 · 1/4 · 1/2 · 1/1, Trigger 0 Beat · 1 Audio, Split in Hz. Each names its
+        // whole feel, so the ones that keep a default still say it.
+        Section("Pump");
+        Fx("pump", 32, "Four on the floor", ("Curve", 0f), ("Length", 1f), ("Dry/Wet", 100f));
+        Fx("pump", 32, "Deep house", ("Curve", 2f), ("Slope", 15f), ("Dry/Wet", 85f));
+        Fx("pump", 32, "Tight bass", ("Curve", 1f));
+        Fx("pump", 32, "Big room", ("Curve", 3f), ("Slope", -10f));
+        Fx("pump", 32, "Gentle breathing", ("Curve", 8f), ("Dry/Wet", 70f));
+        Fx("pump", 32, "Offbeat bass", ("Curve", 7f));
+        Fx("pump", 32, "Eighth-note pulse", ("Length", 0f), ("Curve", 1f), ("Dry/Wet", 80f));
+        Fx("pump", 32, "Half-time swell", ("Length", 2f), ("Curve", 3f));
+        Fx("pump", 32, "Whole-bar rise", ("Length", 3f), ("Curve", 4f));
+        Fx("pump", 32, "Triplet chop", ("Curve", 12f), ("Length", 2f));
+        Fx("pump", 32, "Stair gate", ("Curve", 13f), ("Length", 2f));
+        Fx("pump", 32, "Double pump", ("Curve", 11f), ("Length", 2f));
+        Fx("pump", 32, "Only the sub", ("Lows Only", 1f), ("Split", 120f));
+        Fx("pump", 32, "Lows breathe", ("Lows Only", 1f), ("Split", 250f), ("Curve", 2f), ("Dry/Wet", 75f));
+        Fx("pump", 32, "Follow the kick", ("Trigger", 1f), ("Curve", 1f), ("Sensitivity", 60f));
+        Fx("pump", 32, "Kick only dips", ("Trigger", 1f), ("Curve", 9f), ("Length", 0f), ("Dry/Wet", 80f));
+
         // AUX sidechain morphing patches — route another track into AUX to morph A ↔ AUX.
         Section("Fusion");
         void Fu(string name, int algorithm, params (string Name, float Value)[] shape) =>

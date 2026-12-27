@@ -3237,3 +3237,12 @@ Nota.Application/Palette/BuiltinDeviceCatalog.cs	Nota Transient	# data: device i
 Nota.Application/Palette/BuiltinDeviceCatalog.cs	transientshaper transientdesigner shaper envelope punch snap	# data: device identity and semantic search metadata
 Nota.Application/Palette/BuiltinDeviceCatalog.cs	drums bus guitar	# data: device identity and semantic search metadata
 Nota.Application/Palette/DeviceCategories.cs	Nota Transient	# data: device identity and semantic search metadata
+Nota.Application/Displays/DeviceDisplays.Effects.cs	Curve	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Effects.cs	Length	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Effects.cs	Slope	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.App/DeviceCards/Rack/RackCardView.cs	Nota Pump	# data: device identity and semantic search metadata
+Nota.Application/Palette/BuiltinDeviceCatalog.cs	Nota Pump	# data: device identity and semantic search metadata
+Nota.Application/Palette/BuiltinDeviceCatalog.cs	beatducker volumeshaper pumping kick	# data: device identity and semantic search metadata
+Nota.Application/Palette/BuiltinDeviceCatalog.cs	bass bus	# data: device identity and semantic search metadata
+Nota.Application/Palette/BuiltinDeviceCatalog.cs	house edm trance	# data: device identity and semantic search metadata
+Nota.Application/Palette/DeviceCategories.cs	Nota Pump	# data: device identity and semantic search metadata

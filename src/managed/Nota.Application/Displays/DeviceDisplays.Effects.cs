@@ -673,6 +673,23 @@ public static partial class DeviceDisplays
             }, c => "A " + SignedPct(c.P.Bi("Attack")) + " S " + SignedPct(c.P.Bi("Sustain"))),
         };
 
+        // One bar of the volume: the picked curve, bent by Slope and scaled by Dry/Wet.
+        d["builtin:fx:pump"] = new[]
+        {
+            Page("Main", (c, f) =>
+            {
+                int curve = (int)Math.Round(c.P.N("Curve") * (PumpCurves.Count - 1));
+                double beats = PumpCurves.LengthBeats((int)Math.Round(c.P.N("Length") * 3));
+                double slope = c.P.Bi("Slope") * 100, mix = c.P.N("Dry/Wet"), h = LedFrame.Bottom - LedFrame.Top - 2;
+                double Y(int x)
+                {
+                    double t = x * 4.0 / LedFrame.W / beats;
+                    return LedFrame.Bottom - (1 - mix * (1 - PumpCurves.Gain(curve, t - Math.Floor(t), slope))) * h;
+                }
+                for (int x = 1; x < LedFrame.W; x++) f.Line(x - 1, Y(x - 1), x, Y(x), Widgets.Hot);
+            }, c => "1/" + (8 >> c.P.Step("Length", 4)) + " " + Math.Round(c.P.N("Dry/Wet") * 100).ToString(System.Globalization.CultureInfo.InvariantCulture) + "%"),
+        };
+
         d["builtin:fx:fusion"] = new[]
         {
             Page("Main", (c, f) =>

@@ -1571,6 +1571,13 @@ audio effects after it keep running and keep their settings; saved with the proj
   (the input with the gain change drawn over it, Attack and Sustain beside it, most boost / most
   cut) / Key (the key's spectrum under a draggable high-pass). 16 factory presets; MCP
   `get_device_state`, `set_device_params`, `set_device_sidechain`.
+- **Nota Pump** (32) — in two sizes (L 700 / S 260, S·L toggle; S is the graph and the curves over
+  Slope, Length, Dry/wet) — a beat ducker: one of sixteen curves pulls the volume down once per Length
+  (1/8, 1/4, 1/2, 1/1) in time with the song, or on every hit of a source (this track, another track or
+  one pad / chain / voice of it) with Sensitivity and Loop. Slope brings the volume back sooner or
+  later; Lows only ducks just what is under Split; Dry/wet sets the depth, with the deepest point read
+  out. The graph shows one bar of the sound with the volume over it, the hits and the playhead. No
+  latency. 16 factory presets; MCP `get_device_state`, `set_device_params`, `set_device_sidechain`.
 - **Nota Vocoder** (26) — in two sizes (L 700 / S 260, S·L toggle; S is the band graph over Bands, Formant, Dry/wet, Gain) — a channel vocoder: the track it sits on is the voice (modulator, Mod gain,
   key meter); the carrier is an internal Saw (at a Pitch, C0–C7 — a robot voice by default), Noise,
   or another track picked on the card with its colour (Pre / Post tap; keeps feeding while muted),

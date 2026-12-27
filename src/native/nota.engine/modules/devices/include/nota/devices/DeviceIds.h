@@ -45,6 +45,7 @@ enum class AudioEffectKind : int32_t {
     Fusion = 29,
     Shifter = 30,
     Transient = 31,
+    Pump = 32,
 };
 
 enum class InstrumentKind : int32_t {

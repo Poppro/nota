@@ -26,6 +26,7 @@
 #include "effects/forge/Forge.h"
 #include "effects/fusion/Fusion.h"
 #include "effects/shifter/Shifter.h"
+#include "effects/pump/Pump.h"
 #include "effects/transient/Transient.h"
 #include "effects/lens/Lens.h"
 #include "effects/phaser/Phaser.h"
@@ -126,6 +127,7 @@ void doRegisterAll() {
     regFx(AudioEffectKind::Fusion, [] { return std::make_shared<Fusion>(); });
     regFx(AudioEffectKind::Shifter, [] { return std::make_shared<Shifter>(); });
     regFx(AudioEffectKind::Transient, [] { return std::make_shared<Transient>(); });
+    regFx(AudioEffectKind::Pump, [] { return std::make_shared<Pump>(); });
 
     regInst(InstrumentKind::Synth, [] { return std::make_shared<Synth>(); });
     regInst(InstrumentKind::Sampler, [] { return std::make_shared<Sampler>(); });

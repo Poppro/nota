@@ -89,6 +89,7 @@ public static class DevicePageCatalog
         new(FocusSection.Audio, 29, "fusion"),
         new(FocusSection.Audio, 30, "shifter"),
         new(FocusSection.Audio, 31, "transient"),
+        new(FocusSection.Audio, 32, "pump"),
         new(FocusSection.Midi, 0, "arp"),
         new(FocusSection.Midi, 1, "chord"),
         new(FocusSection.Midi, 2, "scale"),
