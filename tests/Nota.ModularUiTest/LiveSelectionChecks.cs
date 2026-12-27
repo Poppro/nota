@@ -10,6 +10,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Nota.App;
 using Nota.Engine;
 
@@ -86,6 +88,50 @@ internal static class LiveSelectionChecks
         check(!Has() && Selected() == 1, "a click in a clip still picks the clip");
         Click(window, pump, At(6, 3, 30));
         check(!Has() && Selected() == 0 && (int)Get("SelTrackId")! == tracks[3].Id, "a click on an empty lane picks its track");
+
+        // ---- Insert MIDI clip takes the selected time
+        string Spans(Track t)
+        {
+            var spans = new List<(double, double)>();
+            for (int i = 0; t.Clips.TryGetSnapshot(i, out var c); i++) spans.Add((c.StartBeat, c.StartBeat + c.LengthBeats));
+            return string.Join(" ", spans.Order().Select(s => $"{s.Item1:0.##}-{s.Item2:0.##}"));
+        }
+        string[] before = tracks.Select(Spans).ToArray();
+        bool AsBefore() => tracks.Select(Spans).SequenceEqual(before);
+        MenuItem? Item(string text) => window.GetVisualDescendants().Concat(TopLevel.GetTopLevel(view)!.GetVisualDescendants()).OfType<MenuItem>().FirstOrDefault(i => i.IsEffectivelyVisible && i.Header as string == text);
+        void RightClick(Point at) { window.MouseDown(at, MouseButton.Right); window.MouseUp(at, MouseButton.Right); pump(); }
+
+        Drag(window, pump, At(9, 3, 30), At(14, 3, 30));   // away from the click above: a press there would be a double-click
+        press(PhysicalKey.M, Cmd | RawInputModifiers.Shift);
+        check(Spans(tracks[3]).StartsWith("9-14 ") && Selected() == 1 && !Has(), $"⇧⌘M fills the selected time, off the bar lines too ({Spans(tracks[3])})");
+        press(PhysicalKey.Z, Cmd);
+        check(AsBefore(), "⌘Z takes the new clip back in one step");
+
+        Drag(window, pump, At(10, 0, 30), At(20, 0, 30));
+        RightClick(At(12, 0, 30));
+        var insert = Item("Insert MIDI clip");
+        check(insert is not null && Has(), "a right-click on a clip in the selection offers it, and keeps the selection");
+        shot("arrangement-insert-menu");
+        insert?.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        press(PhysicalKey.Escape, RawInputModifiers.None);
+        check(Spans(tracks[0]) == "0-10 10-20 20-32 32-48", $"it takes the selected time from the clips there ({Spans(tracks[0])})");
+        shot("arrangement-inserted");
+        press(PhysicalKey.Z, Cmd);
+        check(AsBefore(), "⌘Z brings those clips back in one step");
+
+        Drag(window, pump, At(17, 2, 30), At(22, 4, 30));
+        press(PhysicalKey.M, Cmd | RawInputModifiers.Shift);
+        check(Spans(tracks[2]).Contains("17-22") && Spans(tracks[3]).Contains("17-22") && Spans(tracks[4]) == before[4] && Selected() == 2,
+            "over several tracks each MIDI track gets one, and an audio track is left alone");
+        press(PhysicalKey.Z, Cmd);
+        check(AsBefore(), "⌘Z takes them all back in one step");
+
+        RightClick(At(6, 3, 30));
+        Item("Insert MIDI clip")?.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        press(PhysicalKey.Escape, RawInputModifiers.None);
+        check(Spans(tracks[3]).StartsWith("4-8 "), $"with no selection it is a bar where you clicked ({Spans(tracks[3])})");
+        press(PhysicalKey.Z, Cmd);
+        check(AsBefore(), "⌘Z takes that back");
     }
 
     // ---- Session: each track has six clips but one (LiveWorkspaceChecks.Project).

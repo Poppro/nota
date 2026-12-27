@@ -66,7 +66,7 @@ On Windows and Linux, ⌘ is Ctrl and ⌥ is Alt.
 | S, C | Solo, arm the selected tracks |
 | F1 to F8 | Track 1 to 8 on or off |
 | ⌘T, ⇧⌘T, ⌥⌘T | New audio, MIDI, return track |
-| ⇧⌘M | Insert a MIDI clip |
+| ⇧⌘M | Insert a MIDI clip over the selected time, on each selected MIDI track |
 | ⌘R | Rename |
 | ⌘D, ⌘E, ⌘J, ⌘G, ⌘L | Duplicate, split, join, group, loop |
 | ⌘U | Quantize |
@@ -85,7 +85,9 @@ With the computer MIDI keyboard on, letters play notes and come before the short
 | ⇧-drag | Selects the whole clips it crosses |
 | Click in a clip, on an empty lane | Selects the clip, the track |
 
-⌘C, ⌘X, ⌘D, ⌘L, Z and Delete act on the selected time. Play starts from its beginning.
+⌘C, ⌘X, ⌘D, ⌘L, Z and Delete act on the selected time. Play starts from its beginning. **Insert MIDI
+clip** (⇧⌘M, or a right-click in the selection) fills it and replaces what was there. With nothing
+selected it adds one bar.
 
 | In the Session | Does |
 |---|---|

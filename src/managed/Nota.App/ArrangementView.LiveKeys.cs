@@ -84,21 +84,43 @@ public sealed partial class ArrangementView
         return true;
     }
 
-    /// <summary>A MIDI clip on the selected MIDI track: over the time selection, else a bar at
-    /// the playhead. False without a MIDI track.</summary>
+    /// <summary>A MIDI clip over the time selection, on every MIDI track it covers and in place of
+    /// what was there; without one, a bar at the playhead on the selected track. False without a
+    /// MIDI track.</summary>
     internal bool InsertMidiClipAtSelection()
     {
         if (_engine is not { } engine) return false;
-        int id = HasTimeSelection && _timeSelRowLo < _tracks.Count ? _tracks[_timeSelRowLo].Id : SelTrackId;
-        if (engine.Tracks.FindById(id) is not { } track || !track.TryGetSnapshot(out var info) || info.Kind != TrackKind.Instrument) return false;
-        if (!HasTimeSelection) { AddMidiClipAt(id, PlayheadBeats); return true; }
-        if (!track.Clips.TryAddMidi(_timeSelStart, _timeSelEnd - _timeSelStart, out int idx)) return false;
+        if (!HasTimeSelection)
+        {
+            if (!IsMidiTrack(SelTrackId)) return false;
+            AddMidiClipAt(SelTrackId, PlayheadBeats);
+            return true;
+        }
+        var ids = MidiTracksInTimeSelection();
+        if (ids.Length == 0) return false;
+        double start = _timeSelStart, end = _timeSelEnd;
+        var made = new List<(int, int)>();
+        engine.History.BeginGroup();
+        try
+        {
+            RemovingClips(ids, () => engine.Tracks.DeleteClipsInRange(ids, start, end));
+            foreach (int id in ids)
+                if (engine.Tracks.FindById(id) is { } track && track.Clips.TryAddMidi(start, end - start, out int clip)) made.Add((id, clip));
+        }
+        finally { engine.History.EndGroup(); }
         Refresh();
-        SelTrackId = id; SelClipIndex = idx;
-        UpdateHeaderSelection();
-        Redraw();
+        if (made.Count == 0) return false;
+        Select(made[0].Item1, made[0].Item2);   // ends the time selection: the new clips are what is picked
+        if (made.Count > 1) { _sel.Replace(made); UpdateHeaderSelection(); Redraw(); }
         return true;
     }
+
+    internal bool TimeSelectionHasMidiTrack => HasTimeSelection && MidiTracksInTimeSelection().Length > 0;
+
+    private int[] MidiTracksInTimeSelection() => TimeSelectionTrackIds().Where(IsMidiTrack).ToArray();
+
+    private bool IsMidiTrack(int id)
+        => _engine?.Tracks.FindById(id) is { } track && track.TryGetSnapshot(out var info) && info.Kind == TrackKind.Instrument;
 
     // ---- the time selection ------------------------------------------------------------------
 

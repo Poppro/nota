@@ -1938,7 +1938,7 @@ audio effects after it keep running and keep their settings; saved with the proj
   headers on the right that fold to one row, a time ruler and fit keys under the Arrangement, a
   labelled browser list. Live's shortcuts, with **Tab** between Session and Arrangement and
   **M** switching the computer MIDI keyboard. A plain drag on a lane or in a clip's body selects
-  time across tracks (a clip moves by its title bar); in the Session a drag from an empty slot,
+  time across tracks (a clip moves by its title bar), and **Insert MIDI clip** fills it; in the Session a drag from an empty slot,
   ⇧-click or ⇧-arrows select a block of slots to copy, cut, paste, duplicate, delete or drag as one.
   Switching it off restores what it replaced;
   existing installations keep their workspace. Details: `docs/LIVE-WORKSPACE.md`.

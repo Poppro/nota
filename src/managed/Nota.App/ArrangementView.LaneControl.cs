@@ -284,7 +284,8 @@ public sealed partial class ArrangementView
             if (pt.Properties.IsRightButtonPressed)
             {
                 if (FieldsAt(pt.Position) is { Count: > 0 } adsr) ValueEntry.ShowMenu(this, adsr);
-                else if (hit is { } h) ShowClipMenu(h.track.Id, h.clip, beat);
+                // The Live look: a right-click in the time selection is about that time, over a clip too.
+                else if (hit is { } h && !(_o.LiveHeaders && _o.TimeSelectionCovers(h.track.Id, beat))) ShowClipMenu(h.track.Id, h.clip, beat);
                 else ShowLaneMenu(pt.Position, beat);
                 return;
             }
@@ -1284,10 +1285,11 @@ public sealed partial class ArrangementView
                 _o.HasClipClipboard).ToList();
             if (PasteBouncedItem(trackId, at) is { } bounced) clipboard.Insert(inRange ? 3 : 1, bounced);   // right after Paste
             foreach (var mi in clipboard) flyout.Items.Add(mi);
-            if (track.IsInstrument)
+            bool fill = _o.LiveHeaders && inRange;   // the Live look: the clip takes the selected time
+            if (fill ? _o.TimeSelectionHasMidiTrack : track.IsInstrument)
             {
                 var insert = new MenuItem { Header = Loc.T("arrangement.lane_control.insert_midi_clip"), Icon = MenuKit.Icon(GlyphKind.Plus) };
-                insert.Click += (_, _) => _o.AddMidiClipAt(trackId, beat);
+                insert.Click += (_, _) => { if (fill) _o.InsertMidiClipAtSelection(); else _o.AddMidiClipAt(trackId, beat); };
                 flyout.Items.Add(new Separator());
                 flyout.Items.Add(insert);
             }
