@@ -2640,6 +2640,26 @@ public sealed class FactoryPresetCatalog : IFactoryPresets
         Fx("pump", 32, "Follow the kick", ("Trigger", 1f), ("Curve", 1f), ("Sensitivity", 60f));
         Fx("pump", 32, "Kick only dips", ("Trigger", 1f), ("Curve", 9f), ("Length", 0f), ("Dry/Wet", 80f));
 
+        // Nota Attic (specs/153): raw units — amounts in %, Speed / Rate / Highs / Lows in Hz, Length in
+        // ms, switches 0 / 1. The device's defaults are Study tape, so a preset names what it changes.
+        Section("Attic");
+        Fx("attic", 33, "Study tape", ("Age", 100f));
+        Fx("attic", 33, "Worn out", ("Wow", 85f), ("Flutter", 55f), ("Speed", 1f), ("Uneven", 85f), ("Stereo", 50f), ("Crackle", 65f), ("Hiss", 55f), ("Hum", 15f), ("Duck", 30f), ("Sampler On", 0f), ("Dropouts On", 1f), ("Depth", 75f), ("Often", 55f), ("Length", 135f), ("Room", 20f), ("Size", 30f), ("Dark", 80f), ("Close", 75f), ("Highs", 3400f), ("Lows", 53f), ("Bump", 30f));
+        Fx("attic", 33, "Old sampler", ("Wow", 15f), ("Flutter", 10f), ("Uneven", 30f), ("Stereo", 0f), ("Crackle", 25f), ("Hiss", 10f), ("Duck", 60f), ("Crush", 95f), ("Bits", 8f), ("Rate", 8900f), ("Room On", 0f), ("Close", 35f), ("Highs", 7400f), ("Lows", 45f), ("Bump", 10f));
+        Fx("attic", 33, "Kitchen radio", ("Wow", 20f), ("Flutter", 35f), ("Speed", 1.2f), ("Uneven", 40f), ("Stereo", 0f), ("Crackle", 30f), ("Hiss", 45f), ("Hum", 35f), ("Duck", 20f), ("Crush", 40f), ("Bits", 12f), ("Rate", 16300f), ("Dropouts On", 1f), ("Depth", 25f), ("Often", 25f), ("Length", 90f), ("Room", 45f), ("Size", 20f), ("Dark", 50f), ("Close", 100f), ("Highs", 2300f), ("Lows", 310f), ("Bump", 75f));
+        Fx("attic", 33, "Only the warble", ("Wow", 55f), ("Dust On", 0f), ("Sampler On", 0f), ("Room On", 0f), ("Tone On", 0f), ("Drive", 0f));
+        Fx("attic", 33, "Slow drift", ("Wow", 70f), ("Flutter", 5f), ("Speed", 0.3f), ("Uneven", 80f), ("Stereo", 45f), ("Dust On", 0f), ("Sampler On", 0f), ("Close", 25f));
+        Fx("attic", 33, "Seasick keys", ("Wow", 100f), ("Flutter", 25f), ("Speed", 1.6f), ("Uneven", 40f), ("Stereo", 70f), ("Dust On", 0f), ("Sampler On", 0f), ("Room", 45f), ("Size", 60f));
+        Fx("attic", 33, "Vinyl dust", ("Warble On", 0f), ("Crackle", 75f), ("Hiss", 15f), ("Duck", 35f), ("Sampler On", 0f), ("Room On", 0f), ("Close", 20f), ("Highs", 9000f), ("Drive", 5f));
+        Fx("attic", 33, "Dusty drums", ("Wow", 12f), ("Flutter", 15f), ("Crackle", 45f), ("Duck", 20f), ("Crush", 85f), ("Bits", 9f), ("Rate", 16000f), ("Room", 15f), ("Size", 15f), ("Close", 40f), ("Highs", 7000f), ("Drive", 45f));
+        Fx("attic", 33, "Twelve bit", ("Warble On", 0f), ("Dust On", 0f), ("Crush", 100f), ("Bits", 12f), ("Rate", 22000f), ("Room On", 0f), ("Tone On", 0f), ("Drive", 30f));
+        Fx("attic", 33, "Night bus", ("Wow", 35f), ("Crackle", 20f), ("Hiss", 35f), ("Sampler On", 0f), ("Room", 60f), ("Size", 80f), ("Dark", 85f), ("Close", 85f), ("Highs", 2600f), ("Lows", 30f), ("Bump", 35f));
+        Fx("attic", 33, "Telephone", ("Wow", 10f), ("Flutter", 20f), ("Stereo", 0f), ("Crackle", 10f), ("Hiss", 30f), ("Crush", 60f), ("Bits", 10f), ("Rate", 8000f), ("Room On", 0f), ("Close", 100f), ("Highs", 2800f), ("Lows", 400f), ("Bump", 60f), ("Drive", 55f));
+        Fx("attic", 33, "Broken deck", ("Wow", 95f), ("Flutter", 80f), ("Speed", 2.2f), ("Uneven", 90f), ("Sampler On", 0f), ("Dropouts On", 1f), ("Depth", 100f), ("Often", 85f), ("Length", 180f), ("Close", 65f), ("Highs", 4000f));
+        Fx("attic", 33, "Tape gaps", ("Warble On", 0f), ("Dust On", 0f), ("Sampler On", 0f), ("Dropouts On", 1f), ("Depth", 90f), ("Often", 70f), ("Length", 80f), ("Room On", 0f), ("Tone On", 0f), ("Drive", 10f));
+        Fx("attic", 33, "Warm master", ("Wow", 8f), ("Flutter", 8f), ("Stereo", 15f), ("Crackle", 10f), ("Hiss", 10f), ("Sampler On", 0f), ("Room On", 0f), ("Close", 25f), ("Highs", 11000f), ("Lows", 28f), ("Drive", 30f));
+        Fx("attic", 33, "Attic guitar", ("Wow", 40f), ("Flutter", 30f), ("Uneven", 70f), ("Stereo", 35f), ("Crackle", 30f), ("Hiss", 30f), ("Sampler On", 0f), ("Room", 50f), ("Size", 45f), ("Dark", 60f), ("Close", 55f), ("Highs", 4500f), ("Lows", 110f));
+
         // AUX sidechain morphing patches — route another track into AUX to morph A ↔ AUX.
         Section("Fusion");
         void Fu(string name, int algorithm, params (string Name, float Value)[] shape) =>

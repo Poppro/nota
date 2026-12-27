@@ -31,7 +31,7 @@ public sealed class DeviceTools(TrackCollection tracks, Mixer mixer, EditHistory
         (6, "Nota Valve"), (7, "Auto Filter"), (8, "Nota Vintage"), (9, "Nota Orbit"), (10, "Auto Shift"),
         (11, "Beat Repeat"), (12, "Crush"), (13, "Dynamic EQ-8"), (14, "Ceiling"), (15, "Strata"),
         (16, "Nota EQ-3"), (17, "Forge"), (18, "Nota Level"), (19, "Nota Shutter"), (20, "Nota Chamber"), (21, "Nota Prism"),
-        (22, "Nota Lens"), (23, "Nota Flanger"), (24, "Nota Phaser"), (25, "Nota Chorus"), (26, "Nota Vocoder"), (27, "Nota Color"), (29, "Nota Fusion"), (30, "Nota Shifter"), (31, "Nota Transient"), (32, "Nota Pump"),
+        (22, "Nota Lens"), (23, "Nota Flanger"), (24, "Nota Phaser"), (25, "Nota Chorus"), (26, "Nota Vocoder"), (27, "Nota Color"), (29, "Nota Fusion"), (30, "Nota Shifter"), (31, "Nota Transient"), (32, "Nota Pump"), (33, "Nota Attic"),
     };
 
     public sealed record DeviceKind(int Kind, string Name);
@@ -528,6 +528,29 @@ public sealed class DeviceTools(TrackCollection tracks, Mixer mixer, EditHistory
             R1(V(15)), R1(V(16)), R1(V(17)), Math.Round(V(7), 2), win, (int)V(8), (int)V(9), (int)V(12), pts.ToArray(), V(10),
             new[] { "Off", "Volume", "Map" }[Math.Clamp((int)Math.Round(V(pat + 4)), 0, 2)], (int)V(pat + 1) + 1, (int)V(pat + 5),
             Math.Round(V(pat), 3), Math.Round(V(pat + 3), 3));
+    });
+
+    public sealed record AtticReading(string Summary, string Live, string[] StagesOn, double PitchCents, double TapeLevelDb, double BehindMs,
+        bool Stopping, double InputDb, double OutputDb, double TapeSeconds);
+
+    [ProfileRead(ProfileFamily.Audio, 33, "nota-attic"), Description(
+        "Read what a Nota Attic (built-in effect kind 33 — lo-fi tape) is doing right now: which stages are on, the pitch the "
+        + "wobble gives now (cents), the level the dropouts leave (dB), how far the tape runs behind (ms, part of the sound), "
+        + "whether the tape stop is held, the input and output levels (dBFS, −120 = silence) and the tape's time in the song. Its "
+        + "raw parameters are in units: Age 0..200 % scales every stage's amounts; Dry/Wet, Drive 0..100 %; Gain ±9 dB; each "
+        + "stage has a 0 / 1 switch (Warble On, Dust On, Sampler On, Dropouts On, Room On, Tone On) and amounts in % (Wow, "
+        + "Flutter, Uneven, Stereo; Crackle, Hiss, Hum, Duck; Crush; Depth, Often; Room, Size, Dark; Close, Bump), with Speed "
+        + "0.2..3 Hz, Bits 6..16, Rate 6000..44100 Hz, Length 30..330 ms, Highs 1200..16000 Hz, Lows 20..500 Hz, and Tape Stop 0 / 1.")]
+    public Task<AtticReading> ReadAttic(int trackId, int deviceIndex) => Read(() =>
+    {
+        var sc = new float[8];
+        int n = Scope(trackId, deviceIndex, sc, sc.Length);
+        float V(int i) => n > i ? sc[i] : 0f;
+        static double Db(double lin) => lin > 1e-6 ? Math.Round(20 * Math.Log10(lin), 1) : -120;
+        (int Slot, string Name)[] stages = [(4, "Warble"), (10, "Dust"), (15, "Sampler"), (19, "Dropouts"), (24, "Room"), (28, "Tone")];
+        return new AtticReading(Text(trackId, deviceIndex, 0), Text(trackId, deviceIndex, 1),
+            stages.Where(s => GetParam(trackId, deviceIndex, s.Slot) >= 0.5f).Select(s => s.Name).ToArray(),
+            Math.Round(V(2), 1), Db(n > 3 ? sc[3] : 1), Math.Round(V(5), 1), V(6) > 0.5f, Db(V(0)), Db(V(1)), Math.Round(V(4), 2));
     });
 
     public sealed record PumpPoint(double Beat, double GainDb, double OutputDb, bool Hit);

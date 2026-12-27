@@ -47,8 +47,8 @@ TEST_CASE("Devices: Registration and slugs") {
     const auto midiKinds = DeviceRegistry::midiEffectKinds();
 
     SECTION("Registration") {
-        CHECK(fxKinds.size() == 33u);
-        CHECK(chainFxKinds.size() == 32u);
+        CHECK(fxKinds.size() == 34u);
+        CHECK(chainFxKinds.size() == 33u);
         CHECK(devices::audioEffectKindFromSlug("shifter") == static_cast<int32_t>(devices::AudioEffectKind::Shifter));
         CHECK(DeviceRegistry::createChainEffect(static_cast<int32_t>(devices::AudioEffectKind::Shifter)) != nullptr);
         CHECK(
@@ -56,6 +56,8 @@ TEST_CASE("Devices: Registration and slugs") {
         CHECK(DeviceRegistry::createChainEffect(static_cast<int32_t>(devices::AudioEffectKind::Transient)) != nullptr);
         CHECK(DeviceRegistry::createChainEffect(static_cast<int32_t>(devices::AudioEffectKind::Pump)) != nullptr);
         CHECK(devices::audioEffectKindFromSlug("pump") == static_cast<int32_t>(devices::AudioEffectKind::Pump));
+        CHECK(DeviceRegistry::createChainEffect(static_cast<int32_t>(devices::AudioEffectKind::Attic)) != nullptr);
+        CHECK(devices::audioEffectKindFromSlug("attic") == static_cast<int32_t>(devices::AudioEffectKind::Attic));
         CHECK(DeviceRegistry::createChainEffect(static_cast<int32_t>(devices::AudioEffectKind::Custom)) != nullptr);
         CHECK(instKinds.size() == 21u);
         CHECK(midiKinds.size() == 8u);

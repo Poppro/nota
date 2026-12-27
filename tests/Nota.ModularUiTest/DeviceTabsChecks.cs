@@ -62,6 +62,7 @@ internal static partial class DeviceTabsChecks
         int shifter = Insert(devices, 30);
         int transient = Insert(devices, 31);
         int pumpFx = Insert(devices, 32);
+        int attic = Insert(devices, 33);
         var refreshers = new List<Action>();
         var context = new DeviceCardContext(track.Id, refreshers.Add, () => { }, (_, _, _, _) => { }, _ => { }, _ => { },
             () => 0, _ => { }, _ => { }, () => { }, () => { }, _ => { }, () => { },
@@ -124,6 +125,7 @@ internal static partial class DeviceTabsChecks
             CheckShifter(context, shifter, refreshers, check, pump, theme);
             CheckTransient(context, transient, refreshers, check, pump, theme);
             CheckPump(context, pumpFx, refreshers, check, pump, theme);
+            CheckAttic(context, attic, refreshers, check, pump, theme);
         }
         NotaThemeService.Set(new AppearanceChoice(false, "studio-dark", "studio-dark", "studio-dark"));
         MosaicWaveChecks.Run(check, pump);

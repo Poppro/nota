@@ -53,6 +53,7 @@ src/managed/Nota.App/DeviceCards/Bodies/ShutterDeviceBody.cs	ShutterDeviceBody	0
 src/managed/Nota.App/DeviceCards/Bodies/StrataDeviceBody.cs	StrataDeviceBody	037-effects	seed	verified	StrataDeviceBody	EffectsChecks	specs/128-avalonia-ui-refactor/evidence/effects.md	retained
 src/managed/Nota.App/DeviceCards/Bodies/TransientDeviceBody.cs	TransientDeviceBody	037-effects	added	unreviewed	-	-	-	-
 src/managed/Nota.App/DeviceCards/Bodies/PumpDeviceBody.cs	PumpDeviceBody	037-effects	added	unreviewed	-	-	-	-
+src/managed/Nota.App/DeviceCards/Bodies/AtticDeviceBody.cs	AtticDeviceBody	037-effects	added	unreviewed	-	-	-	-
 src/managed/Nota.App/DeviceCards/EffectControls.cs	EffectControls	037-effects	added	unreviewed	-	-	-	-
 src/managed/Nota.App/DeviceCards/Bodies/UtilityDeviceBody.cs	UtilityDeviceBody	037-effects	seed	verified	UtilityDeviceBody	EffectsChecks	specs/128-avalonia-ui-refactor/evidence/effects.md	retained
 src/managed/Nota.App/DeviceCards/Bodies/ValveDeviceBody.cs	ValveDeviceBody	028-chips	seed	verified	DeviceCardKit.EffectChoices	ChipsChecks	specs/128-avalonia-ui-refactor/evidence/chips.md	extracted

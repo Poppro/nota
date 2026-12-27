@@ -40,7 +40,7 @@ internal sealed class EffectControls(EffectCardEditing edit)
 
     /// <summary>Runs after every refresh of the card.</summary>
     public void Follow(Action sync) => _followers.Add(sync);
-    public void Sync() { foreach (var a in _followers) a(); }
+    public void Sync() { for (int i = 0; i < _followers.Count; i++) _followers[i](); }
 
     public ValueMap Lin(int p)
     {

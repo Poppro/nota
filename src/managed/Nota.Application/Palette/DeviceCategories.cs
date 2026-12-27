@@ -36,7 +36,7 @@ public static class DeviceCategories
         new("Dynamics", ["Nota Compressor", "Nota Prism", "Nota Ceiling", "Nota Shutter", "Nota Transient", "Nota Pump"]),
         new("Reverb & delay", ["Nota Reverb", "Nota Chamber", "Nota Delay"]),
         new("Modulation", ["Nota Chorus", "Nota Flanger", "Nota Phaser", "Nota Orbit", "Nota Vocoder", "Nota Color", "Nota Fusion", "Nota Shifter"]),
-        new("Distortion", ["Nota Valve", "Nota Vintage", "Nota Forge", "Nota Crush"]),
+        new("Distortion", ["Nota Valve", "Nota Vintage", "Nota Forge", "Nota Crush", "Nota Attic"]),
         new("Pitch & time", ["Nota Auto Shift", "Nota Beat Repeat", "Nota Strata"]),
         new("Utility", ["Nota Utility", "Nota Level", "Nota Lens"]),
         new("Custom", ["Custom audio effect"]),

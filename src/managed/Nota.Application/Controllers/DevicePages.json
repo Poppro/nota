@@ -197,6 +197,11 @@
     "builtin:fx:pump": [
       {"name": "Main", "params": ["Dry/Wet", "Curve", "Slope", "Length", "Trigger", "Sensitivity", "Lows Only", "Split"]}
     ],
+    "builtin:fx:attic": [
+      {"name": "Main", "params": ["Age", "Wow", "Crackle", "Crush", "Depth", "Room", "Close", "Dry/Wet"]},
+      {"name": "Tape", "params": ["Flutter", "Speed", "Uneven", "Stereo", "Often", "Length", "Tape Stop", "Drive"]},
+      {"name": "Color", "params": ["Hiss", "Bits", "Rate", "Size", "Highs", "Lows", "Bump", "Gain"]}
+    ],
     "builtin:fx:fusion": [
       {"name": "Main", "params": ["Morph", "X-fade", "Detail", "Gamma", "Formant shift", "Transient amount", "Output", "Dry/wet"]},
       {"name": "Shape", "params": ["Crest", "Bleed", "Bleed release", "Ring", "Transient length", "Transient sensitivity", "A gain", "AUX gain"]},

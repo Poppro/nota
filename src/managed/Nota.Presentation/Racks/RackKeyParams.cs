@@ -70,6 +70,7 @@ public static class RackKeyParams
         [30] = ["Coarse", "Frequency", "Dry/Wet"],        // Nota Shifter
         [31] = ["Attack", "Sustain", "Dry/Wet"],          // Nota Transient
         [32] = ["Curve", "Length", "Dry/Wet"],            // Nota Pump
+        [33] = ["Age", "Wow", "Dry/Wet"],                 // Nota Attic
     };
 
     // Built-in MIDI effects by MIDI kind.

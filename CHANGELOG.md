@@ -35,6 +35,9 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
 - **Nota Pump** (this fork) makes a sound duck in time with the song without routing a kick: pick one of
   sixteen curves, a Length and a depth. It can also follow the hits of another track, and duck only the
   low end. Includes 16 factory presets.
+- **Nota Attic** (this fork) makes a sound old: tape warble, vinyl dust, an old sampler's grit, dropouts,
+  a small room and a closed-in tone, with one Age knob for all of it and a tape stop to hold. Includes
+  16 factory presets.
 - **Nota Transient** shapes the attack and the sustain of a sound without a threshold, so it
   behaves the same at any level (#670). Attack and Sustain go from −100 to +100 %; Speed,
   Rise and Release set how the detector follows each hit, and Lookahead delays the sound by

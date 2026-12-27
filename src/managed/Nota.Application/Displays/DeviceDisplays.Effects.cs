@@ -690,6 +690,28 @@ public static partial class DeviceDisplays
             }, c => "1/" + (8 >> c.P.Step("Length", 4)) + " " + Math.Round(c.P.N("Dry/Wet") * 100).ToString(System.Globalization.CultureInfo.InvariantCulture) + "%"),
         };
 
+        // Three seconds of the tape's pitch around the middle line, as deep as Age and Wow make it;
+        // the other pages add their stage: dropouts cut the line, a coarser sampler steps it.
+        static AtticMotion Tape(DisplayContext c) => new(
+            AtticMotion.Amount(c.P.On("Warble On"), c.P.N("Wow") * 100, c.P.N("Age") * 200),
+            AtticMotion.Amount(c.P.On("Warble On"), c.P.N("Flutter") * 100, c.P.N("Age") * 200), c.P.Raw("Speed", 0.8), c.P.N("Uneven"));
+        static void Wobble(DisplayContext c, LedFrame f, int step, double gaps)
+        {
+            var tape = Tape(c);
+            double mid = (LedFrame.Top + LedFrame.Bottom) / 2.0, half = (LedFrame.Bottom - LedFrame.Top) / 2.0 - 1;
+            double Y(int x) => mid - Math.Clamp(tape.Cents(x / step * step * 3.0 / LedFrame.W) / 60, -1, 1) * half;
+            f.Line(0, mid, LedFrame.W - 1, mid, Widgets.Dim);
+            for (int x = 1; x < LedFrame.W; x++)
+                if (x % 32 >= gaps * 20) f.Line(x - 1, Y(x - 1), x, Y(x), Widgets.Hot);
+        }
+        d["builtin:fx:attic"] = new[]
+        {
+            Page("Main", (c, f) => Wobble(c, f, 1, 0), c => "AGE " + PctShort(c.P.N("Age") * 2)),
+            Page("Tape", (c, f) => Wobble(c, f, 1, c.P.On("Dropouts On") ? c.P.N("Often") : 0), c => "WOW " + PctShort(c.P.N("Wow"))),
+            Page("Color", (c, f) => Wobble(c, f, 1 + (int)Math.Round((1 - c.P.N("Rate")) * 7), 0),
+                c => Math.Round(c.P.Raw("Bits", 16)).ToString(System.Globalization.CultureInfo.InvariantCulture) + " BIT"),
+        };
+
         d["builtin:fx:fusion"] = new[]
         {
             Page("Main", (c, f) =>

@@ -3246,3 +3246,19 @@ Nota.Application/Palette/BuiltinDeviceCatalog.cs	beatducker volumeshaper pumping
 Nota.Application/Palette/BuiltinDeviceCatalog.cs	bass bus	# data: device identity and semantic search metadata
 Nota.Application/Palette/BuiltinDeviceCatalog.cs	house edm trance	# data: device identity and semantic search metadata
 Nota.Application/Palette/DeviceCategories.cs	Nota Pump	# data: device identity and semantic search metadata
+Nota.Application/Displays/DeviceDisplays.Effects.cs	Warble On	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Effects.cs	Age	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Effects.cs	Uneven	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Effects.cs	Dropouts On	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Effects.cs	Often	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Effects.cs	Color	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Effects.cs	Tape	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.App/DeviceCards/Rack/RackCardView.cs	Nota Attic	# data: device identity and semantic search metadata
+Nota.Application/Palette/DeviceCategories.cs	Nota Attic	# data: device identity and semantic search metadata
+Nota.Application/Palette/BuiltinDeviceCatalog.cs	Nota Attic	# data: device identity and semantic search metadata
+Nota.Application/Palette/BuiltinDeviceCatalog.cs	warble wobble vinyl cassette crackle	# data: device identity and semantic search metadata
+Nota.Application/Palette/BuiltinDeviceCatalog.cs	lofi vintage warm dark	# data: device identity and semantic search metadata
+Nota.Application/Palette/BuiltinDeviceCatalog.cs	keys guitar drums	# data: device identity and semantic search metadata
+Nota.Application/Palette/BuiltinDeviceCatalog.cs	hiphop ambient	# data: device identity and semantic search metadata
+Nota.Application/Displays/DeviceDisplays.Effects.cs	AGE 	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)
+Nota.Application/Displays/DeviceDisplays.Effects.cs	WOW 	# data: engine parameter names and the LED display's fixed text (3 × 5 Latin-capitals pixel font, specs/114)

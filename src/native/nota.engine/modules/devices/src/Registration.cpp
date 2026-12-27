@@ -7,6 +7,7 @@
 #include "nota/customdevice/CustomDeviceApi.h"
 
 #include "effects/amp/Amp.h"
+#include "effects/attic/Attic.h"
 #include "effects/auto_filter/AutoFilter.h"
 #include "effects/auto_gain/AutoGain.h"
 #include "effects/auto_pan/AutoPan.h"
@@ -128,6 +129,7 @@ void doRegisterAll() {
     regFx(AudioEffectKind::Shifter, [] { return std::make_shared<Shifter>(); });
     regFx(AudioEffectKind::Transient, [] { return std::make_shared<Transient>(); });
     regFx(AudioEffectKind::Pump, [] { return std::make_shared<Pump>(); });
+    regFx(AudioEffectKind::Attic, [] { return std::make_shared<Attic>(); });
 
     regInst(InstrumentKind::Synth, [] { return std::make_shared<Synth>(); });
     regInst(InstrumentKind::Sampler, [] { return std::make_shared<Sampler>(); });

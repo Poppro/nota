@@ -82,6 +82,16 @@ internal sealed class CardProbe : IDisposable
         Click(text, new Point(text.Bounds.Width / 2, text.Bounds.Height / 2));
     }
 
+    /// <summary>The caption of the switch with this name, not a title or a knob that shares it.</summary>
+    public TextBlock SwitchText(string caption) =>
+        Texts().First(t => t.Text == caption && t.Parent is Panel row && row.Children.OfType<SwitchTrack>().Any());
+
+    public void Flip(string caption)
+    {
+        var text = SwitchText(caption);
+        Click(text, new Point(text.Bounds.Width / 2, text.Bounds.Height / 2));
+    }
+
     public void Capture(string name)
     {
         if (Environment.GetEnvironmentVariable("NOTA_CARD_CAPTURES") is not { Length: > 0 } dir) return;
