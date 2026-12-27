@@ -312,7 +312,8 @@ if (args.Contains("--project-open"))
 
 if (args.Contains("--imports"))
 {
-    ImportChecks.Run(Check, Pump);
+    ClipToPadsChecks.Run(Check, Pump);
+    ImportChecks.Run(Check, Pump);   // last: it shuts the services down
     return failures == 0 ? 0 : 1;
 }
 

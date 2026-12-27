@@ -276,6 +276,8 @@ internal sealed class LiveMenuChecks(Action<bool, string> check, Action pump, Ac
     {
         var lanes = (Control)Get(view, "_lanes")!;
         view.SetTimeSelection(5, 11, 0, 1);
+        // Fitted to the window with or without the panel below, the fourth row can lie behind it.
+        ((ScrollViewer)Get(view, "_scroller")!).Offset = new Vector(0, (double)Call(view, "RowTop", 3)!);
         pump();
         RightClick(lanes.TranslatePoint(new Point((double)Call(view, "BeatToX", 20.5)!, (double)Call(view, "RowTop", 3)! + 12), window)!.Value);
         var labels = Labels();

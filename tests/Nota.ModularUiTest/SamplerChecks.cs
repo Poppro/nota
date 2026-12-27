@@ -49,6 +49,19 @@ internal static class SamplerChecks
             window.MouseUp(point, MouseButton.Left);
             pump();
             check(Selected() == 2400 && remove.Cursor != Cursor.Default, "Sampler selects the cut and enables removal");
+            // One click on the "—" of an unknown source tempo takes what is typed next.
+            var unknown = (TextBlock)typeof(SamplerSlicePanel).GetField("_bpmUnknown",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(panel)!;
+            var tempo = unknown.TranslatePoint(new Point(unknown.Bounds.Width / 2, unknown.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(tempo, MouseButton.Left);
+            window.MouseUp(tempo, MouseButton.Left);
+            pump();
+            window.KeyTextInput("80");
+            window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+            pump();
+            double typed = SamplerSliceProgram.Read(track.Devices.GetPluginState(-1)).Bpm;
+            check(typed == 80, $"Sampler takes a source tempo typed after one click ({typed})");
             check(track.SetSamplerSample(Sample("two.wav", .06), 60), "Sampler replaces the source");
             foreach (var tick in ticks) tick();
             pump();

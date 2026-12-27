@@ -14,6 +14,7 @@ using System.IO;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Nota.Application;
+using Nota.Application.Instruments;
 using Nota.Application.Samples;
 using Nota.Infrastructure;
 using Nota.Application.Localization;
@@ -54,7 +55,11 @@ public partial class MainWindow
                 switch (mode)
                 {
                     case ClipConvertMode.Drums:   await ConvertDrumsAsync(mono, sr, startBeat, clipBeats, prog); break;
-                    case ClipConvertMode.Slice:   await SliceToMidiAsync(mono, sr, startBeat, clipBeats, prog); break;
+                    case ClipConvertMode.Slice:          await SliceToMidiAsync(mono, sr, startBeat, clipBeats, 0, prog); break;
+                    case ClipConvertMode.SliceHalf:      await SliceToMidiAsync(mono, sr, startBeat, clipBeats, 2, prog); break;
+                    case ClipConvertMode.SliceQuarter:   await SliceToMidiAsync(mono, sr, startBeat, clipBeats, 1, prog); break;
+                    case ClipConvertMode.SliceEighth:    await SliceToMidiAsync(mono, sr, startBeat, clipBeats, 0.5, prog); break;
+                    case ClipConvertMode.SliceSixteenth: await SliceToMidiAsync(mono, sr, startBeat, clipBeats, 0.25, prog); break;
                     case ClipConvertMode.Melody when Ai.CanTranscribe:
                     case ClipConvertMode.Harmony when Ai.CanTranscribe:
                         await ConvertWithModelAsync(mono, sr, startBeat, clipBeats, mode == ClipConvertMode.Melody, prog); break;
@@ -67,41 +72,32 @@ public partial class MainWindow
         catch (Exception ex) { _vm.StatusText = Loc.F("main.convert.convert_failed", ex.Message); }
     }
 
-    // Slice: chop the audio at onsets (or an even 16-slice grid), one pad per slice on ascending
-    // notes from C1, and a MIDI clip that replays them in order.
-    private async Task SliceToMidiAsync(float[] mono, double sr, double startBeat, double clipBeats, IProgress<ProgressReport> prog)
+    // Slice: chop the audio into one pad per slice on ascending notes from C2, with a MIDI clip that
+    // plays them where they were. `step` is the slice length in beats on the project's grid; 0 cuts
+    // at each sound (or into 16 equal slices when there are too few).
+    private async Task SliceToMidiAsync(float[] mono, double sr, double startBeat, double clipBeats, double step, IProgress<ProgressReport> prog)
     {
-        prog.Report(ProgressReport.Indeterminate(Loc.T("main.convert.detecting_transients")));
-        var cuts = await Task.Run(() =>
-        {
-            var c = AudioOnsets.Detect(mono, sr);
-            if (c.Count == 0 || c[0] > (int)(sr * 0.01)) c.Insert(0, 0);
-            if (c.Count < 2)   // too few transients → even grid
-            {
-                c.Clear();
-                for (int i = 0; i < 16; i++) c.Add((int)((long)mono.Length * i / 16));
-            }
-            return c;
-        });
+        prog.Report(ProgressReport.Indeterminate(step > 0 ? Loc.T("main.convert.building_pads") : Loc.T("main.convert.detecting_transients")));
+        var slices = await Task.Run(() => step > 0
+            ? ClipSlices.OnGrid(mono, startBeat, clipBeats, step)
+            : ClipSlices.AtCuts(AudioOnsets.Detect(mono, sr), mono.Length, sr));
 
-        const int firstNote = 36, maxPads = 64;
-        int minSlice = (int)(sr * 0.005);
         double toBeat = ImportTiming.BeatsPerFrame(clipBeats, mono.Length);   // source frame → clip beat
         int dr = Engine.Tracks.AddInstrument(Nota.Engine.InstrumentKind.DrumRack).Id;
         var notes = new List<MidiNote>();
-        int pads = 0;
-        for (int i = 0; i < cuts.Count && pads < maxPads; i++)
+        int pads = 0, count = Math.Min(slices.Count, ClipSlices.MaxPads);
+        foreach (var (a, b) in slices)
         {
-            int a = cuts[i];
-            int b = (i + 1 < cuts.Count) ? cuts[i + 1] : mono.Length;
-            if (b - a < minSlice) continue;
-            int note = firstNote + pads;
+            if (pads == ClipSlices.MaxPads) break;
+            int note = ClipSlices.FirstNote + pads;
             if (LoadPad(dr, mono, sr, a, b, note) < 0) continue;
             notes.Add(new MidiNote(note, a * toBeat, Math.Max(0.05, (b - a) * toBeat), 0.9f));
             pads++;
-            prog.Report(ProgressReport.At((double)(i + 1) / cuts.Count, Loc.F("main.convert.slicing_pads", pads)));
+            prog.Report(ProgressReport.At((double)pads / count, Loc.F("main.convert.slicing_pads", pads)));
         }
-        FinishConvert(dr, startBeat, clipBeats, notes, pads == 0 ? Loc.T("main.convert.nothing_to_slice") : Loc.F("main.convert.sliced_into_pads", pads));
+        FinishConvert(dr, startBeat, clipBeats, notes, pads == 0 ? Loc.T("main.convert.nothing_to_slice")
+            : slices.Count > pads ? Loc.F("main.convert.sliced_the_first_pads", pads, slices.Count)
+            : Loc.F("main.convert.sliced_into_pads", pads));
     }
 
     // Convert Drums: classify onsets into kick/snare/hat, voice each class with its strongest hit as
@@ -285,7 +281,10 @@ public partial class MainWindow
         try
         {
             using (var w = new WavWriter(path, (int)Math.Round(sr), 1, WavBitDepth.Float32)) w.WriteFrames(buf, len);
-            return Engine.Tracks.FindById(drumTrack)?.Rack.AddSamplerChain(path, note, false) ?? -1;
+            if (Engine.Tracks.FindById(drumTrack)?.Rack is not { } rack) return -1;
+            int chain = rack.AddSamplerChain(path, note, false);
+            if (chain >= 0) rack.SetChainTriggerNote(chain, note);   // a pad without its note never plays
+            return chain;
         }
         finally { try { File.Delete(path); } catch { /* best-effort */ } }
     }

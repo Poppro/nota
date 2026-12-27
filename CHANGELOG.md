@@ -41,6 +41,9 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
 - **Nota Attic** (this fork) makes a sound old: tape warble, vinyl dust, an old sampler's grit, dropouts,
   a small room and a closed-in tone, with one Age knob for all of it and a tape stop to hold. Includes
   16 factory presets.
+- **Slice to new MIDI track cuts on the grid** (this fork): 1/2, 1/4, 1/8 or 1/16, next to a cut at
+  each sound. Slices start on the project's grid lines, so a take that starts a little early still
+  gives pads that start on the beat. A clip with more than 64 slices says how many got a pad.
 - **Nota Delay syncs to 1/16T, 1/32, 1/32T and 1/64** (this fork). The time knobs, the graph's
   handle and typing a value all reach them, for ticks and rolls from a single hit. Saved projects,
   presets and automation keep their timing; a MIDI controller or a modulator on Div L / Div R now
@@ -117,6 +120,11 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
 
 ### Fixed
 
+- **Slice and Drums to new MIDI track make pads that play** (this fork). The pads had no note, so
+  the new Drum Rack looked empty and stayed silent.
+- **Nota Sampler takes a source BPM typed after one click** on the empty value (this fork); the
+  typed keys went to the rest of the window.
+- **"Recording…" leaves the status bar when recording stops** (this fork).
 - **Pinch to zoom on a Mac trackpad** (this fork). A pinch over the Arrangement did nothing. It now zooms time
   around the pointer there, in the note editor, on an audio clip's waveform and in the Modular view. ⌥ and a
   pinch zooms the track heights, or the rows of the note editor. In the Live-style workspace ⌥ and a scroll

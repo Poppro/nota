@@ -25,7 +25,7 @@ namespace Nota.App;
 using Nota.Engine;
 
 /// <summary>Audio-clip → MIDI conversion modes (arrangement clip context menu).</summary>
-public enum ClipConvertMode { Drums, Slice, Melody, Harmony }
+public enum ClipConvertMode { Drums, Slice, SliceHalf, SliceQuarter, SliceEighth, SliceSixteenth, Melody, Harmony }
 
 /// <summary>Which kind of track an arrangement context menu asked for.</summary>
 public enum NewTrackKind { Instrument, Audio, Return }

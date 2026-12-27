@@ -1426,7 +1426,15 @@ public sealed partial class ArrangementView
                     convert.Items.Add(ConvItem(Loc.T("arrangement.lane_control.harmony_to_new_midi_track"), ClipConvertMode.Harmony));
                 }
                 convert.Items.Add(ConvItem(Loc.T("arrangement.lane_control.drums_to_new_midi_track"), ClipConvertMode.Drums));
-                convert.Items.Add(ConvItem(Loc.T("arrangement.lane_control.slice_to_new_midi_track"), ClipConvertMode.Slice));
+                // One pad per slice of a new Drum Rack: on the project's grid, or at each sound.
+                var slice = MenuKit.Item(Loc.T("arrangement.lane_control.slice_to_new_midi_track"), GlyphKind.Split);
+                slice.Items.Add(ConvItem("1/2", ClipConvertMode.SliceHalf));
+                slice.Items.Add(ConvItem("1/4", ClipConvertMode.SliceQuarter));
+                slice.Items.Add(ConvItem("1/8", ClipConvertMode.SliceEighth));
+                slice.Items.Add(ConvItem("1/16", ClipConvertMode.SliceSixteenth));
+                slice.Items.Add(new Separator());
+                slice.Items.Add(ConvItem(Loc.T("arrangement.lane_control.slice_at_each_sound"), ClipConvertMode.Slice));
+                convert.Items.Add(slice);
                 if (!canTranscribe)
                 {
                     convert.Items.Add(new Separator());

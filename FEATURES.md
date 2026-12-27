@@ -858,8 +858,9 @@ own window — see
     notes start on the audio's attacks.
   - **Convert Drums** — hit detection + kick/snare/hat classification → a 3-pad kit and a
     MIDI pattern.
-  - **Slice to New MIDI Track** — slices the audio at transients (or into 16 beats) across
-    the pads of a new Drum Rack, plus a MIDI clip.
+  - **Slice to New MIDI Track** — slices the audio every **1/2**, **1/4**, **1/8** or **1/16** on
+    the project's grid, or **at each sound** (16 equal slices when there are too few), across
+    up to 64 pads of a new Drum Rack from C2 up, plus a MIDI clip that plays them in place.
 - **MIDI effects** — see [Built-in devices](#built-in-devices).
 
 ---

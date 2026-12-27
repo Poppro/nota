@@ -148,7 +148,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         if (NoAudioOutput is { } why) { _log.Warn(why); StatusText = why; }
         else if (AsioFallbackStatus() is { } asio) { _log.Warn(asio); StatusText = asio; }
 
-        Transport.Message += m => { if (m.Length > 0) StatusText = m; };
+        // An empty message takes back the transport's own last one ("● Recording…"), nobody else's.
+        string said = "";
+        Transport.Message += m =>
+        {
+            if (m.Length > 0) StatusText = said = m;
+            else if (said.Length > 0 && StatusText == said) StatusText = "";
+        };
 
         ApplyToolbarSide();
         Settings.Changed += ApplyToolbarSide;

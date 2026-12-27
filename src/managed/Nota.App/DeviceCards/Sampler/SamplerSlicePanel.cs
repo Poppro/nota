@@ -164,8 +164,8 @@ internal sealed class SamplerSlicePanel : Grid
             _bpmUnknown.IsVisible = false;
             _bpm.IsVisible = true;
             _bpm.Value = 120;
-            _bpm.BeginEdit();
             e.Handled = true;
+            Avalonia.Threading.Dispatcher.UIThread.Post(_bpm.BeginEdit);   // after this press has settled the focus, or it takes the box's
         };
         var bpmUnit = new TextBlock
         {
