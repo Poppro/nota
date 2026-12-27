@@ -1,0 +1,339 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Nota DAW Team and contributors. See AUTHORS and LICENSES/. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>specs/154 · Nota Basalt — mockup</title>
+<style>
+  @font-face { font-family:"Geist"; src:url("../../assets/fonts/Geist-Regular.ttf") format("truetype"); font-weight:400; }
+  @font-face { font-family:"Geist"; src:url("../../assets/fonts/Geist-Medium.ttf") format("truetype"); font-weight:500; }
+  @font-face { font-family:"Geist"; src:url("../../assets/fonts/Geist-SemiBold.ttf") format("truetype"); font-weight:600; }
+
+  /* Live Dark (src/managed/Nota.App/Theme/Themes/live-dark.json) */
+  :root {
+    --BgApp:#363636; --Gutter:#1E1E1E; --BgSunken:#1E1E1E; --SurfaceCard:#363636; --SurfaceInset:#2C2C2C;
+    --SurfaceRaised:#3E3E3E; --SurfaceHover:#464646; --DeviceHeader:#464646; --Seam:#1E1E1E; --Rule:#4A4A4A; --GraphBorder:#4A4A4A;
+    --TextPrimary:#D2D2D2; --TextSecondary:#C0C0C0; --TextTertiary:#A0A0A0; --TextDisabled:#8A8A8A; --TextOnAccent:#141414;
+    --VizInk:#C8C8C8; --VizGrid:#2C2C2C; --Teal:#5CC4DA;
+    --Accent:#FEB262; --AccentPicked:#FFC07E; --AccentSoft:#5A4830; --Wave:#5A5A5A;
+  }
+  /* Live Light (live-light.json) */
+  [data-theme="light"] {
+    --BgApp:#A5A5A5; --Gutter:#7A7A7A; --BgSunken:#DCDCDC; --SurfaceCard:#A5A5A5; --SurfaceInset:#969696;
+    --SurfaceRaised:#B4B4B4; --SurfaceHover:#C2C2C2; --DeviceHeader:#BCBCBC; --Seam:#707070; --Rule:#868686; --GraphBorder:#8E8E8E;
+    --TextPrimary:#0A0A0A; --TextSecondary:#141414; --TextTertiary:#333333; --TextDisabled:#4C4C4C; --TextOnAccent:#141414;
+    --VizInk:#161616; --VizGrid:#C6C6C6; --Teal:#0E6B78;
+    --Accent:#F8BC40; --AccentPicked:#5E3600; --AccentSoft:#E9C577; --Wave:#A2A2A2;
+  }
+
+  * { box-sizing:border-box; }
+  body { margin:0; padding:18px 22px 30px; background:var(--Gutter); color:var(--TextPrimary);
+         font:11px/1.35 "Geist", system-ui, sans-serif; font-variant-numeric:tabular-nums; }
+  .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px; padding:10px 12px; background:var(--BgApp); }
+  .toolbar h1 { font-size:13px; font-weight:600; margin:0 6px 0 0; }
+  .pills { display:inline-flex; background:var(--BgSunken); padding:2px; gap:2px; }
+  .pills button, .play { border:0; background:transparent; color:var(--TextTertiary); font:500 10px "Geist",sans-serif; padding:4px 9px; cursor:pointer; }
+  .pills button.on { background:var(--AccentSoft); color:var(--AccentPicked); }
+  .play { background:var(--SurfaceHover); color:var(--TextPrimary); display:inline-flex; gap:6px; align-items:center; font-weight:600; }
+  .play.on { background:var(--Accent); color:var(--TextOnAccent); }
+  .stage { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start; padding:16px; background:var(--BgApp); }
+  .stage > div { max-width:100%; overflow-x:auto; }
+  .caption { font-size:10px; color:var(--TextTertiary); margin-bottom:6px; }
+  .notes { max-width:990px; margin:16px 0 0; padding:12px 12px 12px 28px; color:var(--TextSecondary); background:var(--BgApp); }
+  .notes li { margin:4px 0; }
+
+  .card { height:260px; background:var(--SurfaceCard); border:1px solid var(--Seam); display:flex; flex-direction:column; overflow:hidden; }
+  .card.L { width:700px; } .card.S { width:260px; }
+  .head { height:22px; flex:none; display:flex; align-items:center; gap:6px; padding:0 8px; background:var(--DeviceHeader); border-bottom:1px solid var(--Seam); }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--Accent); border:1px solid var(--Seam); cursor:pointer; }
+  .name { font-size:12px; font-weight:600; white-space:nowrap; }
+  .preset { display:flex; align-items:center; gap:4px; height:16px; padding:0 5px; background:var(--BgSunken); font-size:9.5px; }
+  .grow { flex:1; }
+  .tag { font-size:9.5px; color:var(--TextTertiary); }
+  .size { font-size:8.5px; background:var(--BgSunken); padding:1px 5px; color:var(--TextSecondary); }
+
+  .body { flex:1; display:flex; gap:1px; min-height:0; background:var(--Seam); }
+  .sec { background:var(--SurfaceCard); display:flex; flex-direction:column; min-width:0; }
+  .centre { flex:1; padding:6px; gap:5px; }
+  .right { width:186px; flex:none; }
+  .top { flex:1; display:flex; gap:6px; min-height:0; }
+  .graph { flex:1; min-width:0; background:var(--BgSunken); border:1px solid var(--GraphBorder); position:relative; overflow:hidden; cursor:ns-resize; }
+  .graph svg { position:absolute; inset:0; }
+  .graph .empty { position:absolute; inset:0; display:grid; place-items:center; font-size:10px; color:var(--TextTertiary); }
+  .knobs { width:56px; flex:none; display:flex; align-items:center; justify-content:center; }
+
+  .curves { display:grid; grid-template-columns:repeat(16,1fr); gap:2px; flex:none; }
+  .curves.S { grid-template-columns:repeat(8,1fr); }
+  .cv { height:24px; background:var(--BgSunken); cursor:pointer; position:relative; }
+  .cv svg { position:absolute; inset:0; width:100%; height:100%; }
+  .cv.on { background:var(--AccentSoft); }
+  .cv:hover:not(.on) { background:var(--SurfaceHover); }
+  .curves.S .cv { height:17px; }
+
+  .shead { height:20px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 7px; border-bottom:1px solid var(--Seam); font-size:9px; color:var(--TextSecondary); }
+  .rows { display:flex; flex-direction:column; gap:7px; padding:7px; }
+  .row { display:grid; grid-template-columns:44px 1fr; align-items:center; gap:5px; }
+  .row.v { grid-template-columns:44px 1fr 34px; }
+  .lbl { font-size:8.5px; color:var(--TextTertiary); white-space:nowrap; }
+  .val { font-size:8.5px; text-align:right; }
+  .seg { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; background:var(--BgSunken); padding:1px; gap:1px; }
+  .seg span { font-size:8px; padding:2px 5px; text-align:center; color:var(--TextTertiary); cursor:pointer; }
+  .seg span.on { background:var(--AccentSoft); color:var(--AccentPicked); font-weight:500; }
+  .bar { height:9px; background:var(--BgSunken); position:relative; cursor:ew-resize; }
+  .bar i { position:absolute; inset:0 auto 0 0; background:var(--AccentSoft); border-right:3px solid var(--Accent); }
+  .drop { height:16px; background:var(--BgSunken); padding:0 6px; display:flex; align-items:center; justify-content:space-between; font-size:8.5px; }
+  .sw { display:inline-flex; align-items:center; gap:5px; font-size:8.5px; color:var(--TextSecondary); cursor:pointer; }
+  .sw b { width:18px; height:10px; background:var(--BgSunken); position:relative; }
+  .sw b::after { content:""; position:absolute; top:1px; left:1px; width:8px; height:8px; background:var(--TextSecondary); }
+  .sw.on b { background:var(--Accent); } .sw.on b::after { left:9px; background:var(--TextOnAccent); }
+  .rule { height:1px; background:var(--Rule); }
+  .foot { margin:auto 7px 0; border-top:1px solid var(--Rule); padding:5px 0; display:grid; grid-template-columns:1fr 1fr 1fr; align-items:end; justify-items:center; }
+  .k { display:flex; flex-direction:column; align-items:center; width:56px; cursor:ns-resize; user-select:none; }
+  .k .kv { font-size:8.5px; line-height:11px; margin-top:1px; } .k .kl { font-size:8px; line-height:10px; color:var(--TextTertiary); }
+  .duck { font-size:8.5px; text-align:center; color:var(--TextTertiary); line-height:1.35; } .duck b { display:block; font-weight:500; color:var(--TextPrimary); }
+  .sbody { flex:1; display:flex; flex-direction:column; padding:6px; gap:5px; min-height:0; }
+  .sfoot { display:grid; grid-template-columns:56px 1fr 56px; align-items:center; gap:4px; }
+  .dim, .dim * { color:var(--TextDisabled) !important; }
+  .dim .bar i { background:var(--SurfaceInset); border-right-color:var(--TextDisabled); }
+  .card.off, .card.off * { color:var(--TextDisabled) !important; }
+  .card.off .dot { background:var(--BgSunken); }
+  .card.off .bar i { background:var(--SurfaceInset); border-right-color:var(--TextDisabled); }
+  .card.off .seg .on, .card.off .cv.on { background:var(--SurfaceRaised); }
+  .card.off .sw.on b { background:var(--TextDisabled); }
+
+  .wheels { width:56px; flex:none; flex-direction:row; justify-content:center; gap:6px; padding:16px 0 22px; }
+  .wheels div { width:14px; background:var(--BgSunken); position:relative; }
+  .wheels i { position:absolute; left:0; right:0; height:3px; background:var(--TextSecondary); }
+  .tabs { height:20px; flex:none; display:flex; border-bottom:1px solid var(--Seam); }
+  .tabs span { padding:0 11px; font-size:9px; display:flex; align-items:center; color:var(--TextTertiary); cursor:pointer; border-bottom:2px solid transparent; }
+  .tabs span.on { color:var(--TextPrimary); font-weight:600; background:var(--SurfaceRaised); border-bottom-color:var(--Accent); }
+  .page { flex:1; min-height:0; display:grid; grid-template-rows:minmax(0,1fr); gap:1px; background:var(--Seam); }
+  .col { background:var(--SurfaceCard); padding:5px; display:flex; flex-direction:column; gap:5px; min-width:0; }
+  .ch { display:flex; justify-content:space-between; align-items:center; font-size:9px; height:12px; color:var(--TextSecondary); }
+  .win { flex:1; min-height:0; background:var(--BgSunken); border:1px solid var(--GraphBorder); position:relative; overflow:hidden; }
+  .win svg { position:absolute; inset:0; }
+  .drop { cursor:pointer; height:14px; }
+  .ks { display:flex; justify-content:space-around; }
+  .k { width:38px; position:relative; } .k .kl { white-space:nowrap; }
+  .k.over { background:var(--SurfaceHover); }
+  .src { height:24px; flex:none; display:grid; grid-template-columns:repeat(8,1fr); gap:1px; background:var(--Seam); border-top:1px solid var(--Seam); }
+  .src span { background:var(--SurfaceInset); display:flex; align-items:center; justify-content:center; gap:4px; font-size:8.5px; color:var(--TextSecondary); cursor:grab; user-select:none; }
+  .src span::before { content:""; width:6px; height:6px; background:var(--Teal); }
+  .src span.on { background:var(--SurfaceRaised); color:var(--TextPrimary); font-weight:600; }
+  .macros { display:grid; grid-template-columns:repeat(4,1fr); justify-items:center; padding:5px 3px 3px; row-gap:3px; }
+  .macros .k { width:44px; }
+  .row.v { grid-template-columns:40px 1fr 32px; } .rows { gap:5px; padding:5px 7px; }
+  .row .lbl { overflow:hidden; }
+  .low { display:grid; grid-template-columns:1fr 44px; gap:8px; align-items:center; padding:3px 7px 4px; border-top:1px solid var(--Rule); margin-top:auto; }
+  .low > div:first-child { display:flex; flex-direction:column; gap:7px; }
+  .drag { position:fixed; pointer-events:none; background:var(--SurfaceHover); color:var(--TextPrimary); border:1px solid var(--Teal); padding:2px 6px; font-size:9px; z-index:9; }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <h1>Nota Basalt</h1>
+  <button class="play" id="play"></button>
+  <div class="pills" data-k="preset"><button data-v="growl">Growl bass</button><button data-v="pluck">Wide pluck</button><button data-v="lead">Stepped lead</button><button data-v="pad">Slow pad</button></div>
+  <div class="pills" data-k="theme"><button data-v="dark">Live Dark</button><button data-v="light">Live Light</button></div>
+  <div class="pills" data-k="power"><button data-v="on">On</button><button data-v="off">Turned off</button></div>
+</div>
+<div class="stage"><div><div class="caption" id="cap"></div><div class="card L" id="L"></div></div></div>
+<ul class="notes">
+  <li><b>Sound:</b> three wavetable oscillators, noise, feedback, and a cross oscillator that rings, bends or moves one of them. Then two filters, in series, side by side or anywhere between.</li>
+  <li><b>Modulation:</b> drag one of the eight sources at the bottom onto any knob. The blue dashed ring is how far it moves. Option-drag the knob changes the amount, right-click removes it.</li>
+  <li><b>Sources:</b> four envelopes and four movers. A mover is an LFO, 16 steps, or a phrase with its own shape in each step. Click one to edit it.</li>
+  <li><b>Macros:</b> eight knobs that stay on screen, each able to move many settings.</li>
+  <li><b>Different from Nota Aurora:</b> Aurora has two oscillators, two LFOs and a matrix. Basalt adds the third oscillator, cross modulation, feedback, steps and phrases, filter blending, insert effects and drag-on modulation.</li>
+</ul>
+<script>
+const TH = '\u2009', MINUS = '\u2212', q = new URLSearchParams(location.search);
+const st = { theme:'dark', preset:'growl', power:'on', tab:'Osc', source:'m1' };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), pc = v => Math.round(v) + TH + '%';
+const hzOf = v => 30 * 2 ** (9.3 * v), hz = v => { const f = hzOf(v / 100); return f >= 1000 ? (f / 1000).toFixed(1) + TH + 'k' : Math.round(f) + TH + 'Hz'; };
+const TABLES = ['Edge', 'Throat', 'Glass', 'Reed', 'Grit'], MODES = ['Bend', 'Sync', 'Formant'], FILTERS = ['Low 24', 'Low 12', 'Band', 'High', 'Notch'];
+const RATES = [['1/16', .25], ['1/8', .5], ['1/4', 1], ['1/2', 2], ['1/1', 4]], INS = ['Off', 'Drive', 'Crush', 'Fold'], SPACE = ['Off', 'Room', 'Echo', 'Chorus'];
+const SHAPES = [t => 1, t => 1 - t, t => t, t => Math.sin(Math.PI * t), t => (1 - t) ** 3, t => t < .5 ? 1 : 0, t => 0];
+
+/* ---- sounds: values 0..100 unless noted; mod = [source, target, amount -100..100] ---- */
+const base = { o1p:0,o1s:0,o1l:80, o2p:0,o2s:0,o2l:0, o3p:0,o3s:0,o3l:0, ring:0,phase:0,move:0,xp:50, noise:0,colour:50,fb:0, c1:60,r1:15,d1:0, c2:100,r2:0,d2:0, par:0,blend:100,
+  m1v:0,m2v:0,m3v:0,m4v:0,m5v:0,m6v:0,m7v:0,m8v:0, uni:0,det:20,glide:0,vol:70, i1a:0,i1t:50,i2a:0,i2t:50, s1a:0,s1t:40,s2a:0,s2t:40, eql:50,eqm:50,eqh:50 };
+const ENV = (a, d, s, r, loop = false) => ({ a, d, s, r, loop });
+const MOV = (kind, rate, x = {}) => ({ kind, rate, blend:0, glide:15, steps:[90,20,60,10,100,35,70,0,90,20,60,45,100,10,80,30], phrase:[1,1,6,4,1,6,4,4,1,1,6,3,5,6,4,2], ...x });
+const PRE = {
+  growl: { name:'Growl bass', lv:1.1, names:['Growl','Bite','Open','Dirt','Wobble','Air','Room','Width'], mac:[['o1p',80],['r1',70],['c1',70],['i1a',80],['phase',60],['eqh',90],['s1a',90],['uni',100]], tb:[1,0,3], md:[2,0,0], sm:[0,-12,0], f:[0,2], ins:[1,0], sp:[1,0], x:0,
+    p:{ o1p:18,o1s:22,o1l:80, o2p:35,o2l:62, o3p:60,o3l:30, phase:22,xp:25, noise:5,fb:22, c1:44,r1:32,d1:45, c2:58,r2:40, par:55,blend:28, m1v:55,m2v:30,m3v:25,m4v:45,m5v:80,m7v:12, uni:25,det:14, i1a:45,i1t:45, s1a:12,s1t:25, eql:62,eqh:55 },
+    env:[ENV(1,30,80,12),ENV(1,35,0,15),ENV(20,40,40,30),ENV(1,20,0,10)], mov:[MOV('Phrase',1),MOV('LFO',1),MOV('LFO',4,{blend:60}),MOV('Steps',.25)],
+    mod:[['m1','c1',34],['m1','o1p',46],['e2','phase',30],['m2','c2',24]], seq:[[0,1.4,33],[1.5,.45,33],[2,.9,36],[3,.45,33],[3.5,.45,45],[4,1.4,33],[5.5,.45,40],[6,.9,38],[7,.9,31]] },
+  pluck: { name:'Wide pluck', lv:4.2, names:['Bright','Snap','Space','Width','Shine','Body','Echo','Soft'], mac:[['c1',70],['o1p',70],['s1a',90],['uni',100],['o3l',80],['eql',90],['s2a',90],['c1',-50]], tb:[2,0,3], md:[0,0,0], sm:[0,0,12], f:[0,3], ins:[0,0], sp:[1,2], x:1,
+    p:{ o1p:30,o1l:70, o2p:10,o2l:50, o3p:70,o3l:22, ring:0,xp:50, c1:38,r1:20, c2:22,r2:10, par:0,blend:100, m1v:60,m2v:70,m3v:45,m4v:85,m7v:40, uni:75,det:26, s1a:38,s1t:55, s2a:32,s2t:40, eqh:60 },
+    env:[ENV(0,32,0,28),ENV(0,24,0,20),ENV(0,50,30,30),ENV(1,20,0,10)], mov:[MOV('LFO',4),MOV('LFO',1),MOV('Steps',.5),MOV('LFO',2)],
+    mod:[['e2','c1',42],['e2','o1p',35],['m1','o2p',30]], seq:[0,1.5,3,4,5.5,7].flatMap((b,i)=>(i<3?[57,64,69,72,76]:[53,60,69,72,77]).map(m=>[b,.4,m])) },
+  lead: { name:'Stepped lead', lv:11, names:['Step','Peak','Edge','Drive','Tone','Ring','Echo','Detune'], mac:[['o1s',70],['r1',70],['o1p',80],['i2a',90],['c1',70],['ring',90],['s1a',90],['det',80]], tb:[4,3,0], md:[1,0,0], sm:[0,0,-12], f:[1,2], ins:[2,1], sp:[2,0], x:1,
+    p:{ o1p:40,o1s:30,o1l:75, o2p:50,o2l:50, o3l:35, ring:35,xp:75, c1:52,r1:45, c2:60,r2:30, par:70,blend:35, m1v:75,m3v:50,m4v:35,m6v:35,m7v:40, uni:45,det:18, i1a:22,i1t:40,i2a:30,i2t:55, s1a:34,s1t:45 },
+    env:[ENV(1,30,70,18),ENV(1,25,0,15),ENV(10,40,40,30),ENV(1,20,0,10)], mov:[MOV('Steps',.25,{glide:8}),MOV('LFO',2),MOV('Phrase',1),MOV('LFO',4)],
+    mod:[['m1','c1',30],['m1','o1s',55],['m2','o2p',40]], seq:[[0,.9,57],[1,.9,60],[2,1.4,64],[3.5,.45,62],[4,.9,57],[5,.9,67],[6,.9,64],[7,.9,60]] },
+  pad: { name:'Slow pad', lv:2.6, names:['Open','Vowel','Breath','Width','Glow','Low','Room','Chorus'], mac:[['c1',70],['o1p',80],['noise',70],['uni',100],['o2l',80],['eql',90],['s2a',90],['s1a',90]], tb:[1,2,0], md:[2,0,0], sm:[0,12,-12], f:[0,4], ins:[0,0], sp:[3,1], x:0,
+    p:{ o1p:25,o1l:65, o2p:40,o2l:32, o3p:20,o3l:45, noise:6,colour:70, c1:46,r1:12, c2:50,r2:25, par:20,blend:60, m1v:45,m2v:60,m3v:20,m4v:90,m7v:65, uni:75,det:30, s1a:45,s1t:35, s2a:55,s2t:85 },
+    env:[ENV(45,40,85,60),ENV(50,60,50,60),ENV(20,40,40,30),ENV(1,20,0,10)], mov:[MOV('LFO',4),MOV('LFO',2,{blend:20}),MOV('Steps',1,{glide:80}),MOV('LFO',4)],
+    mod:[['m1','o1p',40],['m2','c2',35],['e2','c1',18]], seq:[[0,3.8,[45,57,60,64,71]],[4,3.8,[41,57,60,65,67]]].flatMap(([b,l,c])=>c.map(m=>[b,l,m])) },
+};
+let S;
+function load(k) { const a = JSON.parse(JSON.stringify(PRE[k])); S = { ...a, p:{ ...base, ...a.p } }; }
+for (const k in st) if (q.has(k)) st[k] = q.get(k);
+load(st.preset);
+
+/* ---- wavetables: partials n = 1..H at position w; Nota's own, built from formulas ---- */
+const PART = [
+  (n, w) => (n % 2 ? 1 : 1 - w) / n,
+  (n, w) => .55 * (n === 1) + Math.exp(-(((n - 2 - w * 20) / (1.6 + w * 3)) ** 2)) * .8 + .25 / n / n,
+  (n, w) => [1, 2, 3, 5, 8, 13, 21].includes(n) ? Math.exp(-(((Math.log2(n) - w * 4) / 1.1) ** 2)) * .7 : 0,
+  (n, w) => Math.sin(Math.PI * n * (.5 - w * .45)) / n,
+  (n, w) => Math.cos(n * (1 + w * 3.1)) / n ** .85 * (n % 3 ? 1 : .3),
+];
+const N = 1024, FR = 9, cache = {};
+function table(t, high) {
+  const id = t + (high ? 'h' : 'l'); if (cache[id]) return cache[id]; const H = high ? 36 : 130, out = [], sn = Float32Array.from({ length:N }, (_, i) => Math.sin(2 * Math.PI * i / N));
+  for (let f = 0; f < FR; f++) { const a = new Float32Array(N + 1); for (let n = 1; n <= H; n++) { const g = PART[t](n, f / (FR - 1)); if (Math.abs(g) > 1e-4) for (let i = 0; i < N; i++) a[i] += g * sn[i * n % N]; } const m = Math.max(...a.map(Math.abs)) || 1; for (let i = 0; i < N; i++) a[i] /= m; a[N] = a[0]; out.push(a); }
+  return cache[id] = out;
+}
+function warp(ph, mode, s) { if (s < .005) return ph; if (mode === 0) { const k = .5 - s * .42; return ph < k ? ph / k * .5 : .5 + (ph - k) / (1 - k) * .5; } if (mode === 1) return ph * (1 + 3 * s) % 1; return Math.min(1, ph * (1 + 4 * s)) % 1; }
+function read(tb, ph, w) { const f = clamp(w) * (FR - 1), i = Math.min(FR - 2, f | 0), x = ph * N, j = x | 0, r = x - j, a = tb[i], b = tb[i + 1], u = a[j] + (a[j + 1] - a[j]) * r, v = b[j] + (b[j + 1] - b[j]) * r; return u + (v - u) * (f - i); }
+
+/* ---- movers and envelopes ---- */
+function mover(m, beat) {
+  const L = RATES.find(r => r[1] === m.rate)[1];
+  if (m.kind === 'LFO') { const t = beat / L % 1, b = m.blend / 100; return .5 + .5 * ((1 - b) * Math.sin(2 * Math.PI * t) + b * (1 - 2 * t)); }
+  const step = m.kind === 'Steps' ? L : L / 2, x = beat / step, i = Math.floor(x) % 16, t = x % 1;
+  if (m.kind === 'Phrase') return SHAPES[m.phrase[i]](t);
+  const g = m.glide / 100, from = m.steps[(i + 15) % 16] / 100, to = m.steps[i] / 100; return g > .01 && t < g ? from + (to - from) * t / g : to;
+}
+const sec = v => .002 + (v / 100) ** 2.4 * 4;
+function env(e, t, len) { const on = x => { const a = sec(e.a), d = sec(e.d), s = e.s / 100; if (e.loop) x %= a + d; return x < a ? x / a : s + (1 - s) * Math.exp(-(x - a) / d * 3.5); }; return t < len ? on(t) : on(len) * Math.exp(-(t - len) / sec(e.r) * 4); }
+
+/* ---- drawing ---- */
+const chev = `<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+const ink = () => st.power === 'off' ? 'var(--TextDisabled)' : 'var(--Accent)', SN = { e:'Env', m:'Move' }, srcName = s => s[0] === 'v' ? S.names[s[1] - 1] : SN[s[0]] + ' ' + s[1];
+function knob(key, label, val, o = {}) {
+  const size = o.size || 34, r = size / 2 - 4, c = size / 2, a0 = .75 * Math.PI, sp = 1.5 * Math.PI, P = (a, R) => [c + R * Math.cos(a), c + R * Math.sin(a)];
+  const arc = (a, b, R) => { if (b < a) [a, b] = [b, a]; const [x, y] = P(a, R), [u, v] = P(b, R); return `M${x} ${y}A${R} ${R} 0 ${b - a > Math.PI ? 1 : 0} 1 ${u} ${v}`; };
+  const n = get(key) / 100, v = a0 + n * sp, ref = o.bi ? a0 + sp / 2 : a0, [px, py] = P(v, r), ms = S.mod.filter(m => m[1] === key), off = st.power === 'off';
+  return `<div class="k" data-knob="${key}" title="${label}${ms.length ? ' · ' + ms.map(m => srcName(m[0]) + ' ' + (m[2] < 0 ? MINUS : '+') + Math.abs(m[2]) + TH + '%').join(', ') : ''}"><svg width="${size}" height="${size}">
+    <path d="${arc(a0, a0 + sp, r)}" fill="none" stroke="var(--BgSunken)" stroke-width="2.5"/>${Math.abs(v - ref) > .02 ? `<path d="${arc(ref, v, r)}" fill="none" stroke="${ink()}" stroke-width="2.5"/>` : ''}
+    ${ms.map(m => { const e = a0 + clamp(n + m[2] / 100) * sp; return Math.abs(e - v) > .02 ? `<path d="${arc(v, e, r + 3)}" fill="none" stroke="${off ? 'var(--TextDisabled)' : 'var(--Teal)'}" stroke-width="1.6" stroke-dasharray="2.5 1.5"/>` : ''; }).join('')}
+    <line x1="${c}" y1="${c}" x2="${px}" y2="${py}" stroke="${off ? 'var(--TextDisabled)' : 'var(--TextPrimary)'}" stroke-width="1.6" stroke-linecap="round"/></svg><div class="kv">${val}</div><div class="kl">${label}</div></div>`;
+}
+/* a key is a sound value, or "e1.a" / "m2.glide" inside a source */
+const cur = k => { const [s, f] = k.split('.'); return [(s[0] === 'e' ? S.env : S.mov)[s[1] - 1], f]; };
+const get = k => { if (!k.includes('.')) return S.p[k]; const [o, f] = cur(k); return o[f]; }, put = (k, v) => { if (!k.includes('.')) S.p[k] = v; else { const [o, f] = cur(k); o[f] = v; } };
+const bar = (k, label, val) => `<div class="row v"><div class="lbl">${label}</div><div class="bar" data-bar="${k}"><i style="width:${get(k)}%"></i></div><div class="val">${val}</div></div>`;
+const seg = (act, opts, on) => `<div class="seg">${opts.map(t => `<span class="${t === on ? 'on' : ''}" data-do="${act}" data-v="${t}">${t}</span>`).join('')}</div>`;
+const drop = (act, t) => `<div class="drop" data-do="${act}"><span>${t}</span>${chev}</div>`;
+const sw = (act, on) => `<span class="sw ${on ? 'on' : ''}" data-do="${act}"><b></b></span>`;
+const path = (n, f) => { let d = ''; for (let i = 0; i <= n; i++) { const [x, y] = f(i / n); d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; } return d; };
+const WIN = {
+  osc(w, h, i) { const tb = table(S.tb[i], 1), p = S.p[`o${i + 1}p`] / 100, s = S.p[`o${i + 1}s`] / 100, one = (f, dy) => path(90, t => [6 + t * (w - 22) + dy * 1.6, h / 2 + 7 - dy - read(tb, Math.min(.9999, warp(t % 1, S.md[i], s)), f) * (h / 2 - 15)]); let o = ''; for (let g = 8; g >= 0; g -= 2) o += `<path d="${one(g / 8, g)}" fill="none" stroke="var(--Rule)"/>`; return o + `<path d="${one(p, p * 8)}" fill="none" stroke="${S.p[`o${i + 1}l`] ? ink() : 'var(--TextDisabled)'}" stroke-width="1.6"/>`; },
+  fil(w, h, i) { const f0 = hzOf(S.p['c' + (i + 1)] / 100), Q = .6 + (S.p['r' + (i + 1)] / 100) ** 2 * 14, ty = S.f[i];
+    return `<line x1="0" x2="${w}" y1="${h * .36}" y2="${h * .36}" stroke="var(--Rule)" stroke-dasharray="2 3"/><path d="${path(160, t => { const f = 30 * 2 ** (9.3 * t), x = f / f0, D = Math.hypot(1 - x * x, x / Q), g = [1 / D / Math.hypot(1, x * x * .8), 1 / D, x / Q / D * 1.2, x * x / D, Math.abs(1 - x * x) / D][ty]; return [t * w, clamp(h * .36 - 20 * Math.log10(g + 1e-6) * h / 70, 3, h + 9)]; })}" fill="none" stroke="${ink()}" stroke-width="1.6"/>`; },
+  src(w, h) { const k = st.source, i = k[1] - 1;
+    if (k[0] === 'e') { const e = S.env[i], tot = sec(e.a) + sec(e.d) * 1.2 + sec(e.r) + .15, len = tot - sec(e.r); return `<line x1="${len / tot * w}" x2="${len / tot * w}" y1="0" y2="${h}" stroke="var(--Rule)" stroke-dasharray="2 3"/><path d="${path(240, t => [t * w, h - 6 - env(e, t * tot, len) * (h - 14)])}" fill="none" stroke="${ink()}" stroke-width="1.8"/>`; }
+    const m = S.mov[i], c = w / 16;
+    if (m.kind === 'LFO') return [1, 2, 3].map(x => `<line x1="${x * w / 4}" x2="${x * w / 4}" y1="0" y2="${h}" stroke="var(--Rule)"/>`).join('') + `<path d="${path(300, t => [t * w, h - 6 - mover(m, t * 2 * m.rate) * (h - 12)])}" fill="none" stroke="${ink()}" stroke-width="1.8"/>`;
+    let o = ''; for (let j = 0; j < 16; j++) { if (j % 4 === 0 && j) o += `<line x1="${j * c}" x2="${j * c}" y1="0" y2="${h}" stroke="var(--Rule)"/>`;
+      if (m.kind === 'Steps') { const y = (h - 8) * m.steps[j] / 100; o += `<rect x="${j * c + 2}" width="${c - 4}" y="${h - 4 - y}" height="${y}" fill="var(--AccentSoft)"/><rect x="${j * c + 2}" width="${c - 4}" y="${h - 5 - y}" height="2" fill="${ink()}"/>`; }
+      else o += `<path d="${path(24, t => [j * c + 2 + t * (c - 4), h - 6 - SHAPES[m.phrase[j]](Math.min(.999, t)) * (h - 14)])}" fill="none" stroke="${m.phrase[j] === 6 ? 'var(--TextDisabled)' : ink()}" stroke-width="1.6"/>`; }
+    return o; },
+};
+const PAGE = {
+  Osc: () => ['1.12fr 1.12fr 1.12fr 1fr', [0, 1, 2].map(i => { const n = i + 1; return `<div class="col"><div class="ch"><span>Osc ${n}</span><span>${S.sm[i] ? (S.sm[i] > 0 ? '+' : MINUS) + Math.abs(S.sm[i]) + TH + 'st' : '0' + TH + 'st'}</span></div>${drop('table' + i, TABLES[S.tb[i]])}<div class="win" data-win="osc" data-i="${i}"></div>${seg('mode' + i, MODES, MODES[S.md[i]])}<div class="ks">${knob(`o${n}p`, 'Position', pc(S.p[`o${n}p`]))}${knob(`o${n}s`, 'Shape', pc(S.p[`o${n}s`]))}${knob(`o${n}l`, 'Level', pc(S.p[`o${n}l`]))}</div></div>`; }).join('') +
+    `<div class="col"><div class="ch"><span>Cross into</span></div>${seg('x', ['1', '2', '3'], String(S.x + 1))}<div class="ks">${knob('phase', 'Bend', pc(S.p.phase))}${knob('ring', 'Ring', pc(S.p.ring))}</div><div class="ks">${knob('move', 'Move', pc(S.p.move))}${knob('xp', 'Pitch', 'x' + (2 ** Math.round((S.p.xp - 25) / 25)).toString().replace('0.5', '½'))}</div></div>`],
+  Filter: () => ['1fr 1fr .86fr', [0, 1].map(i => { const n = i + 1; return `<div class="col"><div class="ch"><span>Filter ${n}</span></div>${drop('filter' + i, FILTERS[S.f[i]])}<div class="win" data-win="fil" data-i="${i}"></div><div class="ks">${knob('c' + n, 'Cutoff', hz(S.p['c' + n]))}${knob('r' + n, 'Reso', pc(S.p['r' + n]))}${knob('d' + n, 'Drive', pc(S.p['d' + n]))}</div></div>`; }).join('') +
+    `<div class="col"><div class="ch"><span>Path</span></div><div class="ks">${knob('par', 'In 2', S.p.par < 3 ? 'Series' : S.p.par > 97 ? 'Side' : pc(S.p.par))}${knob('blend', 'Out', S.p.blend < 3 ? '1' : S.p.blend > 97 ? '2' : pc(S.p.blend))}</div><div class="ch"><span>Noise and feedback</span></div><div class="ks">${knob('noise', 'Noise', pc(S.p.noise))}${knob('colour', 'Colour', pc(S.p.colour))}${knob('fb', 'Feedback', pc(S.p.fb))}</div></div>`],
+  Motion: () => { const k = st.source, e = k[0] === 'e', m = e ? 0 : S.mov[k[1] - 1], o = e ? S.env[k[1] - 1] : m, t = v => sec(v) < 1 ? Math.round(sec(v) * 1000) + TH + 'ms' : sec(v).toFixed(1) + TH + 's';
+    return ['1fr', `<div class="col"><div class="ch"><span>${srcName(k)} · ${S.mod.filter(x => x[0] === k).length || 'no'} target${S.mod.filter(x => x[0] === k).length === 1 ? '' : 's'}${k === 'e1' ? ' and the volume' : ''}</span>${e ? `<span style="display:flex;gap:5px;align-items:center">Loop ${sw('loop', o.loop)}</span>` : `<span style="width:150px">${seg('kind', ['LFO', 'Steps', 'Phrase'], m.kind)}</span>`}</div><div class="win" data-win="src"></div>` +
+      (e ? `<div class="ks">${[['a', 'Attack', t], ['d', 'Decay', t], ['s', 'Sustain', pc], ['r', 'Release', t]].map(([f, l, g]) => knob(k + '.' + f, l, g(o[f]))).join('')}</div>` : `<div style="display:flex;align-items:center;gap:14px;height:56px"><span class="lbl">Rate</span><div style="width:190px">${seg('rate', RATES.map(r => r[0]), RATES.find(r => r[1] === m.rate)[0])}</div>${m.kind === 'LFO' ? knob(k + '.blend', 'Sine to saw', pc(m.blend)) : m.kind === 'Steps' ? knob(k + '.glide', 'Glide', pc(m.glide)) : '<span class="lbl">Click a step to change its shape</span>'}</div>`) + '</div>']; },
+  FX: () => ['repeat(5,1fr)', [['Insert 1', 'ins', 0, INS, 'i1'], ['Insert 2', 'ins', 1, INS, 'i2'], ['Space 1', 'sp', 0, SPACE, 's1'], ['Space 2', 'sp', 1, SPACE, 's2']].map(([n, a, i, l, k]) => `<div class="col ${S[a][i] ? '' : 'dim'}"><div class="ch"><span>${n}</span></div>${drop(a + i, l[S[a][i]])}<div class="ks">${knob(k + 'a', 'Amount', pc(S.p[k + 'a']), { size:44 })}</div><div class="ks">${knob(k + 't', a === 'ins' ? 'Tone' : 'Size', pc(S.p[k + 't']))}</div></div>`).join('') +
+    `<div class="col"><div class="ch"><span>EQ</span></div>${[['eqh', 'High'], ['eqm', 'Mid'], ['eql', 'Low']].map(([k, l]) => { const d = (S.p[k] - 50) * .3; return `<div class="ks">${knob(k, l, (d > 0 ? '+' : d < 0 ? MINUS : '') + Math.abs(d).toFixed(1), { bi:1, size:30 })}</div>`; }).join('')}</div>`],
+};
+function draw() {
+  document.documentElement.dataset.theme = st.theme; L.className = 'card L' + (st.power === 'off' ? ' off' : '');
+  const [cols, html] = PAGE[st.tab](), voices = 1 + Math.round(S.p.uni / 100 * 7);
+  L.innerHTML = `<div class="head"><span class="dot" data-do="power"></span><span class="name">Basalt</span><span class="grow"></span><span class="preset">${S.name} ${chev}</span><span class="tag">Wavetable synth</span></div>
+   <div class="body"><div class="sec wheels"><div><i style="top:50%"></i></div><div><i style="bottom:0"></i></div></div>
+   <div class="sec" style="flex:1"><div class="tabs">${Object.keys(PAGE).map(t => `<span class="${t === st.tab ? 'on' : ''}" data-do="tab" data-v="${t}">${t}</span>`).join('')}</div><div class="page" style="grid-template-columns:${cols}">${html}</div>
+    <div class="src">${['e1', 'e2', 'e3', 'e4', 'm1', 'm2', 'm3', 'm4'].map(k => `<span class="${st.tab === 'Motion' && st.source === k ? 'on' : ''}" data-source="${k}">${srcName(k)}</span>`).join('')}</div></div>
+   <div class="sec right"><div class="shead"><span>Macros</span></div><div class="macros">${S.names.map((n, i) => knob(`m${i + 1}v`, n, pc(S.p[`m${i + 1}v`]))).join('')}</div>
+    <div class="low"><div>${bar('uni', 'Unison', voices)}${bar('det', 'Detune', Math.round(S.p.det * .5) + TH + 'ct')}${bar('glide', 'Glide', pc(S.p.glide))}</div>${knob('vol', 'Volume', pc(S.p.vol), { size:36 })}</div></div></div>`;
+  L.querySelectorAll('.win').forEach(w => { const a = w.clientWidth, b = w.clientHeight; w.innerHTML = `<svg width="${a}" height="${b}">${WIN[w.dataset.win](a, b, +w.dataset.i)}</svg>`; });
+  cap.textContent = '700 × 260, the size of every Nota instrument';
+  document.querySelectorAll('.pills').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', st[g.dataset.k] === b.dataset.v)));
+  play.className = 'play' + (src ? ' on' : ''); play.textContent = src ? 'Stop' : 'Play it';
+}
+
+/* ---- hands ---- */
+const next = (a, i, n) => { a[i] = (a[i] + 1) % n; };
+document.addEventListener('click', e => {
+  const p = e.target.closest('.pills button'), d = e.target.closest('[data-do]');
+  if (p) { st[p.parentNode.dataset.k] = p.dataset.v; if (p.parentNode.dataset.k === 'preset') load(p.dataset.v); draw(); return sound(); }
+  if (!d) return; const a = d.dataset.do, v = d.dataset.v, i = +a.slice(-1), o = st.source[0] === 'e' ? S.env[st.source[1] - 1] : S.mov[st.source[1] - 1];
+  if (a === 'tab') { st.tab = v; return draw(); }
+  if (a === 'power') st.power = st.power === 'on' ? 'off' : 'on'; else if (a === 'loop') o.loop = !o.loop; else if (a === 'kind') o.kind = v; else if (a === 'rate') o.rate = RATES.find(r => r[0] === v)[1];
+  else if (a === 'x') S.x = v - 1; else if (a.startsWith('table')) next(S.tb, i, 5); else if (a.startsWith('mode')) S.md[i] = MODES.indexOf(v); else if (a.startsWith('filter')) next(S.f, i, 5); else if (a.startsWith('ins')) next(S.ins, i, 4); else if (a.startsWith('sp')) next(S.sp, i, 4);
+  draw(); sound();
+});
+document.addEventListener('dblclick', e => { const k = e.target.closest('[data-knob]')?.dataset.knob; if (k && !k.includes('.')) { S.p[k] = PRE[st.preset].p[k] ?? base[k]; draw(); sound(); } });
+document.addEventListener('contextmenu', e => { const k = e.target.closest('[data-knob]')?.dataset.knob; if (k) { e.preventDefault(); S.mod = S.mod.filter(m => m[1] !== k); draw(); sound(); } });
+document.addEventListener('pointerdown', e => {
+  if (e.button) return;
+  const s = e.target.closest('[data-source]'), k = e.target.closest('[data-knob]'), b = e.target.closest('[data-bar]'), w = e.target.closest('[data-win="src"]'), x0 = e.clientX, y0 = e.clientY; let mv, up;
+  const run = () => { const end = m => { removeEventListener('pointermove', mv); removeEventListener('pointerup', end); up?.(m); }; addEventListener('pointermove', mv); addEventListener('pointerup', end); };
+  if (s) { const id = s.dataset.source; let tip; const at = m => document.elementFromPoint(m.clientX, m.clientY)?.closest('[data-knob]');
+    mv = m => { if (!tip && Math.hypot(m.clientX - x0, m.clientY - y0) > 4) { tip = document.body.appendChild(Object.assign(document.createElement('div'), { className:'drag', textContent:srcName(id) })); } if (tip) { tip.style.left = m.clientX + 10 + 'px'; tip.style.top = m.clientY + 8 + 'px'; document.querySelectorAll('.k').forEach(n => n.classList.toggle('over', n === at(m))); } };
+    up = m => { if (!tip) { st.source = id; st.tab = 'Motion'; return draw(); } tip.remove(); const t = at(m)?.dataset.knob; if (t && !t.includes('.') && !/^m\dv$|^vol$/.test(t)) { S.mod = S.mod.filter(x => x[0] !== id || x[1] !== t); S.mod.push([id, t, 35]); } draw(); sound(); }; e.preventDefault(); return run(); }
+  if (w && st.source[0] === 'm') { const m0 = S.mov[st.source[1] - 1], R = w.getBoundingClientRect(), set = m => { const j = clamp(Math.floor((m.clientX - R.left) / R.width * 16), 0, 15); m0.steps[j] = Math.round(clamp(1 - (m.clientY - R.top) / R.height) * 100); draw(); };
+    if (m0.kind === 'Phrase') { const j = clamp(Math.floor((x0 - R.left) / R.width * 16), 0, 15); m0.phrase[j] = (m0.phrase[j] + 1) % 7; draw(); return sound(); }
+    if (m0.kind === 'Steps') { set(e); mv = set; up = sound; return run(); } return; }
+  if (!k && !b) return; const n = k ? k.dataset.knob : b.dataset.bar, md = e.altKey && S.mod.findLast(m => m[1] === n), v0 = md ? md[2] : get(n), wd = b ? b.clientWidth : 140; let moved; e.preventDefault();
+  mv = m => { moved = 1; const v = Math.round(clamp(v0 + (k ? y0 - m.clientY : m.clientX - x0) / wd * 100, md ? -100 : 0, 100)); if (md) md[2] = v; else put(n, v); draw(); }; up = () => moved && sound(); run();
+});
+
+/* ---- sound: two bars at 120, through everything drawn above ---- */
+let ac, src, t0 = 0; const LOOP = 4;
+function svf() { let a = 0, b = 0; return (x, f, Q, ty) => { const g = Math.tan(Math.PI * Math.min(.45, f)), k = 1 / Q, h = (x - a * (g + k) - b) / (1 + g * (g + k)), bp = g * h + a, lp = g * bp + b; a = bp + g * h; b = lp + g * bp; return ty < 2 ? lp : ty === 2 ? bp * k * 1.2 : ty === 3 ? h : lp + h; }; }
+function buffer() {
+  const sr = ac.sampleRate, n = sr * LOOP, buf = ac.createBuffer(2, n, sr), out = [buf.getChannelData(0), buf.getChannelData(1)]; if (st.power === 'off') return buf;
+  const tl = S.tb.map(t => table(t, 0)), tH = S.tb.map(t => table(t, 1)), U = 1 + Math.round(clamp(S.p.uni + S.mac.reduce((t, [k, a], i) => t + (k === 'uni' ? (S.p[`m${i + 1}v`] - PV(`m${i + 1}v`)) / 100 * a : 0), 0), 0, 100) / 100 * 7), macro = S.mac.map(([k, a], i) => [k, (S.p[`m${i + 1}v`] - PV(`m${i + 1}v`)) / 100 * a]);
+  S.seq.forEach(([b0, len, midi], ei) => { const before = S.seq[ei - 1], from = before && before[0] < b0 && S.p.glide ? before[2] - midi : 0, gt = .004 + S.p.glide / 100 * .12;
+    const f0 = 440 * 2 ** ((midi - 69) / 12), tb = f0 > 180 ? tH : tl, L0 = len / 2, total = Math.round((L0 + Math.min(1.5, sec(S.env[0].r) * 1.2)) * sr), st0 = Math.round(b0 / 2 * sr), F = [0, 1].map(() => [svf(), svf(), svf()]), ph = [0, 1, 2].map(o => Array.from({ length:U }, (_, u) => (u * .37 + o * .21 + midi * .13) % 1));
+    let xph = 0, fb = [0, 0], tn = [[0, 0], [0, 0]], nz = 0, seed = 11 + midi, V = {}, e1 = 0, e1p = 0;
+    for (let i = 0; i < total; i++) {
+      const t = i / sr;
+      if (i % 32 === 0) { const beat = b0 + t * 2; V = { ...S.p }; for (const [s, k, a] of S.mod) V[k] = (V[k] ?? 0) + a * (s[0] === 'e' ? env(S.env[s[1] - 1], t, L0) : mover(S.mov[s[1] - 1], beat)); for (const [k, a] of macro) V[k] += a; for (const k in V) V[k] = clamp(V[k] / 100); e1p = e1; e1 = env(S.env[0], t + 32 / sr, L0) * Math.min(1, (total - i) / 800); }
+      const bend = from ? 2 ** (from / 12 * Math.exp(-t / gt)) : 1, amp = e1p + (e1 - e1p) * (i % 32) / 32; xph = (xph + f0 * 2 ** Math.round((V.xp - .25) * 4) / sr) % 1; const x = Math.sin(2 * Math.PI * xph); let l = 0, r = 0;
+      for (let o = 0; o < 3; o++) { const lv = V[`o${o + 1}l`]; if (lv < .005) continue; const f = f0 * bend * 2 ** (S.sm[o] / 12) / sr, uu = S.sm[o] < 0 ? 1 : U, hit = o === S.x, w = V[`o${o + 1}p`] + (hit ? V.move * .5 * x : 0), sh = V[`o${o + 1}s`]; let a = 0, b = 0;
+        for (let u = 0; u < uu; u++) { const d = uu > 1 ? u / (uu - 1) * 2 - 1 : 0; let p = ph[o][u] += f * (1 + d * V.det * .5 * .000578 * 50); if (p >= 1) p = ph[o][u] -= 1; if (hit) p = ((p + V.phase * .6 * x) % 1 + 1) % 1; const y = read(tb[o], Math.min(.99999, warp(p, S.md[o], sh)), w); a += y * (1 - d * .8); b += y * (1 + d * .8); }
+        const g = lv * lv * .3 / Math.sqrt(uu) * (hit ? 1 - V.ring + V.ring * x : 1); l += a * g; r += b * g; }
+      seed = seed * 16807 % 2147483647; const z = seed / 1073741823.5 - 1; nz += (.02 + V.colour * V.colour * .9) * (z - nz); const nn = nz * V.noise * .5; l += nn; r += nn;
+      for (let c = 0; c < 2; c++) { let v = (c ? r : l) + fb[c] * V.fb * .8; const q1 = .6 + V.r1 * V.r1 * 14, q2 = .6 + V.r2 * V.r2 * 14, g1 = 1 + V.d1 * 5, g2 = 1 + V.d2 * 5, c1 = hzOf(V.c1) / sr, c2 = hzOf(V.c2) / sr; let a = F[c][0](Math.tanh(v * g1) / Math.sqrt(g1), c1, q1, S.f[0]); if (S.f[0] === 0) a = F[c][1](a, c1, .7, 0); const b = F[c][2](Math.tanh((v * V.par + a * (1 - V.par)) * g2) / Math.sqrt(g2), c2, q2, S.f[1]); let y = Math.tanh(a * (1 - V.blend) + b * V.blend); fb[c] = y;
+        S.ins.forEach((k, j) => { const am = V[`i${j + 1}a`]; if (!k || !am) return; const w = k === 1 ? Math.tanh(y * (1 + am * 9)) * .7 : k === 2 ? Math.round(y * 12) / 12 : Math.sin(y * (1 + am * 6)) * .8; tn[c][j] += (.04 + .9 * V[`i${j + 1}t`] ** 2) * (w - tn[c][j]); y += am * (tn[c][j] * 1.3 - y); });
+        out[c][(st0 + i) % n] += y * amp * .55; }
+    }
+  });
+  const P2 = { ...S.p }; S.mac.forEach(([k, a], i) => { P2[k] = clamp(P2[k] + (S.p[`m${i + 1}v`] - PV(`m${i + 1}v`)) / 100 * a, 0, 100); });
+  const lo = 10 ** ((P2.eql - 50) * .015), mi = 10 ** ((P2.eqm - 50) * .015), hi = 10 ** ((P2.eqh - 50) * .015), G = S.p.vol / 70 * S.lv, a1 = 1 - Math.exp(-2 * Math.PI * 200 / sr), a2 = 1 - Math.exp(-2 * Math.PI * 3000 / sr);
+  S.sp.forEach((k, j) => { const am = P2[`s${j + 1}a`] / 100, sz = P2[`s${j + 1}t`] / 100; if (!k || !am) return; const dry = out.map(o => Float32Array.from(o));
+    for (let c = 0; c < 2; c++) { const o = out[c], other = dry[1 - c];
+      if (k === 3) { for (let i = 0; i < n; i++) { const d = (.012 + .005 * Math.sin(2 * Math.PI * i / n * 2 + c * 1.6)) * sr, p = (i - d + n) % n, q0 = p | 0; o[i] = dry[c][i] * (1 - am * .35) + (other[q0] + (other[(q0 + 1) % n] - other[q0]) * (p - q0)) * am * .7; } continue; }
+      const T = k === 2 ? [.375 * sr | 0] : [.0297, .0371, .0411, .0437, .0533].map(x => (x * (.7 + sz) + c * .0007) * sr | 0), g = k === 2 ? .25 + .45 * sz : .72 + .2 * sz;
+      for (const D of T) { const b = new Float32Array(D); let ix = 0, z = 0; for (let ps = 0; ps < 2; ps++) for (let i = 0; i < n; i++) { const y = b[ix]; z += .35 * (y - z); b[ix] = (k === 2 ? (dry[c][i] + (c ? 0 : other[i])) * .6 : dry[c][i]) + z * g; ix = (ix + 1) % D; if (ps) o[i] += y * am * (k === 2 ? .55 : .16); } } } });
+  for (let c = 0; c < 2; c++) { let a = 0, b = 0; for (let i = 0; i < n; i++) { const x = out[c][i]; a += a1 * (x - a); b += a2 * (x - b); out[c][i] = Math.tanh((a * lo + (b - a) * mi + (x - b) * hi) * G) * .8; } }
+  return buf;
+}
+const PV = k => PRE[st.preset].p[k] ?? base[k];
+function start(pos) { src = ac.createBufferSource(); src.buffer = buffer(); src.loop = true; src.connect(ac.destination); src.start(0, pos); t0 = ac.currentTime - pos; }
+function sound() { if (!src) return; const old = src; start((ac.currentTime - t0) % LOOP); old.stop(); }
+play.onclick = () => { ac ??= new AudioContext(); if (src) { src.stop(); src = null; } else start(0); draw(); };
+draw();
+</script>
+</body>
+</html>

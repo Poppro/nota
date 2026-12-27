@@ -1,0 +1,276 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Nota DAW Team and contributors. See AUTHORS and LICENSES/. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>specs/153 · Nota Attic — mockup</title>
+<style>
+  @font-face { font-family:"Geist"; src:url("../../assets/fonts/Geist-Regular.ttf") format("truetype"); font-weight:400; }
+  @font-face { font-family:"Geist"; src:url("../../assets/fonts/Geist-Medium.ttf") format("truetype"); font-weight:500; }
+  @font-face { font-family:"Geist"; src:url("../../assets/fonts/Geist-SemiBold.ttf") format("truetype"); font-weight:600; }
+
+  /* Live Dark (src/managed/Nota.App/Theme/Themes/live-dark.json) */
+  :root {
+    --BgApp:#363636; --Gutter:#1E1E1E; --BgSunken:#1E1E1E; --SurfaceCard:#363636; --SurfaceInset:#2C2C2C;
+    --SurfaceRaised:#3E3E3E; --SurfaceHover:#464646; --DeviceHeader:#464646; --Seam:#1E1E1E; --Rule:#4A4A4A; --GraphBorder:#4A4A4A;
+    --TextPrimary:#D2D2D2; --TextSecondary:#C0C0C0; --TextTertiary:#A0A0A0; --TextDisabled:#8A8A8A; --TextOnAccent:#141414;
+    --VizInk:#C8C8C8; --VizGrid:#2C2C2C; --Teal:#5CC4DA;
+    --Accent:#FEB262; --AccentPicked:#FFC07E; --AccentSoft:#5A4830; --Wave:#5A5A5A;
+  }
+  /* Live Light (live-light.json) */
+  [data-theme="light"] {
+    --BgApp:#A5A5A5; --Gutter:#7A7A7A; --BgSunken:#DCDCDC; --SurfaceCard:#A5A5A5; --SurfaceInset:#969696;
+    --SurfaceRaised:#B4B4B4; --SurfaceHover:#C2C2C2; --DeviceHeader:#BCBCBC; --Seam:#707070; --Rule:#868686; --GraphBorder:#8E8E8E;
+    --TextPrimary:#0A0A0A; --TextSecondary:#141414; --TextTertiary:#333333; --TextDisabled:#4C4C4C; --TextOnAccent:#141414;
+    --VizInk:#161616; --VizGrid:#C6C6C6; --Teal:#0E6B78;
+    --Accent:#F8BC40; --AccentPicked:#5E3600; --AccentSoft:#E9C577; --Wave:#A2A2A2;
+  }
+
+  * { box-sizing:border-box; }
+  body { margin:0; padding:18px 22px 30px; background:var(--Gutter); color:var(--TextPrimary);
+         font:11px/1.35 "Geist", system-ui, sans-serif; font-variant-numeric:tabular-nums; }
+  .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px; padding:10px 12px; background:var(--BgApp); }
+  .toolbar h1 { font-size:13px; font-weight:600; margin:0 6px 0 0; }
+  .pills { display:inline-flex; background:var(--BgSunken); padding:2px; gap:2px; }
+  .pills button, .play { border:0; background:transparent; color:var(--TextTertiary); font:500 10px "Geist",sans-serif; padding:4px 9px; cursor:pointer; }
+  .pills button.on { background:var(--AccentSoft); color:var(--AccentPicked); }
+  .play { background:var(--SurfaceHover); color:var(--TextPrimary); display:inline-flex; gap:6px; align-items:center; font-weight:600; }
+  .play.on { background:var(--Accent); color:var(--TextOnAccent); }
+  .stage { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start; padding:16px; background:var(--BgApp); }
+  .stage > div { max-width:100%; overflow-x:auto; }
+  .caption { font-size:10px; color:var(--TextTertiary); margin-bottom:6px; }
+  .notes { max-width:990px; margin:16px 0 0; padding:12px 12px 12px 28px; color:var(--TextSecondary); background:var(--BgApp); }
+  .notes li { margin:4px 0; }
+
+  .card { height:260px; background:var(--SurfaceCard); border:1px solid var(--Seam); display:flex; flex-direction:column; overflow:hidden; }
+  .card.L { width:700px; } .card.S { width:260px; }
+  .head { height:22px; flex:none; display:flex; align-items:center; gap:6px; padding:0 8px; background:var(--DeviceHeader); border-bottom:1px solid var(--Seam); }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--Accent); border:1px solid var(--Seam); cursor:pointer; }
+  .name { font-size:12px; font-weight:600; white-space:nowrap; }
+  .preset { display:flex; align-items:center; gap:4px; height:16px; padding:0 5px; background:var(--BgSunken); font-size:9.5px; }
+  .grow { flex:1; }
+  .tag { font-size:9.5px; color:var(--TextTertiary); }
+  .size { font-size:8.5px; background:var(--BgSunken); padding:1px 5px; color:var(--TextSecondary); }
+
+  .body { flex:1; display:flex; gap:1px; min-height:0; background:var(--Seam); }
+  .sec { background:var(--SurfaceCard); display:flex; flex-direction:column; min-width:0; }
+  .centre { flex:1; padding:6px; gap:5px; }
+  .right { width:186px; flex:none; }
+  .top { flex:1; display:flex; gap:6px; min-height:0; }
+  .graph { flex:1; min-width:0; background:var(--BgSunken); border:1px solid var(--GraphBorder); position:relative; overflow:hidden; cursor:ns-resize; }
+  .graph svg { position:absolute; inset:0; }
+  .graph .empty { position:absolute; inset:0; display:grid; place-items:center; font-size:10px; color:var(--TextTertiary); }
+  .knobs { width:56px; flex:none; display:flex; align-items:center; justify-content:center; }
+
+  .curves { display:grid; grid-template-columns:repeat(16,1fr); gap:2px; flex:none; }
+  .curves.S { grid-template-columns:repeat(8,1fr); }
+  .cv { height:24px; background:var(--BgSunken); cursor:pointer; position:relative; }
+  .cv svg { position:absolute; inset:0; width:100%; height:100%; }
+  .cv.on { background:var(--AccentSoft); }
+  .cv:hover:not(.on) { background:var(--SurfaceHover); }
+  .curves.S .cv { height:17px; }
+
+  .shead { height:20px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 7px; border-bottom:1px solid var(--Seam); font-size:9px; color:var(--TextSecondary); }
+  .rows { display:flex; flex-direction:column; gap:7px; padding:7px; }
+  .row { display:grid; grid-template-columns:44px 1fr; align-items:center; gap:5px; }
+  .row.v { grid-template-columns:44px 1fr 34px; }
+  .lbl { font-size:8.5px; color:var(--TextTertiary); white-space:nowrap; }
+  .val { font-size:8.5px; text-align:right; }
+  .seg { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; background:var(--BgSunken); padding:1px; gap:1px; }
+  .seg span { font-size:8px; padding:2px 5px; text-align:center; color:var(--TextTertiary); cursor:pointer; }
+  .seg span.on { background:var(--AccentSoft); color:var(--AccentPicked); font-weight:500; }
+  .bar { height:9px; background:var(--BgSunken); position:relative; cursor:ew-resize; }
+  .bar i { position:absolute; inset:0 auto 0 0; background:var(--AccentSoft); border-right:3px solid var(--Accent); }
+  .drop { height:16px; background:var(--BgSunken); padding:0 6px; display:flex; align-items:center; justify-content:space-between; font-size:8.5px; }
+  .sw { display:inline-flex; align-items:center; gap:5px; font-size:8.5px; color:var(--TextSecondary); cursor:pointer; }
+  .sw b { width:18px; height:10px; background:var(--BgSunken); position:relative; }
+  .sw b::after { content:""; position:absolute; top:1px; left:1px; width:8px; height:8px; background:var(--TextSecondary); }
+  .sw.on b { background:var(--Accent); } .sw.on b::after { left:9px; background:var(--TextOnAccent); }
+  .rule { height:1px; background:var(--Rule); }
+  .foot { margin:auto 7px 0; border-top:1px solid var(--Rule); padding:5px 0; display:grid; grid-template-columns:1fr 1fr 1fr; align-items:end; justify-items:center; }
+  .k { display:flex; flex-direction:column; align-items:center; width:56px; cursor:ns-resize; user-select:none; }
+  .k .kv { font-size:8.5px; line-height:11px; margin-top:1px; } .k .kl { font-size:8px; line-height:10px; color:var(--TextTertiary); }
+  .duck { font-size:8.5px; text-align:center; color:var(--TextTertiary); line-height:1.35; } .duck b { display:block; font-weight:500; color:var(--TextPrimary); }
+  .sbody { flex:1; display:flex; flex-direction:column; padding:6px; gap:5px; min-height:0; }
+  .sfoot { display:grid; grid-template-columns:56px 1fr 56px; align-items:center; gap:4px; }
+  .dim, .dim * { color:var(--TextDisabled) !important; }
+  .dim .bar i { background:var(--SurfaceInset); border-right-color:var(--TextDisabled); }
+  .card.off, .card.off * { color:var(--TextDisabled) !important; }
+  .card.off .dot { background:var(--BgSunken); }
+  .card.off .bar i { background:var(--SurfaceInset); border-right-color:var(--TextDisabled); }
+  .card.off .seg .on, .card.off .cv.on { background:var(--SurfaceRaised); }
+  .card.off .sw.on b { background:var(--TextDisabled); }
+
+  .mods { display:grid; grid-template-columns:repeat(6,1fr); gap:2px; flex:none; }
+  .mod { background:var(--SurfaceInset); display:flex; flex-direction:column; align-items:center; padding:0 0 3px; cursor:pointer; border-top:2px solid transparent; }
+  .mod.on { background:var(--SurfaceRaised); border-top-color:var(--Accent); }
+  .mod .t { width:100%; display:flex; align-items:center; justify-content:space-between; padding:3px 5px 2px; font-size:9px; color:var(--TextSecondary); }
+  .mod.on .t { color:var(--TextPrimary); font-weight:600; }
+  .mod.idle .k, .mod.idle .k * { color:var(--TextDisabled) !important; }
+  .mod .k { width:64px; }
+  .graph { cursor:default; }
+  .smods { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+  .press { height:16px; background:var(--BgSunken); font-size:8.5px; display:grid; place-items:center; cursor:pointer; color:var(--TextPrimary); }
+  .press.on { background:var(--Accent); color:var(--TextOnAccent); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <h1>Nota Attic</h1>
+  <button class="play" id="play"></button>
+  <div class="pills" data-k="theme"><button data-v="dark">Live Dark</button><button data-v="light">Live Light</button></div>
+  <div class="pills" data-k="preset"><button data-v="study">Study tape</button><button data-v="worn">Worn out</button><button data-v="sampler">Old sampler</button><button data-v="radio">Kitchen radio</button></div>
+  <div class="pills" data-k="power"><button data-v="on">On</button><button data-v="off">Turned off</button></div>
+</div>
+<div class="stage">
+  <div><div class="caption">Large</div><div class="card L" id="L"></div></div>
+  <div><div class="caption">Small: the six switches and the four main knobs</div><div class="card S" id="S"></div></div>
+</div>
+<ul class="notes">
+  <li><b>Age</b> turns all six stages up or down together, each from its own setting. One knob takes a clean loop to an old tape.</li>
+  <li><b>Six stages</b>, each with a switch and an amount. Click one to open its details on the right.</li>
+  <li><b>Graph:</b> the last seconds of tape. Grey is the sound, orange the pitch, and a gap is a dropout.</li>
+  <li><b>Different from Nota Vintage:</b> Vintage is about saturation and wear. Attic adds uneven warble, dropouts, a tape stop, an old sampler's bits and rate, a small dark room, and dust that ducks under the music.</li>
+</ul>
+<script>
+const q = new URLSearchParams(location.search), TH = '\u2009', MINUS = '\u2212';
+const st = { theme:'dark', preset:'study', power:'on', open:'warble', age:100, mix:100, drive:20, gain:50, stop:false };
+/* stage: title, details [key, label, value text, default] ; the first detail of each is its amount */
+const pc = v => v + TH + '%', hz = v => v >= 1000 ? (v / 1000).toFixed(1) + TH + 'k' : Math.round(v) + TH + 'Hz';
+const STAGES = {
+  warble:  ['Warble',   [['wow', 'Wow', pc], ['flutter', 'Flutter', pc], ['wrate', 'Speed', v => (.2 + v / 100 * 2.8).toFixed(1) + TH + 'Hz'], ['uneven', 'Uneven', pc], ['wide', 'Stereo', pc]]],
+  dust:    ['Dust',     [['crackle', 'Crackle', pc], ['hiss', 'Hiss', pc], ['hum', 'Hum', pc], ['duck', 'Duck', pc]]],
+  sampler: ['Sampler',  [['crush', 'Crush', pc], ['bits', 'Bits', v => Math.round(16 - v / 100 * 10) + ''], ['rate', 'Rate', v => hz(44100 * Math.pow(6000 / 44100, v / 100))]]],
+  drop:    ['Dropouts', [['depth', 'Depth', pc], ['often', 'Often', pc], ['dlen', 'Length', v => Math.round(30 + v * 3) + TH + 'ms']]],
+  room:    ['Room',     [['send', 'Room', pc], ['size', 'Size', pc], ['dark', 'Dark', pc]]],
+  tone:    ['Tone',     [['cut', 'Close', pc], ['high', 'Highs', v => hz(16000 * Math.pow(1200 / 16000, v / 100))], ['low', 'Lows', v => hz(20 * Math.pow(25, v / 100))], ['bump', 'Bump', pc]]],
+};
+const PRESETS = {
+  study:   { wow:45, flutter:20, wrate:22, uneven:55, wide:25, crackle:40, hiss:25, hum:0, duck:50, crush:55, bits:60, rate:60, depth:0, often:20, dlen:30, send:30, size:35, dark:70, cut:60, high:45, low:35, bump:20, on:'warble,dust,sampler,room,tone' },
+  worn:    { wow:85, flutter:55, wrate:30, uneven:85, wide:50, crackle:65, hiss:55, hum:15, duck:30, crush:0, bits:30, rate:30, depth:75, often:55, dlen:35, send:20, size:30, dark:80, cut:75, high:60, low:30, bump:30, on:'warble,dust,drop,room,tone' },
+  sampler: { wow:15, flutter:10, wrate:20, uneven:30, wide:0, crackle:25, hiss:10, hum:0, duck:60, crush:95, bits:80, rate:80, depth:0, often:0, dlen:30, send:15, size:25, dark:60, cut:35, high:30, low:25, bump:10, on:'warble,dust,sampler,tone' },
+  radio:   { wow:20, flutter:35, wrate:35, uneven:40, wide:0, crackle:30, hiss:45, hum:35, duck:20, crush:40, bits:35, rate:50, depth:25, often:25, dlen:20, send:45, size:20, dark:50, cut:100, high:75, low:85, bump:75, on:'warble,dust,sampler,drop,room,tone' },
+};
+const NAMES = { study:'Study tape', worn:'Worn out', sampler:'Old sampler', radio:'Kitchen radio' };
+function load(p) { Object.assign(st, PRESETS[p]); st.on = new Set(PRESETS[p].on.split(',')); }
+for (const k in st) if (q.has(k)) st[k] = typeof st[k] === 'number' ? +q.get(k) : q.get(k);
+load(st.preset);
+const amt = (stage, k) => st.on.has(stage) && st.power === 'on' ? Math.min(1, st[k] / 100 * st.age / 100) : 0;
+
+/* what the tape does: pitch in cents and level, over seconds. The engine takes these same functions, with a real random walk. */
+const LOOP = 6.4;
+function cents(t, side = 0) {
+  const w = 2 * Math.PI / LOOP, n = Math.max(1, Math.round((.2 + st.wrate / 100 * 2.8) * LOOP)), u = st.uneven / 100, p = side * st.wide / 100 * 1.4;
+  const wow = (1 - u * .5) * Math.sin(w * n * t + p) + u * .7 * Math.sin(w * Math.max(1, Math.round(n * .37)) * t + 1.3 + p) + u * .5 * Math.sin(w * Math.round(n * 1.71 + 1) * t + 4 + p);
+  return amt('warble', 'wow') * 42 * wow + amt('warble', 'flutter') * 9 * (Math.sin(w * 53 * t + p) + .6 * Math.sin(w * 71 * t));
+}
+const DROPS = [.9, 2.35, 3.05, 4.6, 5.5, 1.7, 3.9, 5.05];
+function level(t) {
+  const d = amt('drop', 'depth'); if (!d) return 1; const len = (30 + st.dlen * 3) / 1000; let g = 1;
+  DROPS.slice(0, Math.round(1 + st.often / 100 * 7)).forEach(a => { const x = (t - a) / len; if (x > 0 && x < 1) g = Math.min(g, 1 - d * Math.sin(Math.PI * x) ** .5); });
+  return g;
+}
+
+const chev = `<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+function knob(key, label, val, size, n, bi) {
+  const r = size / 2 - 3, c = size / 2, a0 = .75 * Math.PI, sp = 1.5 * Math.PI, P = a => [c + r * Math.cos(a), c + r * Math.sin(a)];
+  const arc = (a, b) => { if (b < a) [a, b] = [b, a]; const [x, y] = P(a), [u, v] = P(b); return `M${x} ${y}A${r} ${r} 0 ${b - a > Math.PI ? 1 : 0} 1 ${u} ${v}`; };
+  const v = a0 + n * sp, ref = bi ? a0 + sp / 2 : a0, [px, py] = P(v), off = st.power === 'off';
+  return `<div class="k" data-knob="${key}" title="${label}: drag up or down, double-click resets"><svg width="${size}" height="${size}">
+    <path d="${arc(a0, a0 + sp)}" fill="none" stroke="var(--BgSunken)" stroke-width="2.5"/>
+    ${Math.abs(v - ref) > .02 ? `<path d="${arc(ref, v)}" fill="none" stroke="var(${off ? '--TextDisabled' : '--Accent'})" stroke-width="2.5"/>` : ''}
+    <line x1="${c}" y1="${c}" x2="${px}" y2="${py}" stroke="var(${off ? '--TextDisabled' : '--TextPrimary'})" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <div class="kv">${val}</div><div class="kl">${label}</div></div>`;
+}
+const seg = (k, opts, on) => `<div class="seg">${opts.map((t, i) => `<span class="${i === on ? 'on' : ''}" data-set="${k}" data-v="${i}">${t}</span>`).join('')}</div>`;
+const sw = (k, t) => `<span class="sw ${st[k] ? 'on' : ''}" data-flip="${k}"><b></b>${t}</span>`;
+const bar = (k, label, val, n, dim) => `<div class="row v ${dim ? 'dim' : ''}"><div class="lbl">${label}</div><div class="bar" data-bar="${k}"><i style="width:${n * 100}%"></i></div><div class="val">${val}</div></div>`;
+
+const sth = id => st.on.has(id) ? ' on' : '';
+function graph(w, h) {
+  const mid = h / 2, X = t => t / LOOP * w; let wave = '', line = '';
+  for (let x = 0; x <= w; x += 1.5) { const t = x / w * LOOP, b = t / .8, a = (.18 + .62 * Math.exp(-(b % 1) * 2.6) + .2 * Math.exp(-((b + .5) % 1) * 5)) * (.75 + .25 * Math.sin(t * 91)) * level(t) * (h / 2 - 9); wave += `M${x} ${mid - a}V${mid + a}`; }
+  for (let x = 0; x <= w - 26; x += .75) line += `${x ? 'L' : 'M'}${x} ${mid - cents(x / w * LOOP) / 80 * (h / 2 - 6)}`;
+  const lab = [50, 0, -50].map(c => `<text x="${w - 4}" y="${mid - c / 80 * (h / 2 - 6) + 3}" text-anchor="end" font-size="7.5" fill="var(--TextTertiary)">${c > 0 ? '+' + c : c < 0 ? MINUS + -c : '0' + TH + 'ct'}</text><line x1="0" x2="${w - 24}" y1="${mid - c / 80 * (h / 2 - 6)}" y2="${mid - c / 80 * (h / 2 - 6)}" stroke="var(--Rule)" stroke-width=".6" ${c ? 'stroke-dasharray="2 3"' : ''}/>`).join('');
+  return `<svg width="${w}" height="${h}"><path d="${wave}" stroke="var(--Wave)"/>${lab}<path d="${line}" fill="none" stroke="var(${st.power === 'off' ? '--TextDisabled' : '--Accent'})" stroke-width="1.8"/><line class="ph" y1="0" y2="${h}" x1="-5" x2="-5" stroke="var(--TextPrimary)" data-w="${w}"/></svg>`;
+}
+const mod = (id, sz) => { const [t, d] = STAGES[id], [k, label] = d[0]; return `<div class="mod ${id === st.open && sz ? 'on' : ''} ${st.on.has(id) ? '' : 'idle'}" data-open="${id}"><div class="t"><span>${t}</span><span class="sw${sth(id)}" data-stage="${id}"><b></b></span></div>${sz ? knob(k, label, pc(st[k]), 34, st[k] / 100) : ''}</div>`; };
+function draw() {
+  document.documentElement.dataset.theme = st.theme;
+  const off = st.power === 'off' ? ' off' : '', [title, det] = STAGES[st.open], live = st.on.has(st.open);
+  L.className = 'card L' + off; S.className = 'card S' + off;
+  L.innerHTML = `<div class="head"><span class="dot" data-power></span><span class="name">Attic</span><span class="grow"></span><span class="preset">${NAMES[st.preset]} ${chev}</span><span class="tag">Lo-fi tape</span><span class="size">S</span></div>
+   <div class="body"><div class="sec centre"><div class="top"><div class="graph"></div><div class="knobs">${knob('age', 'Age', pc(st.age), 44, st.age / 200)}</div></div><div class="mods">${Object.keys(STAGES).map(i => mod(i, 1)).join('')}</div></div>
+   <div class="sec right"><div class="shead"><span>${title}</span><span class="sw${sth(st.open)}" data-stage="${st.open}"><b></b></span></div>
+    <div class="rows ${live ? '' : 'dim'}">${det.slice(1).map(([k, l, f]) => bar(k, l, f(st[k]), st[k] / 100)).join('')}${st.open === 'drop' ? `<div class="rule"></div><div class="row"><div class="lbl">Tape stop</div><div class="press ${st.stop ? 'on' : ''}" data-stop>Hold to stop</div></div>` : ''}</div>
+    <div class="foot">${knob('drive', 'Drive', pc(st.drive), 34, st.drive / 100)}${knob('mix', 'Dry/wet', pc(st.mix), 44, st.mix / 100)}${knob('gain', 'Gain', (st.gain === 50 ? '0.0' : (st.gain > 50 ? '+' : MINUS) + Math.abs((st.gain - 50) * .36).toFixed(1)) + TH + 'dB', 34, st.gain / 100, true)}</div></div></div>`;
+  S.innerHTML = `<div class="head"><span class="dot" data-power></span><span class="name">Attic</span><span class="grow"></span><span class="preset">${NAMES[st.preset]} ${chev}</span><span class="size">L</span></div>
+   <div class="sbody"><div class="graph" style="flex:1"></div><div class="smods">${Object.keys(STAGES).map(i => mod(i, 0)).join('')}</div>
+   <div class="sfoot" style="grid-template-columns:repeat(4,1fr);justify-items:center;align-items:end">${knob('wow', 'Wow', pc(st.wow), 34, st.wow / 100)}${knob('age', 'Age', pc(st.age), 44, st.age / 200)}${knob('cut', 'Close', pc(st.cut), 34, st.cut / 100)}${knob('mix', 'Dry/wet', pc(st.mix), 34, st.mix / 100)}</div></div>`;
+  document.querySelectorAll('.graph').forEach(g => { g.innerHTML = graph(g.clientWidth, g.clientHeight); });
+  document.querySelectorAll('.pills').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', st[g.dataset.k] === b.dataset.v)));
+  play.className = 'play' + (src ? ' on' : ''); play.textContent = src ? 'Stop' : 'Play it';
+}
+function change(k, v) { st[k] = v; if (k === 'preset') load(v); draw(); sound(); }
+document.addEventListener('click', e => {
+  const p = e.target.closest('.pills button'), g = e.target.closest('[data-stage]'), o = e.target.closest('[data-open]');
+  if (p) return change(p.parentNode.dataset.k, p.dataset.v);
+  if (e.target.closest('[data-power]')) return change('power', st.power === 'on' ? 'off' : 'on');
+  if (g) { const i = g.dataset.stage; st.on.has(i) ? st.on.delete(i) : st.on.add(i); st.open = i; draw(); return sound(); }
+  if (o && o.dataset.open !== st.open) change('open', o.dataset.open);
+});
+document.addEventListener('dblclick', e => { const k = e.target.closest('[data-knob],[data-bar]'); if (k) { const n = k.dataset.knob || k.dataset.bar; change(n, PRESETS[st.preset][n] ?? { age:100, mix:100, drive:20, gain:50 }[n]); } });
+document.addEventListener('pointerdown', e => {
+  if (e.target.closest('[data-stop]')) { st.stop = true; draw(); src?.playbackRate.linearRampToValueAtTime(.001, ac.currentTime + .7); addEventListener('pointerup', () => { st.stop = false; draw(); sound(); }, { once:true }); return; }
+  const k = e.target.closest('[data-knob]'), b = e.target.closest('[data-bar]'); if (!k && !b) return;
+  const n = k ? k.dataset.knob : b.dataset.bar, x0 = e.clientX, y0 = e.clientY, v0 = st[n], w = b ? b.clientWidth : 140, max = n === 'age' ? 200 : 100; let moved = false; e.preventDefault();
+  const mv = m => { moved = true; st[n] = Math.round(Math.min(max, Math.max(0, v0 + (k ? y0 - m.clientY : m.clientX - x0) / w * max))); draw(); };
+  const upF = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', upF); if (moved) sound(); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', upF);
+});
+
+/* ---- sound: two bars of electric piano and drums at 75, through the stages above ---- */
+let ac, src, t0 = 0, dry;
+function clean(sr) {
+  const n = Math.round(sr * LOOP), d = new Float32Array(n), B = .8, chords = [[43, 58, 62, 65, 69], [48, 58, 62, 64, 69], [41, 57, 60, 64, 67], [46, 57, 60, 62, 65]];
+  const note = (m, at, len, g) => { const f = 440 * 2 ** ((m - 69) / 12), a = Math.round(at * sr), l = Math.round(len * sr); for (let i = 0; i < l; i++) { const t = i / sr, e = Math.exp(-t * 1.5) * Math.min(1, t * 200) * Math.min(1, (len - t) * 12); d[(a + i) % n] += g * e * Math.sin(2 * Math.PI * f * t + 1.1 * Math.exp(-t * 5) * Math.sin(2 * Math.PI * f * t * 2)); } };
+  chords.forEach((c, j) => { c.forEach((m, k) => { note(m, j * 2 * B + k * .012, 1.55, k ? .085 : .2); if (k) note(m, (j * 2 + 1.33) * B, .45, .045); }); });
+  let s = 5; const rnd = () => (s = s * 16807 % 2147483647) / 1073741823.5 - 1;
+  const hit = (at, len, f) => { const a = Math.round(at * sr); for (let i = 0; i < len * sr; i++) d[(a + i) % n] += f(i / sr); };
+  for (let b = 0; b < 8; b++) { if (b % 4 === 0 || b % 4 === 2 || b === 5) hit((b + (b === 5 ? .33 : 0)) * B, .3, t => .55 * Math.exp(-t * 14) * Math.sin(2 * Math.PI * (46 * t + 4 * (1 - Math.exp(-t * 35))))); if (b % 2) hit(b * B, .2, t => .2 * Math.exp(-t * 24) * (rnd() + Math.sin(2 * Math.PI * 190 * t))); hit(b * B, .06, t => .05 * Math.exp(-t * 70) * rnd()); hit((b + .6) * B, .06, t => .035 * Math.exp(-t * 70) * rnd()); }
+  return d;
+}
+function buffer() {
+  const sr = ac.sampleRate; dry ??= clean(sr); const n = dry.length, buf = ac.createBuffer(2, n, sr), on = st.power === 'on', mix = on ? st.mix / 100 : 0;
+  const crush = amt('sampler', 'crush'), q2 = 2 ** (Math.round(16 - st.bits / 100 * 10) - 1), hold = sr / (44100 * Math.pow(6000 / 44100, st.rate / 100));
+  const close = amt('tone', 'cut'), fh = 18000 * Math.pow(16000 * Math.pow(1200 / 16000, st.high / 100) / 18000, close), fl = 15 * Math.pow(20 * Math.pow(25, st.low / 100) / 15, close);
+  const kh = 1 - Math.exp(-2 * Math.PI * Math.min(fh, sr * .4) / sr), kl = 1 - Math.exp(-2 * Math.PI * fl / sr), bump = close * st.bump / 100 * 1.6, dr = on ? 1 + st.drive / 100 * 3 : 1, out = on ? 10 ** ((st.gain - 50) * .018) : 1, room = amt('room', 'send');
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c); let s = 77 + c * 991; const rnd = () => (s = s * 16807 % 2147483647) / 1073741823.5 - 1;
+    const L1 = Math.round(sr * (.011 + .03 * st.size / 100)) + c * 37, combs = [1, 1.37, 1.73, 2.11].map(m => ({ b: new Float32Array(Math.round(L1 * m)), i: 0, z: 0 })), fb = .55 + .25 * st.size / 100, dk = .75 - .6 * st.dark / 100;
+    for (let pass = 0; pass < 2; pass++) {   // twice round, so the loop joins itself
+      let off = 0, a = 0, a2 = 0, bp = 0, l = 0, env = 0, held = 0, hp = 1, pop = 0, hi = 0;
+      for (let i = 0; i < n; i++) {
+        const t = i / sr; off += 1 - 2 ** (cents(t, c ? 1 : -1) / 1200);
+        const p = ((i - off) % n + n) % n, j = p | 0, x0 = dry[j] + (dry[(j + 1) % n] - dry[j]) * (p - j); let x = Math.tanh(x0 * dr) / Math.sqrt(dr);
+        env += (Math.abs(x) > env ? .01 : .00008) * (Math.abs(x) - env); const duck = 1 - amt('dust', 'duck') * Math.min(1, env * 5);
+        if ((hp += 1) >= hold) { hp -= hold; held = Math.round(x * q2) / q2; } x += crush * (held - x);
+        const r = rnd(); if (rnd() > .99994 - .0002 * amt('dust', 'crackle')) pop = r * (.2 + .8 * Math.abs(rnd())); pop *= .86; hi += .5 * (r - hi);
+        x += duck * (amt('dust', 'crackle') ** 1 * pop * .9 + amt('dust', 'hiss') * hi * .09) + amt('dust', 'hum') * .02 * (Math.sin(2 * Math.PI * 50 * t) + .5 * Math.sin(2 * Math.PI * 150 * t));
+        a += kh * (x - a); a2 += kh * (a - a2); x = a2 + bump * (a - a2); l += kl * (x - l); x -= l; x *= level(t);
+        let w = 0; for (const m of combs) { const y = m.b[m.i]; m.z += dk * (y - m.z); m.b[m.i] = x + m.z * fb; m.i = (m.i + 1) % m.b.length; w += y; } x += room * w * .16;
+        d[i] = (dry[i] * (1 - mix) + x * mix) * out * .95;
+      }
+    }
+  }
+  return buf;
+}
+function start(pos) { src = ac.createBufferSource(); src.buffer = buffer(); src.loop = true; src.connect(ac.destination); src.start(0, pos); t0 = ac.currentTime - pos; }
+function sound() { if (!src) return; const pos = (ac.currentTime - t0) % LOOP, old = src; start(pos); old.stop(); }
+play.onclick = () => { ac ??= new AudioContext(); if (src) { src.stop(); src = null; } else start(0); draw(); };
+(function tick() { if (src && !st.stop) document.querySelectorAll('.ph').forEach(p => { const x = (ac.currentTime - t0) % LOOP / LOOP * p.dataset.w; p.setAttribute('x1', x); p.setAttribute('x2', x); }); requestAnimationFrame(tick); })();
+draw();
+</script>
+</body>
+</html>

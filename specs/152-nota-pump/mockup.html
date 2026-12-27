@@ -1,0 +1,283 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Nota DAW Team and contributors. See AUTHORS and LICENSES/. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>specs/152 · Nota Pump — mockup</title>
+<style>
+  @font-face { font-family:"Geist"; src:url("../../assets/fonts/Geist-Regular.ttf") format("truetype"); font-weight:400; }
+  @font-face { font-family:"Geist"; src:url("../../assets/fonts/Geist-Medium.ttf") format("truetype"); font-weight:500; }
+  @font-face { font-family:"Geist"; src:url("../../assets/fonts/Geist-SemiBold.ttf") format("truetype"); font-weight:600; }
+
+  /* Live Dark (src/managed/Nota.App/Theme/Themes/live-dark.json) */
+  :root {
+    --BgApp:#363636; --Gutter:#1E1E1E; --BgSunken:#1E1E1E; --SurfaceCard:#363636; --SurfaceInset:#2C2C2C;
+    --SurfaceRaised:#3E3E3E; --SurfaceHover:#464646; --DeviceHeader:#464646; --Seam:#1E1E1E; --Rule:#4A4A4A; --GraphBorder:#4A4A4A;
+    --TextPrimary:#D2D2D2; --TextSecondary:#C0C0C0; --TextTertiary:#A0A0A0; --TextDisabled:#8A8A8A; --TextOnAccent:#141414;
+    --VizInk:#C8C8C8; --VizGrid:#2C2C2C; --Teal:#5CC4DA;
+    --Accent:#FEB262; --AccentPicked:#FFC07E; --AccentSoft:#5A4830; --Wave:#5A5A5A;
+  }
+  /* Live Light (live-light.json) */
+  [data-theme="light"] {
+    --BgApp:#A5A5A5; --Gutter:#7A7A7A; --BgSunken:#DCDCDC; --SurfaceCard:#A5A5A5; --SurfaceInset:#969696;
+    --SurfaceRaised:#B4B4B4; --SurfaceHover:#C2C2C2; --DeviceHeader:#BCBCBC; --Seam:#707070; --Rule:#868686; --GraphBorder:#8E8E8E;
+    --TextPrimary:#0A0A0A; --TextSecondary:#141414; --TextTertiary:#333333; --TextDisabled:#4C4C4C; --TextOnAccent:#141414;
+    --VizInk:#161616; --VizGrid:#C6C6C6; --Teal:#0E6B78;
+    --Accent:#F8BC40; --AccentPicked:#5E3600; --AccentSoft:#E9C577; --Wave:#A2A2A2;
+  }
+
+  * { box-sizing:border-box; }
+  body { margin:0; padding:18px 22px 30px; background:var(--Gutter); color:var(--TextPrimary);
+         font:11px/1.35 "Geist", system-ui, sans-serif; font-variant-numeric:tabular-nums; }
+  .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px; padding:10px 12px; background:var(--BgApp); }
+  .toolbar h1 { font-size:13px; font-weight:600; margin:0 6px 0 0; }
+  .pills { display:inline-flex; background:var(--BgSunken); padding:2px; gap:2px; }
+  .pills button, .play { border:0; background:transparent; color:var(--TextTertiary); font:500 10px "Geist",sans-serif; padding:4px 9px; cursor:pointer; }
+  .pills button.on { background:var(--AccentSoft); color:var(--AccentPicked); }
+  .play { background:var(--SurfaceHover); color:var(--TextPrimary); display:inline-flex; gap:6px; align-items:center; font-weight:600; }
+  .play.on { background:var(--Accent); color:var(--TextOnAccent); }
+  .stage { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start; padding:16px; background:var(--BgApp); }
+  .stage > div { max-width:100%; overflow-x:auto; }
+  .caption { font-size:10px; color:var(--TextTertiary); margin-bottom:6px; }
+  .notes { max-width:990px; margin:16px 0 0; padding:12px 12px 12px 28px; color:var(--TextSecondary); background:var(--BgApp); }
+  .notes li { margin:4px 0; }
+
+  .card { height:260px; background:var(--SurfaceCard); border:1px solid var(--Seam); display:flex; flex-direction:column; overflow:hidden; }
+  .card.L { width:700px; } .card.S { width:260px; }
+  .head { height:22px; flex:none; display:flex; align-items:center; gap:6px; padding:0 8px; background:var(--DeviceHeader); border-bottom:1px solid var(--Seam); }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--Accent); border:1px solid var(--Seam); cursor:pointer; }
+  .name { font-size:12px; font-weight:600; white-space:nowrap; }
+  .preset { display:flex; align-items:center; gap:4px; height:16px; padding:0 5px; background:var(--BgSunken); font-size:9.5px; }
+  .grow { flex:1; }
+  .tag { font-size:9.5px; color:var(--TextTertiary); }
+  .size { font-size:8.5px; background:var(--BgSunken); padding:1px 5px; color:var(--TextSecondary); }
+
+  .body { flex:1; display:flex; gap:1px; min-height:0; background:var(--Seam); }
+  .sec { background:var(--SurfaceCard); display:flex; flex-direction:column; min-width:0; }
+  .centre { flex:1; padding:6px; gap:5px; }
+  .right { width:186px; flex:none; }
+  .top { flex:1; display:flex; gap:6px; min-height:0; }
+  .graph { flex:1; min-width:0; background:var(--BgSunken); border:1px solid var(--GraphBorder); position:relative; overflow:hidden; cursor:ns-resize; }
+  .graph svg { position:absolute; inset:0; }
+  .graph .empty { position:absolute; inset:0; display:grid; place-items:center; font-size:10px; color:var(--TextTertiary); }
+  .knobs { width:56px; flex:none; display:flex; align-items:center; justify-content:center; }
+
+  .curves { display:grid; grid-template-columns:repeat(16,1fr); gap:2px; flex:none; }
+  .curves.S { grid-template-columns:repeat(8,1fr); }
+  .cv { height:24px; background:var(--BgSunken); cursor:pointer; position:relative; }
+  .cv svg { position:absolute; inset:0; width:100%; height:100%; }
+  .cv.on { background:var(--AccentSoft); }
+  .cv:hover:not(.on) { background:var(--SurfaceHover); }
+  .curves.S .cv { height:17px; }
+
+  .shead { height:20px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 7px; border-bottom:1px solid var(--Seam); font-size:9px; color:var(--TextSecondary); }
+  .rows { display:flex; flex-direction:column; gap:7px; padding:7px; }
+  .row { display:grid; grid-template-columns:44px 1fr; align-items:center; gap:5px; }
+  .row.v { grid-template-columns:44px 1fr 34px; }
+  .lbl { font-size:8.5px; color:var(--TextTertiary); white-space:nowrap; }
+  .val { font-size:8.5px; text-align:right; }
+  .seg { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; background:var(--BgSunken); padding:1px; gap:1px; }
+  .seg span { font-size:8px; padding:2px 5px; text-align:center; color:var(--TextTertiary); cursor:pointer; }
+  .seg span.on { background:var(--AccentSoft); color:var(--AccentPicked); font-weight:500; }
+  .bar { height:9px; background:var(--BgSunken); position:relative; cursor:ew-resize; }
+  .bar i { position:absolute; inset:0 auto 0 0; background:var(--AccentSoft); border-right:3px solid var(--Accent); }
+  .drop { height:16px; background:var(--BgSunken); padding:0 6px; display:flex; align-items:center; justify-content:space-between; font-size:8.5px; }
+  .sw { display:inline-flex; align-items:center; gap:5px; font-size:8.5px; color:var(--TextSecondary); cursor:pointer; }
+  .sw b { width:18px; height:10px; background:var(--BgSunken); position:relative; }
+  .sw b::after { content:""; position:absolute; top:1px; left:1px; width:8px; height:8px; background:var(--TextSecondary); }
+  .sw.on b { background:var(--Accent); } .sw.on b::after { left:9px; background:var(--TextOnAccent); }
+  .rule { height:1px; background:var(--Rule); }
+  .foot { margin:auto 7px 0; border-top:1px solid var(--Rule); padding:5px 0; display:grid; grid-template-columns:1fr 1fr 1fr; align-items:end; justify-items:center; }
+  .k { display:flex; flex-direction:column; align-items:center; width:56px; cursor:ns-resize; user-select:none; }
+  .k .kv { font-size:8.5px; line-height:11px; margin-top:1px; } .k .kl { font-size:8px; line-height:10px; color:var(--TextTertiary); }
+  .duck { font-size:8.5px; text-align:center; color:var(--TextTertiary); line-height:1.35; } .duck b { display:block; font-weight:500; color:var(--TextPrimary); }
+  .sbody { flex:1; display:flex; flex-direction:column; padding:6px; gap:5px; min-height:0; }
+  .sfoot { display:grid; grid-template-columns:56px 1fr 56px; align-items:center; gap:4px; }
+  .dim, .dim * { color:var(--TextDisabled) !important; }
+  .dim .bar i { background:var(--SurfaceInset); border-right-color:var(--TextDisabled); }
+  .card.off, .card.off * { color:var(--TextDisabled) !important; }
+  .card.off .dot { background:var(--BgSunken); }
+  .card.off .bar i { background:var(--SurfaceInset); border-right-color:var(--TextDisabled); }
+  .card.off .seg .on, .card.off .cv.on { background:var(--SurfaceRaised); }
+  .card.off .sw.on b { background:var(--TextDisabled); }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <h1>Nota Pump</h1>
+  <button class="play" id="play"></button>
+  <div class="pills" data-k="theme"><button data-v="dark">Live Dark</button><button data-v="light">Live Light</button></div>
+  <div class="pills" data-k="trig"><button data-v="beat">Beat</button><button data-v="audio">Audio</button></div>
+  <div class="pills" data-k="signal"><button data-v="on">Playing</button><button data-v="off">No input</button></div>
+  <div class="pills" data-k="power"><button data-v="on">On</button><button data-v="off">Turned off</button></div>
+</div>
+
+<div class="stage">
+  <div><div class="caption">Large</div><div class="card L" id="L"></div></div>
+  <div><div class="caption">Small: a curve, a length and one knob</div><div class="card S" id="S"></div></div>
+</div>
+
+<ul class="notes">
+  <li><b>Use:</b> drop it on a bass, pad or bus, pick a curve, turn Dry/wet. In Beat it follows the song, so no kick has to be routed.</li>
+  <li><b>Graph:</b> the sound in grey, the volume over it in orange, one Length per curve. Drag up or down on it, or turn Slope, to bend the recovery.</li>
+  <li><b>Curves:</b> 16 of Nota's own, one click each. Hover shows the name.</li>
+  <li><b>Audio:</b> pick a track (or one drum pad) as the source and every hit starts the curve. The hits are the blue lines. Loop repeats the curve until the next hit.</li>
+  <li><b>Lows only:</b> only what is below Split ducks. The mids and highs stay as they are.</li>
+</ul>
+
+<script>
+const q = new URLSearchParams(location.search);
+const st = { theme:'dark', trig:'beat', signal:'on', power:'on', curve:0, len:1, slope:0, mix:100, split:false, hz:180, sens:60, loop:false };
+for (const k in st) if (q.has(k)) st[k] = typeof st[k] === 'number' ? +q.get(k) : typeof st[k] === 'boolean' ? q.get(k) === '1' : q.get(k);
+const TH = '\u2009', MINUS = '\u2212';
+
+/* The curves: gain 0…1 over the phase t 0…1. The engine takes these same functions. */
+const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+const up = (t, from, to, p = 1) => Math.pow(Math.min(1, Math.max(0, (t - from) / (to - from))), p);
+const CURVES = [
+  ['Classic', t => smooth(up(t, .04, .72))],
+  ['Tight',   t => smooth(up(t, .02, .34))],
+  ['Round',   t => Math.sin(Math.PI / 2 * up(t, 0, .85))],
+  ['Late',    t => up(t, .05, 1, 2.6)],
+  ['Ramp',    t => up(t, 0, 1)],
+  ['Hold',    t => smooth(up(t, .3, .7))],
+  ['Snap',    t => up(t, .22, .27)],
+  ['Half',    t => up(t, .48, .52)],
+  ['Shallow', t => .5 + .5 * smooth(up(t, .03, .6))],
+  ['Dip',     t => 1 - .85 * Math.exp(-Math.pow((t - .12) / .11, 2))],
+  ['Valley',  t => .5 - .5 * Math.cos(2 * Math.PI * Math.min(1, Math.max(0, t)) ) ],
+  ['Double',  t => t < .5 ? .75 * smooth(up(t, .02, .4)) * (1 - up(t, .46, .5)) : smooth(up(t, .52, .95))],
+  ['Triplet', t => smooth(up((t * 3) % 1, .05, .8)) * (1 - up((t * 3) % 1, .95, 1))],
+  ['Stairs',  t => Math.min(1, Math.floor(t * 4) / 3)],
+  ['Bounce',  t => Math.min(1, 1 - Math.exp(-4.2 * t) * Math.abs(Math.cos(2.5 * Math.PI * t)))],
+  ['Swell',   t => up(t, .1, .85, 1.6) * (1 - .75 * up(t, .88, 1))],
+];
+const LEN = [['1/8', .5], ['1/4', 1], ['1/2', 2], ['1/1', 4]];
+// Slope bends the time: right of the middle the volume comes back later, left of it sooner.
+const curve = (i, t, slope) => CURVES[i][1](Math.pow(Math.min(1, Math.max(0, t)), Math.pow(2, slope / 50)));
+const HITS = [0, 1, 2, 2.75, 3.5];   // the kick of the Audio example, in beats
+function gainAt(beat) {
+  const len = LEN[st.len][1]; let t;
+  if (st.trig === 'beat') t = (beat % len) / len;
+  else {
+    let last = HITS[0]; for (const h of HITS) if (h <= beat % 4 + 1e-9) last = h;
+    t = (beat % 4 - last) / len; if (t >= 1) { if (st.loop) t %= 1; else return 1; }
+  }
+  return 1 - st.mix / 100 * (1 - curve(st.curve, t, st.slope));
+}
+
+/* ---- drawing ---- */
+const chev = `<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+function knob(key, label, val, size, n, bi) {
+  const r = size / 2 - 3, c = size / 2, a0 = .75 * Math.PI, sp = 1.5 * Math.PI, P = a => [c + r * Math.cos(a), c + r * Math.sin(a)];
+  const arc = (a, b) => { if (b < a) [a, b] = [b, a]; const [x, y] = P(a), [u, v] = P(b); return `M${x} ${y}A${r} ${r} 0 ${b - a > Math.PI ? 1 : 0} 1 ${u} ${v}`; };
+  const v = a0 + n * sp, ref = bi ? a0 + sp / 2 : a0, [px, py] = P(v), off = st.power === 'off';
+  return `<div class="k" data-knob="${key}" title="${label}: drag up or down, double-click resets"><svg width="${size}" height="${size}">
+    <path d="${arc(a0, a0 + sp)}" fill="none" stroke="var(--BgSunken)" stroke-width="2.5"/>
+    ${Math.abs(v - ref) > .02 ? `<path d="${arc(ref, v)}" fill="none" stroke="var(${off ? '--TextDisabled' : '--Accent'})" stroke-width="2.5"/>` : ''}
+    <line x1="${c}" y1="${c}" x2="${px}" y2="${py}" stroke="var(${off ? '--TextDisabled' : '--TextPrimary'})" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <div class="kv">${val}</div><div class="kl">${label}</div></div>`;
+}
+const seg = (k, opts, on) => `<div class="seg">${opts.map((t, i) => `<span class="${i === on ? 'on' : ''}" data-set="${k}" data-v="${i}">${t}</span>`).join('')}</div>`;
+const sw = (k, t) => `<span class="sw ${st[k] ? 'on' : ''}" data-flip="${k}"><b></b>${t}</span>`;
+const bar = (k, label, val, n, dim) => `<div class="row v ${dim ? 'dim' : ''}"><div class="lbl">${label}</div><div class="bar" data-bar="${k}"><i style="width:${n * 100}%"></i></div><div class="val">${val}</div></div>`;
+const thumb = i => { let d = ''; for (let k = 0; k <= 40; k++) d += `${k ? 'L' : 'M'}${2 + k * .9} ${20 - 16 * CURVES[i][1](k / 40)}`;
+  return `<svg viewBox="0 0 40 24" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="var(${st.power === 'off' ? '--TextDisabled' : i === st.curve ? '--AccentPicked' : '--TextTertiary'})" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>`; };
+const picker = c => `<div class="curves ${c}">${CURVES.map((x, i) => `<div class="cv ${i === st.curve ? 'on' : ''}" title="${x[0]}" data-set="curve" data-v="${i}">${thumb(i)}</div>`).join('')}</div>`;
+
+function graph(w, h, span) {
+  if (st.signal === 'off') return `<div class="empty">No input</div>`;
+  const off = st.power === 'off', top = 8, bot = h - 14, X = b => b / span * w, Y = g => bot - g * (bot - top);
+  let s = '', wave = '', line = '';
+  for (let b = 0; b <= span; b++) s += `<line x1="${X(b)}" x2="${X(b)}" y1="0" y2="${bot}" stroke="var(--Rule)" stroke-width=".6"/>` + (b < span ? `<text x="${X(b) + 3}" y="${h - 4}" font-size="7.5" fill="var(--TextTertiary)">1.${b + 1}</text>` : '');
+  s += `<line x1="0" x2="${w}" y1="${bot}" y2="${bot}" stroke="var(--Rule)" stroke-width=".6"/>`;
+  const mid = (top + bot) / 2;
+  for (let x = 0; x <= w; x += 1.5) {
+    const b = x / w * span, g = off ? 1 : st.split ? .45 + .55 * gainAt(b) : gainAt(b), a = (.55 + .3 * Math.sin(b * 9.1) * Math.sin(b * 23.7) + .12 * Math.sin(b * 71)) * g * (bot - top) / 2;
+    wave += `M${x} ${mid - a}V${mid + a}`;
+  }
+  for (let x = 0; x <= w; x += .75) line += `${x ? 'L' : 'M'}${x} ${Y(gainAt(Math.min(span - 1e-6, x / w * span)))}`;
+  const hits = st.trig === 'audio' ? HITS.filter(b => b < span).map(b => `<line x1="${X(b) + 1}" x2="${X(b) + 1}" y1="${top}" y2="${bot}" stroke="var(--Teal)" stroke-width="1.5"/>`).join('') : '';
+  return `<svg width="${w}" height="${h}">${s}<path d="${wave}" stroke="var(--Wave)" stroke-width="1"/>${hits}
+    <path d="${line}" fill="none" stroke="var(${off ? '--TextDisabled' : '--Accent'})" stroke-width="1.8" stroke-linejoin="round"/>
+    <line class="ph" y1="0" y2="${bot}" x1="-5" x2="-5" stroke="var(--TextPrimary)" stroke-width="1" data-w="${w}" data-span="${span}"/></svg>`;
+}
+const deepest = () => { let m = 1; for (let i = 0; i < 400; i++) m = Math.min(m, gainAt(i / 100)); return m < .001 ? MINUS + '∞' + TH + 'dB' : (m > .999 ? '0.0' : MINUS + Math.abs(20 * Math.log10(m)).toFixed(1)) + TH + 'dB'; };
+
+function draw() {
+  document.documentElement.dataset.theme = st.theme;
+  const off = st.power === 'off' ? ' off' : '', beat = st.trig === 'beat';
+  const slope = st.slope === 0 ? '0' : (st.slope > 0 ? '+' : MINUS) + Math.abs(st.slope), preset = `${CURVES[st.curve][0]} ${LEN[st.len][0]}`;
+  L.className = 'card L' + off; S.className = 'card S' + off;
+  L.innerHTML = `<div class="head"><span class="dot" data-power></span><span class="name">Pump</span><span class="grow"></span><span class="preset">${preset} ${chev}</span><span class="tag">Beat ducker</span><span class="size">S</span></div>
+   <div class="body"><div class="sec centre"><div class="top"><div class="graph" data-knob="slope" data-span="4"></div><div class="knobs">${knob('slope', 'Slope', slope, 34, (st.slope + 100) / 200, true)}</div></div>${picker('')}</div>
+   <div class="sec right"><div class="shead"><span>Trigger</span>${seg('trig', ['Beat', 'Audio'], beat ? 0 : 1)}</div>
+    <div class="rows"><div class="row"><div class="lbl">Length</div>${seg('len', LEN.map(l => l[0]), st.len)}</div>
+     <div class="row ${beat ? 'dim' : ''}"><div class="lbl">Source</div><div class="drop"><span>${beat ? 'The song' : 'Drums · Kick'}</span>${chev}</div></div>
+     ${bar('sens', 'Sensitivity', st.sens + TH + '%', st.sens / 100, beat)}
+     <div class="row ${beat ? 'dim' : ''}"><div class="lbl">Loop</div>${sw('loop', 'Until the next hit')}</div>
+     <div class="rule"></div>
+     <div class="row"><div class="lbl">Lows only</div>${sw('split', '')}</div>
+     ${bar('hz', 'Split', st.hz + TH + 'Hz', Math.log(st.hz / 40) / Math.log(25), !st.split)}</div>
+    <div class="foot"><div class="duck">Deepest<b>${deepest()}</b></div>${knob('mix', 'Dry/wet', st.mix + TH + '%', 44, st.mix / 100)}<span></span></div></div></div>`;
+  S.innerHTML = `<div class="head"><span class="dot" data-power></span><span class="name">Pump</span><span class="grow"></span><span class="preset">${preset} ${chev}</span><span class="size">L</span></div>
+   <div class="sbody"><div class="graph" data-knob="slope" style="flex:1" data-span="2"></div>${picker('S')}
+   <div class="sfoot">${knob('slope', 'Slope', slope, 34, (st.slope + 100) / 200, true)}${seg('len', LEN.map(l => l[0]), st.len)}${knob('mix', 'Dry/wet', st.mix + TH + '%', 44, st.mix / 100)}</div></div>`;
+  document.querySelectorAll('.graph').forEach(g => { g.innerHTML = graph(g.clientWidth, g.clientHeight, +g.dataset.span); });
+  document.querySelectorAll('.pills').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', st[g.dataset.k] === b.dataset.v)));
+  play.className = 'play' + (src ? ' on' : ''); play.textContent = src ? 'Stop' : 'Play it';
+}
+
+/* ---- hands ---- */
+const reset = { slope:0, mix:100, sens:60, hz:180 };
+function change(k, v) { st[k] = v; draw(); sound(); }
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-set]'), f = e.target.closest('[data-flip]'), p = e.target.closest('.pills button');
+  if (p) return change(p.parentNode.dataset.k, p.dataset.v);
+  if (e.target.closest('[data-power]')) return change('power', st.power === 'on' ? 'off' : 'on');
+  if (f) return change(f.dataset.flip, !st[f.dataset.flip]);
+  if (s) return change(s.dataset.set, s.dataset.set === 'trig' ? ['beat', 'audio'][s.dataset.v] : +s.dataset.v);
+});
+document.addEventListener('dblclick', e => { const k = e.target.closest('[data-knob],[data-bar]'); if (k) { const n = k.dataset.knob || k.dataset.bar; change(n, reset[n]); } });
+document.addEventListener('pointerdown', e => {
+  const k = e.target.closest('[data-knob]'), b = e.target.closest('[data-bar]'); if (!k && !b) return;
+  const n = k ? k.dataset.knob : b.dataset.bar, y0 = e.clientY, x0 = e.clientX, v0 = st[n], w = b ? b.clientWidth : 140; e.preventDefault();
+  const mv = m => { const d = (k ? y0 - m.clientY : m.clientX - x0) / w, r = n === 'slope' ? 200 : 100;
+    st[n] = n === 'hz' ? Math.round(Math.min(1000, Math.max(40, v0 * Math.pow(25, d)))) : Math.round(Math.min(100, Math.max(n === 'slope' ? -100 : 0, v0 + d * r))); draw(); };
+  const upF = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', upF); if (st[n] !== v0) sound(); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', upF);
+});
+
+/* ---- sound: a kick and a chord, two seconds at 120, through the curve above ---- */
+let ac, src, t0 = 0;
+function buffer() {
+  const sr = ac.sampleRate, n = sr * 2, buf = ac.createBuffer(2, n, sr), on = st.power === 'on', k = 1 - Math.exp(-2 * Math.PI * st.hz / sr);
+  const notes = [55, 110, 164.81, 220, 277.18, 329.63], hits = st.trig === 'audio' ? HITS : [0, 1, 2, 3];
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c); let lp = 0, lo = 0, lo2 = 0, g = 1;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr, b = t * 2; let x = 0;
+      if (st.signal === 'on') notes.forEach((f, j) => { const ff = Math.round(f * (1 + (c ? .003 : -.003) * (j % 2 ? 1 : -1)) * 2) / 2; x += ((t * ff) % 1 * 2 - 1) * (j ? .09 : .2); });
+      lp += .16 * (x - lp); x = lp;
+      g += .02 * ((on ? gainAt(b) : 1) - g);
+      lo += k * (x - lo); lo2 += k * (lo - lo2);
+      x = st.split ? x - lo2 + lo2 * g : x * g;
+      let h = -1; for (const q of hits) if (q <= b) h = q;
+      const kt = (b - h) / 2; x += .75 * Math.exp(-kt * 9) * Math.sin(2 * Math.PI * (48 * kt + 5.5 * (1 - Math.exp(-kt * 32))));
+      d[i] = Math.tanh(x * 1.1) * .7;
+    }
+  }
+  return buf;
+}
+function sound() {
+  if (!src) return;
+  const pos = (ac.currentTime - t0) % 2, next = ac.createBufferSource(); next.buffer = buffer(); next.loop = true; next.connect(ac.destination);
+  src.stop(); next.start(0, pos); t0 = ac.currentTime - pos; src = next;
+}
+play.onclick = () => { ac ??= new AudioContext(); if (src) { src.stop(); src = null; } else { src = ac.createBufferSource(); src.buffer = buffer(); src.loop = true; src.connect(ac.destination); src.start(); t0 = ac.currentTime; } draw(); };
+(function tick() { if (src) document.querySelectorAll('.ph').forEach(p => { const x = ((ac.currentTime - t0) * 2 % p.dataset.span) / p.dataset.span * p.dataset.w; p.setAttribute('x1', x); p.setAttribute('x2', x); }); requestAnimationFrame(tick); })();
+draw();
+</script>
+</body>
+</html>
