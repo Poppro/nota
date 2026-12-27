@@ -23,6 +23,9 @@ using static Nota.App.ModularView;
 
 string scratch = Path.Combine(Path.GetTempPath(), "nota-modular-ui-" + Guid.NewGuid().ToString("N"));
 Environment.SetEnvironmentVariable("NOTA_DATA_DIR", scratch);
+// The checks are about Nota's own layout and keys; a first run of this fork starts in the
+// Live-style workspace (docs/LIVE-WORKSPACE.md), which --live-workspace checks.
+if (!args.Contains("--live-workspace")) Environment.SetEnvironmentVariable("NOTA_WORKSPACE", "nota");
 AppBuilder.Configure<App>().UseSkia().UseHeadless(new() { UseHeadlessDrawing = false }).WithNotaFonts().SetupWithoutStarting();
 
 int failures = 0;
@@ -276,6 +279,15 @@ if (args.Contains("--commands"))
 {
     CommandsChecks.Run(Check, Pump);
     return failures == 0 ? 0 : 1;
+}
+
+if (args.Contains("--live-workspace"))
+{
+    int at = Array.IndexOf(args, "--shots");
+    int ran = LiveWorkspaceChecks.Run(Check, Pump, at >= 0 && at + 1 < args.Length ? args[at + 1] : null);
+    Console.WriteLine($"live-workspace: {ran} cases, {failures} failed");
+    if (ran == 0) Console.WriteLine("[FAIL] live-workspace ran no cases");
+    return failures == 0 && ran > 0 ? 0 : 1;
 }
 
 if (args.Contains("--onscreen-controller"))

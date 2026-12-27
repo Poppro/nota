@@ -8,6 +8,7 @@
 // timeline paste into session slots, and a slot copied in the grid pastes onto the timeline.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Nota.Application.Editing;
 using Nota.Engine;
@@ -27,17 +28,24 @@ internal static class ClipTransfer
         internal object Project => (Session, Mixer.ProjectGeneration);
     }
 
-    private static SlotClipboard<SlotClip>? s_slot;
+    // One slot, or a block of them; each follows its own clip.
+    private static SlotClipboard<SlotClip>[] s_slots = [];
 
     /// <summary>The session clipboard: a slot of this project; a cut moves it on paste.</summary>
     public static (int TrackId, int Scene, bool Cut)? SlotOf(Slots slots)
     {
-        LookAtSlots(slots);   // the grid may be hidden, and not have seen an edit
-        return Held(slots) is { } slot ? (slot.TrackId, slot.Scene, slot.Cut) : null;
+        return SlotsOf(slots) is [var first, ..] ? first : null;
     }
 
-    private static SlotClipboard<SlotClip>? Held(Slots slots)
-        => s_slot is { IsEmpty: false } slot && slot.IsFrom(slots.Project) ? slot : null;
+    /// <summary>Every slot on it, in the order taken.</summary>
+    public static IReadOnlyList<(int TrackId, int Scene, bool Cut)> SlotsOf(Slots slots)
+    {
+        LookAtSlots(slots);   // the grid may be hidden, and not have seen an edit
+        return Held(slots).Select(slot => (slot.TrackId, slot.Scene, slot.Cut)).ToArray();
+    }
+
+    private static SlotClipboard<SlotClip>[] Held(Slots slots)
+        => [.. s_slots.Where(slot => !slot.IsEmpty && slot.IsFrom(slots.Project))];
 
     // Only the Arrangement's keyboard paste competes with the envelope clipboard.
     public static bool AutomationLast { get; private set; }
@@ -49,31 +57,42 @@ internal static class ClipTransfer
         Last = Source.Arrangement;
     }
 
-    public static void TookSlot(Slots slots, int trackId, int scene, bool cut)
+    public static void TookSlot(Slots slots, int trackId, int scene, bool cut) => TookSlots(slots, [(trackId, scene)], cut);
+
+    public static void TookSlots(Slots slots, IReadOnlyList<(int TrackId, int Scene)> taken, bool cut)
     {
         AutomationLast = false;
-        s_slot = SlotClip.Column(slots, trackId) is var clips && clips.ElementAtOrDefault(scene) is not null
-            ? new(slots.Project, trackId, scene, cut, clips) : null;
+        s_slots = [.. from slot in taken
+                      let clips = SlotClip.Column(slots, slot.TrackId)
+                      where clips.ElementAtOrDefault(slot.Scene) is not null
+                      select new SlotClipboard<SlotClip>(slots.Project, slot.TrackId, slot.Scene, cut, clips)];
         Last = Source.Session;
     }
 
     /// <summary>After a cut slot was pasted: it now lives at its new place (or nowhere).</summary>
-    public static void SlotMoved(Slots slots, int trackId, int scene) => s_slot?.Moved(trackId, scene, SlotClip.Column(slots, trackId));
-    public static void SlotGone() => s_slot = null;
+    public static void SlotMoved(Slots slots, (int TrackId, int Scene) from, (int TrackId, int Scene) to)
+    {
+        foreach (var slot in s_slots)
+            if (slot.IsFrom(slots.Project) && (slot.TrackId, slot.Scene) == from) slot.Moved(to.TrackId, to.Scene, SlotClip.Column(slots, to.TrackId));
+    }
+    public static void SlotGone() => s_slots = [];
 
     /// <summary>The grid put another clip into a slot.</summary>
-    public static void SlotReplaced(int trackId, int scene) => s_slot?.Replaced(trackId, scene);
+    public static void SlotReplaced(int trackId, int scene)
+    {
+        foreach (var slot in s_slots) slot.Replaced(trackId, scene);
+    }
 
     /// <summary>The grid moved its rows: where each scene is now, −1 for a deleted one.</summary>
     public static void RowsMoved(Slots slots, Func<int, int> map)
     {
-        if (Held(slots) is { } slot) slot.RowsMoved(map, SlotClip.Column(slots, slot.TrackId));
+        foreach (var slot in Held(slots)) slot.RowsMoved(map, SlotClip.Column(slots, slot.TrackId));
     }
 
     /// <summary>The slots may have changed (undo, an agent's edit): the clipboard follows its clip.</summary>
     public static void LookAtSlots(Slots slots)
     {
-        if (Held(slots) is { } slot) slot.Look(SlotClip.Column(slots, slot.TrackId));
+        foreach (var slot in Held(slots)) slot.Look(SlotClip.Column(slots, slot.TrackId));
     }
 
     /// <summary>⌘V takes from the session clipboard, also when its clip is gone: an older copy from the

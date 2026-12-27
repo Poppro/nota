@@ -240,6 +240,7 @@ internal static class NotaThemeService
         _wornLook = _look;
 
         NotaPalette.Apply(theme);
+        LiveLook.Wear(app, _look == Look.Live);
         ApplyResources(app, theme);
         var (geometry, values) = WearOf(picked, _look);
         bool reshaped = NotaSkin.Set(geometry);

@@ -218,6 +218,7 @@ public sealed partial class ArrangementView
 
         // Rubber-band on empty lane space. Plain drag = clip marquee (select whole clips);
         // Shift+drag = time-range selection (req 1.2). The overlay draws the marquee.
+        // The Live look has the two the other way round, as Live does: see RangeFromBody.
         internal RubberBand Band { get; }
         private int _shiftClipTrack = -1, _shiftClipIndex = -1;   // Shift-armed over a clip → click falls back to rectangular clip-select
         private const double DragThreshold = RubberBand.DragThreshold;
@@ -371,10 +372,20 @@ public sealed partial class ArrangementView
         // Also the entry for a press in the empty area below the lanes (#1452).
         internal void ArmBand(PointerPressedEventArgs e, int shiftClipTrack = -1, int shiftClipIndex = -1)
         {
-            Band.Arm(e.GetPosition(this), (e.KeyModifiers & KeyModifiers.Shift) != 0);
+            Band.Arm(e.GetPosition(this), timeMode: (e.KeyModifiers & KeyModifiers.Shift) != 0 != _o.LiveHeaders);
             _shiftClipTrack = shiftClipTrack; _shiftClipIndex = shiftClipIndex;
             e.Pointer.Capture(this);
             InvalidateVisual();
+        }
+
+        // The Live look: a clip moves by its title bar, and a plain drag that starts in its body selects
+        // time, as on the empty lane. A folded track's clip is all title bar.
+        private bool RangeFromBody(Point pos)
+        {
+            if (!_o.LiveHeaders || _pendingMode != Drag.Move || _pendingMods != KeyModifiers.None) return false;
+            if (Math.Abs(pos.X - _pressPos.X) < DragThreshold && Math.Abs(pos.Y - _pressPos.Y) < DragThreshold) return false;
+            int row = _o.RowAtY(_pressPos.Y);
+            return row >= 0 && RowH(row) >= LiveTitleH + 8 && _pressPos.Y > RowTop(row) + LiveTitleH + 1;
         }
 
         // Snapshot start + row of every selected clip so the group moves rigidly.
@@ -445,6 +456,7 @@ public sealed partial class ArrangementView
 
             if (_adsr.IsActive) { MoveAdsr(pos); return; }
 
+            if (_pending && RangeFromBody(pos)) { _pending = false; Band.Arm(_pressPos, timeMode: true); }
             if (Band.Armed)
             {
                 if (Band.DragTo(pos) && Band.TimeMode)
@@ -766,7 +778,9 @@ public sealed partial class ArrangementView
                 e.Pointer.Capture(null);
                 if (!Band.Live)
                 {
-                    if (_shiftClipIndex >= 0)
+                    if (_o.LiveHeaders && (e.KeyModifiers & KeyModifiers.Shift) != 0 && _o.HasTimeSelection)
+                        _o.ReachTimeSelection(_o.SnapMaybe(_o.XToBeat(Band.Press.X), e.KeyModifiers), _o.RowAtYClamped(Band.Press.Y));
+                    else if (_shiftClipIndex >= 0)
                         _o.ShiftSelectTo(_shiftClipTrack, _shiftClipIndex);   // Shift-click on a clip: rectangular clip-select (req 1.1.3)
                     else
                     {
@@ -774,7 +788,8 @@ public sealed partial class ArrangementView
                         // (except during playback — scrub from the ruler, not the grid). A group's
                         // lane holds no clips of its own, so a click there selects the group (#490).
                         int row = _o.RowAtY(Band.Press.Y);
-                        bool groupLane = row >= 0 && row < _o._tracks.Count && _o._tracks[row].IsGroup;
+                        // In the Live look every lane selects its track.
+                        bool groupLane = row >= 0 && row < _o._tracks.Count && (_o.LiveHeaders || _o._tracks[row].IsGroup);
                         _o.Select(groupLane ? _o._tracks[row].Id : -1, -1);
                         _o.ClearTimeSelection();
                         if (row >= 0 && row < _o._tracks.Count) _o.FocusTrackId = _o._tracks[row].Id;
@@ -786,7 +801,8 @@ public sealed partial class ArrangementView
                 {
                     SelectInMarquee(r);   // plain drag selected whole clips
                 }
-                // Shift+drag already authored the live time range; nothing to commit.
+                // A time range was authored live; the Live look only settles where play starts.
+                else if (_o.LiveHeaders) _o.LandTimeSelection(_o.RowAtYClamped(Band.Press.Y));
                 Band.End();
                 _shiftClipTrack = -1; _shiftClipIndex = -1;
                 InvalidateVisual();
@@ -1132,6 +1148,10 @@ public sealed partial class ArrangementView
             Cursor = on ? ResizeCursor : ArrowCursor;
         }
 
+        /// <summary>Asks for a clip's name at the pointer (the clip menu, and the rename key).</summary>
+        internal void RenameClip(int trackId, int index, Nota.Engine.ClipCollection clips) =>
+            PromptRename(clips.GetName(index), s => { clips.SetName(index, s); _o.Refresh(); });
+
         // A small inline rename popup (Enter commits, Esc cancels) anchored at the pointer.
         private void PromptRename(string current, Action<string> commit)
         {
@@ -1309,7 +1329,7 @@ public sealed partial class ArrangementView
                                  track is null ? null : TrackBrush(track.ColorIndex), clip.IsMidi ? Loc.T("arrangement.lane_control.midi_clip") : Loc.T("arrangement.lane_control.audio_clip"));
 
             var rename = MenuKit.Item(Loc.T("common.rename"), GlyphKind.Edit,
-                () => PromptRename(clip.Name, s => { _o._engine?.Tracks.FindById(trackId)?.Clips.SetName(idx, s); _o.Refresh(); }));
+                () => { if (_o._engine?.Tracks.FindById(trackId)?.Clips is { } clips) RenameClip(trackId, idx, clips); });
 
             var edits = new List<Control>
             {
@@ -1621,7 +1641,7 @@ public sealed partial class ArrangementView
                 double ty = RowTop(_o._timeSelRowLo);
                 double th = RowTop(_o._timeSelRowHi + 1) - ty;
                 double cx0 = Math.Max(0, sx), cx1 = Math.Min(w, ex);
-                if (cx1 > cx0) ctx.FillRectangle(RubberBand.Fill, new Rect(cx0, ty, cx1 - cx0, th));
+                if (cx1 > cx0) ctx.FillRectangle(_o.LiveHeaders ? LivePaint.Range : RubberBand.Fill, new Rect(cx0, ty, cx1 - cx0, th));
                 if (sx >= 0 && sx <= w) ctx.DrawLine(RubberBand.Edge, new Point(sx, ty), new Point(sx, ty + th));
                 if (ex >= 0 && ex <= w) ctx.DrawLine(RubberBand.Edge, new Point(ex, ty), new Point(ex, ty + th));
             }
@@ -2247,6 +2267,7 @@ public sealed partial class ArrangementView
         {
             var body = TrackBrush(colorIndex);
             var content = ClipInk(colorIndex);
+            if (LiveDraw.On) { DrawLiveClipBody(ctx, body, label, c, new Rect(x0, y, Math.Max(2, x1 - x0), rowH - 1), selected, edgeHi, pitches, trackId, row, appear); return; }
             var rect = new Rect(x0, y + 2, Math.Max(2, x1 - x0), rowH - 4);
             using var notchClip = DrawClipOutline(ctx, c, rect, body, selected ? ClipSelBorder : null, content);
 
@@ -2267,6 +2288,50 @@ public sealed partial class ArrangementView
             DrawSourceLink(ctx, c, rect, content);
             if (!c.Active)
                 ctx.DrawRectangle(InactiveVeil, null, SnapChip.ClampHorizontal(rect.Deflate(1), Bounds.Width, ClipRadius + 8), ClipRadius, ClipRadius);
+        }
+
+        // The Live look: the clip fills its lane in the track's colour, a title bar over a line; its
+        // notes and waveform near black. Selected, the body turns pale blue. A folded track's clip
+        // is its title bar alone.
+        private static readonly IPen LiveClipLine = new Pen(NotaPalette.Wash(NotaPalette.Ink("#000000"), 0x70), 1);
+        private static readonly IBrush LiveClipInk = NotaPalette.InkOn(LivePaint.Selection);   // dark in both of its themes, as the clip colours are the same
+        private const double LiveTitleH = 14;
+
+        private void DrawLiveClipBody(DrawingContext ctx, SolidColorBrush color, string label, ClipVM c, Rect rect, bool selected,
+                                      Drag edgeHi, (int lo, int hi)? pitches, int trackId, int row, RecordPreview? appear)
+        {
+            bool low = rect.Height < LiveTitleH + 8;
+            var body = selected ? LivePaint.Selection : color;
+            var shown = SnapChip.ClampHorizontal(rect, Bounds.Width, 8);
+            using var loops = DrawClipOutline(ctx, c, rect, low ? color : body, null, LiveClipInk);
+            var title = shown.WithHeight(low ? shown.Height : LiveTitleH);
+            if (!low)
+            {
+                var content = new Rect(rect.X, rect.Y + LiveTitleH + 1, rect.Width, rect.Height - LiveTitleH - 1);
+                if (c.IsMidi) DrawNotes(ctx, c, content, LiveClipInk, pitches, appear);
+                else DrawWaveform(ctx, c, content, LiveClipInk, trackId);
+                ctx.FillRectangle(color, title);
+                ctx.DrawLine(LiveClipLine, new Point(title.X, title.Bottom + 0.5), new Point(title.Right, title.Bottom + 0.5));
+            }
+            else if (selected) ctx.FillRectangle(LivePaint.Selection, title);
+            // The ends of neighbouring clips stay apart.
+            ctx.DrawLine(LiveClipLine, new Point(rect.X + 0.5, rect.Y), new Point(rect.X + 0.5, rect.Bottom));
+            ctx.DrawLine(LiveClipLine, new Point(rect.Right - 0.5, rect.Y), new Point(rect.Right - 0.5, rect.Bottom));
+            if (rect.Width > 14)
+            {
+                var ft = new NotaFormattedText(_o.ClipLabels == ClipLabelMode.None ? c.Name ?? "" : c.DisplayName(label), NotaNum.Culture, FlowDirection.LeftToRight, NotaFonts.Sans, 10.5, NotaPalette.InkOn(low && selected ? LivePaint.Selection : color))
+                { MaxTextWidth = Math.Max(4, rect.Width - 6), MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };
+                using var _ = ctx.PushClip(title);
+                ctx.DrawText(ft, new Point(rect.X + 3, title.Y + (title.Height - ft.Height) / 2));
+            }
+            if (edgeHi != Drag.None)
+            {
+                double ex = edgeHi is Drag.TrimL or Drag.StretchL ? rect.X : rect.Right - 2.5;
+                ctx.FillRectangle(EdgeHighlight, new Rect(ex, rect.Y, 2.5, rect.Height));
+            }
+            if (!c.IsMidi && row >= 0) DrawAdsr(ctx, c, trackId, row, selected, LiveClipInk, NotaPalette.BgSunken);
+            DrawSourceLink(ctx, c, rect, LiveClipInk);
+            if (!c.Active) ctx.FillRectangle(InactiveVeil, shown);
         }
 
         private const double TitleBandH = 12;   // the Solid style's title band over the top of the content

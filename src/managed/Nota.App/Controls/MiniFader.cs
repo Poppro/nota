@@ -152,6 +152,7 @@ public sealed class MiniFader : Control, IInlineReadout, IResettableControl
         double bh = Math.Min(BarH, h), ty = (h - bh) / 2;
         double frac = _max > 0 ? _value / _max : 0;
         double fx = frac * w;
+        if (LiveDraw.On) { _textRect = LiveDraw.Box(ctx, new Rect(0, ty, w, bh), 0, frac, Text?.Invoke(_value), this); return; }
         bool live = _grab.Held || _hover;
         var bar = new RoundedRect(new Rect(0, ty, w, bh), NotaRadius.ValueBarValue);
         ctx.DrawRectangle(Ground, null, bar);

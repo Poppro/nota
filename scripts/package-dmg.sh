@@ -76,7 +76,7 @@ chmod +x "${CONTENTS}/MacOS/${APP_NAME}.App" \
          "${CONTENTS}/MacOS/nota-scanworker" 2>/dev/null || true
 
 echo "==> Generating app icon (${APP_NAME}.icns)…"
-ICON_SRC="assets/icons/logo.png"
+ICON_SRC="assets/icons/dock-live.png"   # this fork's own; source: assets/icons/svg/dock-live.svg
 ICONSET="$(mktemp -d)/${APP_NAME}.iconset"
 mkdir -p "${ICONSET}"
 for size in 16 32 128 256 512; do

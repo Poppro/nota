@@ -81,4 +81,26 @@ public static class SessionGridNav
                 return new GridPos(GridSelKind.Slot, i + 1, s);
         }
     }
+
+    /// <summary>The same walk where the scenes stand last, in the Master's column (the Live look):
+    /// tracks, then the <paramref name="returns"/> Returns, then the scene itself. The Master has
+    /// no place of its own on the walk — a click on its header selects it.</summary>
+    public static GridPos StepScenesLast(GridPos at, SessionStep step, int tracks, int returns, int scenes)
+    {
+        int last = System.Math.Max(0, scenes - 1);
+        if (step is SessionStep.PrevScene or SessionStep.NextScene)
+            return at.Kind == GridSelKind.Bus ? at
+                : at with { Scene = step == SessionStep.PrevScene ? System.Math.Max(0, at.Scene - 1) : System.Math.Min(last, at.Scene + 1) };
+
+        // One line of places: tracks 0…, returns after them, the scene at the end.
+        int here = at.Kind switch
+        {
+            GridSelKind.Slot => tracks > 0 ? System.Math.Clamp(at.Index, 0, tracks - 1) : 0,
+            GridSelKind.Bus => tracks + System.Math.Clamp(at.Index, 0, returns),   // the Master counts as the scene's place
+            _ => tracks + returns,
+        };
+        int to = System.Math.Clamp(here + (step == SessionStep.NextTrack ? 1 : -1), 0, tracks + returns);
+        if (to < tracks) return new GridPos(GridSelKind.Slot, to, at.Scene);
+        return to < tracks + returns ? new GridPos(GridSelKind.Bus, to - tracks, at.Scene) : new GridPos(GridSelKind.Scene, 0, at.Scene);
+    }
 }

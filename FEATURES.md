@@ -1932,6 +1932,16 @@ audio effects after it keep running and keep their settings; saved with the proj
   knob or fader turns orange while you hover or drag it; mute is amber, solo blue,
   record-arm red; labels are in sentence case. Switching applies immediately, across every
   open window — including the custom-drawn arrangement, piano roll, mixer and device cards.
+- **Live-style workspace** (this fork; the first run starts in it) — one switch in Preferences →
+  Appearance for people used to Ableton Live. **Look: Live** with **Live Dark** / **Live Light**:
+  flat panels, small type, low rows. Scenes and the mixer strip as in Live's Session, track
+  headers on the right that fold to one row, a time ruler and fit keys under the Arrangement, a
+  labelled browser list. Live's shortcuts, with **Tab** between Session and Arrangement and
+  **M** switching the computer MIDI keyboard. A plain drag on a lane or in a clip's body selects
+  time across tracks (a clip moves by its title bar); in the Session a drag from an empty slot,
+  ⇧-click or ⇧-arrows select a block of slots to copy, cut, paste, duplicate, delete or drag as one.
+  Switching it off restores what it replaced;
+  existing installations keep their workspace. Details: `docs/LIVE-WORKSPACE.md`.
 - **Classic look** — **Look: Classic** in Preferences → Appearance wears 0.59's look over
   any theme: the built-in themes in their 0.59 colours, tighter corners (3 px on controls
   and cards), and values and readouts (tempo, position, dB, Hz, counters) in Geist Mono
@@ -2114,8 +2124,8 @@ audio effects after it keep running and keep their settings; saved with the proj
   explicit choice, the Projects and Samples folders
   sit in the system's Documents and Music locations (Known Folders on Windows and macOS,
   `user-dirs.dirs` on Linux), relocated or translated ones included.
-- **Appearance**: **Look** — **New** or **Classic** (0.59's colours, corners and monospaced
-  values, over any theme), applied live. **Clips** — **Solid** or **Tinted** Arrangement
+- **Appearance**: **Live-style workspace** on/off. **Look** — **New**, **Classic** (0.59's colours, corners
+  and monospaced values, over any theme) or **Live**, applied live. **Clips** — **Solid** or **Tinted** Arrangement
   clips, following the look until picked. **Colour theme** — **Dark**, **Light** or **Follow system** over two
   rows of cards (Studio Dark and Ember Graphite; Studio Light and Ember Paper), each a
   miniature Nota window in its own colours. Pick one theme, or with Follow system one for

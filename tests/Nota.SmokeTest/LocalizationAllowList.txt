@@ -3184,6 +3184,21 @@ Nota.Application/Palette/DeviceCategories.cs	Custom	# data: search keywords, dev
 Nota.App/PreferencesWindow.cs	Layout	# data: stable page id (Page.Id); the shown title is translated
 Nota.App/MainWindow.Commands.cs	Layout	# data: page id passed to ShowPreferencesPage
 Nota.Application/Palette/CommandCatalog.cs	preferences layout detail panel placement bottom center track headers left right clip editor panel side	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
+Nota.Application/Palette/CommandCatalog.cs	closer magnify	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
+Nota.Application/Palette/CommandCatalog.cs	closer magnify range	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
+Nota.Application/Palette/CommandCatalog.cs	computer midi keyboard letters play notes	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
+Nota.Application/Palette/CommandCatalog.cs	find library	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
+Nota.Application/Palette/CommandCatalog.cs	home beginning rewind return zero	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
+Nota.Application/Palette/CommandCatalog.cs	listen alone	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
+Nota.Application/Palette/CommandCatalog.cs	mute unmute	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
+Nota.Application/Palette/CommandCatalog.cs	name title label	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
+Nota.Application/Palette/CommandCatalog.cs	new empty clip pattern	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
+Nota.Application/Palette/CommandCatalog.cs	pencil pen tool notes	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
+Nota.Application/Palette/CommandCatalog.cs	previous undo zoom	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
+Nota.Application/Palette/CommandCatalog.cs	record enable	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
+Nota.Application/Palette/CommandCatalog.cs	switch swap other view tab	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
+Nota.Application/Palette/CommandCatalog.cs	zoom track heights rows	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
+Nota.Application/Palette/CommandCatalog.cs	zoom whole song project	# data: search keywords, device and node names, category ids (FR-004; what is drawn goes through Loc)
 Nota.App/DeviceCards/Rack/RackCardView.cs	Nota Color	# data: device display name
 Nota.App/DeviceCards/Rack/RackCardView.cs	Nota Fusion	# data: device display name
 Nota.Application/Displays/DeviceDisplays.Effects.cs	AUX level	# data: engine parameter or hardware display label

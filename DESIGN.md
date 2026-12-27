@@ -268,6 +268,22 @@ covers exactly the values that 0.59.2 set in Geist Mono (`specs/091-classic-look
 A value display added since stays a word: use `TextBlock.Number` or `NotaFonts.Sans`, and
 it is Geist in both looks.
 
+## Live look
+
+**Look: Live** is worn by the Live-style workspace (`docs/LIVE-WORKSPACE.md`) and, unlike Classic,
+changes sizes and layouts as well as colours. Its rules, where they differ from this guide:
+
+- Dark is the reference: frame `#2A2A2A`, panels `#363636`, boxes `#1E1E1E`, a selected strip or
+  header one step lighter. Panels stand on the frame with a small gap and a thin rounded outline.
+- Corners are square inside a panel. No depth, no shadows.
+- Type is 11 and regular. Rows are 18 or 19, control-bar boxes 21.
+- **Lit** (on, active) is solid amber with dark ink. **Picked** (selected) is pale blue with dark
+  ink. A device value's arc or fill is cyan.
+- Track and clip colours are solid, with near-black names, notes and waves in both themes.
+
+Colours are palette tokens and `LivePaint`; shared styles are in `Theme/LiveLook.axaml`. Code tests
+`LiveDraw.On`, never a theme's id.
+
 ## Principles
 
 1. **Keep every control.** The layout and every control stay where they are; this guide

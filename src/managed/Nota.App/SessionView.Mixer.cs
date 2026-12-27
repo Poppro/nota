@@ -93,13 +93,13 @@ public sealed partial class SessionView
 
     // One mixer section: below the cells (Scenes down), or a column of its own beside the next
     // section at the right of the lane (Scenes across, specs/108).
-    private StackPanel Section(params Control[] rows)
+    private Control Section(params Control[] rows)
     {
         var s = _across
             ? new StackPanel { Spacing = Gap, Width = TrackColW, VerticalAlignment = VerticalAlignment.Center }
-            : new StackPanel { Spacing = Gap, Margin = new Thickness(0, SectionTop, 0, 0) };
+            : new StackPanel { Spacing = _live ? 1 : _gap, Margin = new Thickness(0, _live ? 0 : SectionTop, 0, 0) };
         foreach (var r in rows) s.Children.Add(r);
-        return s;
+        return _live ? new Border { BorderThickness = new Thickness(0, 1, 0, 0), BorderBrush = LivePaint.Line, Child = s } : s;
     }
 
     // Every track's info, read once per UI tick, so the sections below the grid follow volume,
@@ -124,13 +124,15 @@ public sealed partial class SessionView
 
     private MixerParts BuildMixer(Column c)
     {
-        var root = new StackPanel { Spacing = Gap, Orientation = _across ? Orientation.Horizontal : Orientation.Vertical };
+        var root = new StackPanel { Spacing = _live ? 0 : Gap, Orientation = _across ? Orientation.Horizontal : Orientation.Vertical };
         bool hasTrack = c.Kind != ColKind.Master;
         var track = hasTrack ? _engine.Tracks.FindById(c.TrackId) : null;
         TrackSnapshot ti = default;
         track?.TryGetSnapshot(out ti);
         if (c.Kind == ColKind.Track && ti.IsArmed) _armed.Add(c.TrackId); else _armed.Remove(c.TrackId);
 
+        DeviceSlots? devices = null;
+        if (_live && _showDevices) root.Children.Add(Section(devices = new DeviceSlots(this, c, DeviceRows())));
         if (_showIO) root.Children.Add(Section(Named(InputRow(c), Loc.T("common.input")), Named(MonitorRow(c), Loc.T("session.mixer.monitor")), Named(OutputRow(c), Loc.T("common.output"))));
 
         // Send faders follow changes made elsewhere — the Devices panel's Sends card, the
@@ -140,7 +142,7 @@ public sealed partial class SessionView
         {
             var rows = new List<Control>();
             // Scenes across names each send row in its tooltip (the rail's labels are gone).
-            var sendNames = _across ? Returns().Select(r => r.Name).Concat(Enumerable.Repeat("", ReturnRows)).ToList() : null;
+            var sendNames = _across || _live ? Returns().Select(r => r.Name).Concat(Enumerable.Repeat("", ReturnRows)).ToList() : null;
             for (int b = 0; b < ReturnRows; b++)
             {
                 if (c.Kind is ColKind.Track or ColKind.Group && track is not null)
@@ -148,7 +150,8 @@ public sealed partial class SessionView
                     int bus = b;
                     // The send amount is written inside the bar (style guide: shell sliders).
                     static string SendText(double v) => v <= 0.005 ? "–" : NotaNum.Str(v * 100, "0");
-                    var f = new MiniFader(track.GetSend(bus), 1.0) { Default = 0, Text = SendText };
+                    var f = _live ? LiveSend(track.GetSend(bus), SendName(b, sendNames![b]), SendText)
+                        : new MiniFader(track.GetSend(bus), 1.0) { Default = 0, Text = SendText };
                     f.ValueChanged += v => { if (track.IsAvailable) track.SetSend(bus, (float)v); };
                     ValueEntry.Attach(f, f.EntryField(Loc.T("session.mixer.send"), SendText));
                     sendSyncs.Add(() =>
@@ -157,7 +160,7 @@ public sealed partial class SessionView
                         double v = track.GetSend(bus);
                         if (Math.Abs(v - f.Value) > 1e-3) f.Value = v;
                     });
-                    rows.Add(_across ? Named(FaderRow(f, null), Loc.F("session.mixer.send_n", (char)('A' + b), sendNames![b])) : FaderRow(f, null));
+                    rows.Add(sendNames is not null ? Named(FaderRow(f, null), Loc.F("session.mixer.send_n", (char)('A' + b), sendNames[b])) : FaderRow(f, null));
                 }
                 else rows.Add(new Border { Height = FaderRowH });
             }
@@ -166,11 +169,24 @@ public sealed partial class SessionView
 
         Action meter = () => { };
         var follow = new List<Action<TrackSnapshot>>();
+        Action? masterFollow = null;
         bool cueShown = CueKey.Shown(_engine.Audio, _tracks);   // Cue keys (specs/089)
         if (_showMixer)
         {
             Control panRow;
-            if (track is not null)
+            if (track is not null && _live)
+            {
+                var pan = new PanKnob(ti.Pan);
+                var panUndo = new MixGesture(_engine.Mixer, MixGestureTarget.Pan(c.TrackId));
+                pan.GestureBegin += panUndo.Begin;
+                pan.GestureEnd += panUndo.End;
+                Action<double> setPan = p => { if (track.IsAvailable) track.SetPan((float)p); };
+                pan.PanChanged += p => panUndo.Change(p, setPan);
+                ValueEntry.Attach(pan, pan.EntryField(Loc.T("common.pan"), NotaNum.Pan));
+                follow.Add(t => { if (!pan.Dragging && Math.Abs(pan.Pan - t.Pan) > 1e-3) pan.SetPanExternal(t.Pan); });
+                panRow = Named(pan, Loc.T("common.pan"));
+            }
+            else if (track is not null)
             {
                 int id = c.TrackId;
                 var pan = new PanBar(ti.Pan) { VerticalAlignment = VerticalAlignment.Center };   // draws its own C / 12L readout
@@ -183,14 +199,11 @@ public sealed partial class SessionView
                 follow.Add(t => { if (!pan.Dragging && Math.Abs(pan.Pan - t.Pan) > 1e-3) pan.Pan = t.Pan; });
                 panRow = Named(FaderRow(pan, null), Loc.T("common.pan"));
             }
-            else panRow = new Border { Height = FaderRowH };
+            else panRow = new Border { Height = _live ? 0 : FaderRowH };
 
             double vol0 = hasTrack ? ti.Volume : GetMasterVolume?.Invoke() ?? 1f;
-            static string DbText(double v) => v <= 1e-4 ? "−∞" : NotaNum.Db(AudioMath.LinToDb(v), signed: true);
-            var vol = new MiniFader(vol0, 1.5) { Default = 1.0, Text = DbText };
+            static string DbText(double v) => v <= 1e-4 ? "−∞" : LiveDraw.On ? AudioMath.LinToDb(v).ToString("0.0", NotaNum.Culture) : NotaNum.Db(AudioMath.LinToDb(v), signed: true);
             var volUndo = new MixGesture(_engine.Mixer, hasTrack ? MixGestureTarget.Volume(c.TrackId) : MixGestureTarget.Master);
-            vol.GestureBegin += volUndo.Begin;
-            vol.GestureEnd += volUndo.End;
             Action<double> setVol = v =>
             {
                 if (hasTrack)
@@ -199,25 +212,53 @@ public sealed partial class SessionView
                 }
                 else SetMasterVolume?.Invoke((float)v);
             };
-            vol.ValueChanged += v => volUndo.Change(v, setVol);
-            ValueEntry.Attach(vol, vol.EntryField(Loc.T("common.volume"), DbText));
-            if (hasTrack) follow.Add(t => { if (!vol.Dragging && Math.Abs(vol.Value - t.Volume) > 1e-3) vol.Value = t.Volume; });
+            Control volume, gain;
+            if (_live)
+            {
+                // An upright fader; its gain is written in the strip's own column.
+                var up = new VFader(vol0, hasTrack ? c.Brush : NotaPalette.Master);
+                var db = new TextBlock { Text = DbText(vol0), FontSize = 10, Foreground = NotaPalette.TextPrimary, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                var dbBox = new Border { Width = 36, Height = 14, Background = LivePaint.Box, Child = db };
+                up.GestureBegin += volUndo.Begin;
+                up.GestureEnd += volUndo.End;
+                up.ValueChanged += v => { volUndo.Change(v, setVol); db.Text = DbText(v); };
+                ValueEntry.Attach(up, up.EntryField(Loc.T("common.volume"), DbText, 1.0));
+                void Follow(double v) { if (up.Dragging || Math.Abs(up.Value - v) <= 1e-3) return; up.SetValueExternal(v); db.Text = DbText(v); }
+                if (hasTrack) follow.Add(t => Follow(t.Volume));
+                else masterFollow = () => Follow(GetMasterVolume?.Invoke() ?? 1f);
+                (volume, gain) = (up, dbBox);
+            }
+            else
+            {
+                var vol = new MiniFader(vol0, 1.5) { Default = 1.0, Text = DbText };
+                vol.GestureBegin += volUndo.Begin;
+                vol.GestureEnd += volUndo.End;
+                vol.ValueChanged += v => volUndo.Change(v, setVol);
+                ValueEntry.Attach(vol, vol.EntryField(Loc.T("common.volume"), DbText));
+                if (hasTrack) follow.Add(t => { if (!vol.Dragging && Math.Abs(vol.Value - t.Volume) > 1e-3) vol.Value = t.Volume; });
+                (volume, gain) = (vol, vol);
+            }
 
             var mL = new MeterLine(); var mR = new MeterLine();
             var meters = new StackPanel { Height = MeterRowH, Spacing = 1, Margin = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center, Children = { mL, mR } };
+            var tall = _live ? new MeterBar() : null;
             meter = () =>
             {
+                masterFollow?.Invoke();
                 var reading = hasTrack
                     ? _meterBatch.TryGet(c.TrackId, out var trackMeter) ? trackMeter : default
                     : _engine.Mixer.ReadMasterMeter();
+                if (tall is not null) { tall.Push(reading); return; }
                 mL.Level = reading.PeakLeft; mR.Level = reading.PeakRight;
             };
 
-            var btns = new UniformGrid { Rows = 1, Height = ButtonRowH, Margin = new Thickness(4, 0) };
+            Panel btns = _live ? new StackPanel { Spacing = 3 } : new UniformGrid { Rows = 1, Height = ButtonRowH, Margin = new Thickness(4, 0) };
             if (track is not null)
             {
                 int id = c.TrackId;
-                btns.Children.Add(MixToggle("M", ti.IsMuted, false, (v, _) => { if (track.IsAvailable) track.SetMute(v); }, out var syncMute));
+                Action<bool> syncMute;
+                if (_live) btns.Children.Add(Activator(TrackNumber(id), ti.IsMuted, v => { if (track.IsAvailable) track.SetMute(v); }, out syncMute));
+                else btns.Children.Add(MixToggle("M", ti.IsMuted, false, (v, _) => { if (track.IsAvailable) track.SetMute(v); }, out syncMute));
                 btns.Children.Add(MixToggle("S", ti.IsSoloed, false, (v, _) => { if (track.IsAvailable) track.SetSolo(v); }, out var syncSolo));
                 follow.Add(t => { syncMute(t.IsMuted); syncSolo(t.IsSoloed); });
                 if (cueShown)   // Cue (specs/089)
@@ -256,8 +297,13 @@ public sealed partial class SessionView
                     follow.Add(_ => { bool v = track.IsEditLinked; if (v != linkOn) { linkOn = v; ArrangementView.PaintLinkChip(key, glyph, v); } });
                 }
             }
-            root.Children.Add(Section(panRow, Named(FaderRow(vol, null), Loc.T("common.volume")), meters, btns));
+            root.Children.Add(tall is not null
+                ? Section(LiveStrip(panRow, gain, btns, Named(volume, Loc.T("common.volume")), tall))
+                : Section(panRow, Named(FaderRow(volume, null), Loc.T("common.volume")), meters, btns));
         }
+        // The track's colour again under its strip.
+        if (_live) root.Children.Add(new Border { Height = 7, BorderThickness = new Thickness(0, 1, 0, 0), BorderBrush = LivePaint.Line, Background = c.Kind == ColKind.Master ? LivePaint.Main : c.Brush });
+        if (devices is not null) { var before = meter; meter = () => { before(); devices.Tick(); }; }
         if (sendSyncs.Count > 0)
         {
             var meterOnly = meter;
@@ -276,10 +322,10 @@ public sealed partial class SessionView
         return new MixerParts { Root = root, UpdateMeter = meter };
     }
 
-    // Scenes across has no row labels (the rail carried them), so a row's name is its tooltip.
+    // Scenes across and the Live look have no row labels (the rail carried them), so a row's name is its tooltip.
     private Control Named(Control row, string name)
     {
-        if (_across && ToolTip.GetTip(row) is null) ToolTip.SetTip(row, name);
+        if ((_across || _live) && ToolTip.GetTip(row) is null) ToolTip.SetTip(row, name);
         return row;
     }
 
@@ -313,19 +359,21 @@ public sealed partial class SessionView
             BorderBrush = NotaPalette.Seam, Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand),
             Child = arm ? disc : text,
         };
+        bool live = LiveDraw.On;
+        if (live) (b.Width, b.Height, b.Margin) = (LiveKeyW, LiveKeyH, default);
         void Paint()
         {
             if (arm)
             {
-                b.Background = on ? NotaPalette.Record : NotaPalette.SurfaceRaised;
+                b.Background = on ? NotaPalette.Record : live ? LivePaint.Box : NotaPalette.SurfaceRaised;
                 b.BorderBrush = on ? NotaPalette.Record : NotaPalette.Seam;
-                disc.Foreground = on ? NotaPalette.RecordInk : NotaPalette.Record;
+                disc.Foreground = on ? NotaPalette.RecordInk : live ? NotaPalette.TextSecondary : NotaPalette.Record;
                 return;
             }
             var fill = label == "S" ? NotaPalette.Solo : NotaPalette.Mute;
-            b.Background = on ? fill : NotaPalette.SurfaceRaised;
+            b.Background = on ? fill : live ? LivePaint.Box : NotaPalette.SurfaceRaised;
             b.BorderBrush = on ? fill : NotaPalette.Seam;
-            text.Foreground = on ? NotaPalette.InkOn(fill) : NotaPalette.TextSecondary;
+            text.Foreground = on ? NotaPalette.InkOn(fill) : live ? NotaPalette.TextPrimary : NotaPalette.TextSecondary;
         }
         ToolTip.SetTip(b, arm ? TrackArming.Tip : label == "M" ? Loc.T("common.mute") : Loc.T("common.solo"));
         b.PointerPressed += (_, e) =>

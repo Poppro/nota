@@ -71,6 +71,11 @@ public sealed class MeterBar : Control
         if (w <= 0 || h <= 0) return;
         double across = _horizontal ? h : w;
         var (ch, gap, off) = MeterScale.Channels(across);
+        if (LiveDraw.On && !_horizontal && w >= MeterScale.LiveWidth)   // the two channels fill the well, a hairline apart
+        {
+            ctx.FillRectangle(LivePaint.BoxEdge, new Rect(0, 0, w, h));
+            (ch, gap, off) = ((w - 3) / 2, 1, 1);
+        }
         Rect A(double o) => _horizontal ? new Rect(0, o, w, ch) : new Rect(o, 0, ch, h);
         MeterScale.DrawChannel(ctx, A(off), _levelL, _holdL, _horizontal);
         MeterScale.DrawChannel(ctx, A(off + ch + gap), _levelR, _holdR, _horizontal);
@@ -81,6 +86,8 @@ public sealed class MeterBar : Control
 internal static class MeterScale
 {
     public const double ChannelW = 3, Step = 1.5, StereoWidth = ChannelW * 2 + Step;
+    /// <summary>A mixer strip's meter in the Live look.</summary>
+    public const double LiveWidth = 12;
     public const double FloorDb = -60, CeilDb = 6;
 
     private static readonly IBrush Ground = NotaPalette.Well;
@@ -119,7 +126,7 @@ internal static class MeterScale
     {
         double cAt = double.IsNaN(caution) ? CautionAt : caution, aAt = double.IsNaN(alert) ? AlertAt : alert;
         double r = Math.Min(NotaRadius.FineValue, Math.Min(area.Width, area.Height) / 2);
-        ctx.DrawRectangle(Ground, null, new RoundedRect(area, r));
+        ctx.DrawRectangle(LiveDraw.On ? LivePaint.MeterWell : Ground, null, new RoundedRect(area, r));
         double len = horizontal ? area.Width : area.Height;
         if (len <= 0) return;
 

@@ -47,9 +47,12 @@ public sealed partial class PreferencesWindow
     }
 
     // "Out 3/4 · Phones" — the device's name for the first channel when it gives one.
+    internal static string OutputPair(int first, int width)
+        => width == 2 ? Loc.F("preferences.outputs_pair", first, first + 1) : Loc.F("preferences.outputs_single", first);
+
     internal static string OutputPickLabel(AudioIo audio, int first, int width)
     {
-        string pair = width == 2 ? Loc.F("preferences.outputs_pair", first, first + 1) : Loc.F("preferences.outputs_single", first);
+        string pair = OutputPair(first, width);
         string name = first - 1 < audio.OutputChannelCount ? audio.GetOutputChannelName(first - 1).Trim() : "";
         return name.Length > 0 ? $"{pair} · {name}" : pair;
     }

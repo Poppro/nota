@@ -39,6 +39,9 @@ public sealed class Knob : Control, IResettableControl
     private static readonly IBrush PointerOff = NotaPalette.TextDisabled;
     private static readonly IBrush MarkerInk = NotaPalette.TextSecondary;   // a live reading on the track
 
+    // The Live look draws a value in its own cyan.
+    private static IBrush Worn(IBrush arc) => LiveDraw.On ? LivePaint.Value : arc;
+
     internal const double StartDeg = 135.0;   // down-left
     internal const double SweepDeg = 270.0;   // clockwise to down-right
     private const double Stroke = 2.4, PointerW = 1.6;
@@ -262,7 +265,7 @@ public sealed class Knob : Control, IResettableControl
         bool live = on && (_grab.Held || _hover);
 
         var arcBrush = !on ? OffArc
-            : _flat ? (live ? LiveArc : GreyArc) : Accent || live || ArcColor is not null ? ValueArcBrush ?? DeviceArc : GreyArc;
+            : _flat ? (live ? Worn(LiveArc) : GreyArc) : Accent || live || ArcColor is not null ? ValueArcBrush ?? Worn(DeviceArc) : GreyArc;
         var pointer = !on ? PointerOff : PointerOn;
 
         // The track, then the value arc over it — round ends. A bipolar value grows from the top.

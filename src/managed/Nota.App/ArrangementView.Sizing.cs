@@ -28,17 +28,19 @@ namespace Nota.App;
 public sealed partial class ArrangementView
 {
     // Row heights: a track row is 30–256 px; drags snap lightly to the three presets.
-    internal const double DefaultRowHeight = 54;
-    internal const double MinRowHeight = 30;
+    // The Live look counts in rows of 17 (ArrangementView.LiveHeaders.cs): a folded track shows
+    // one, a standard one three, a large one seven.
+    internal static double DefaultRowHeight => StandardRowHeight;
+    internal static double MinRowHeight => CompactRowHeight;
     internal const double MaxRowHeight = 256;
-    internal const double CompactRowHeight = 30;
-    internal const double StandardRowHeight = 54;
+    internal static double CompactRowHeight => LiveDraw.On ? 19 : 30;
+    internal static double StandardRowHeight => LiveDraw.On ? 53 : 54;
     internal const double LargeRowHeight = 128;
     private const double SnapPx = 4;
-    private static readonly double[] RowPresets = { CompactRowHeight, StandardRowHeight, LargeRowHeight };
+    private static double[] RowPresets => [CompactRowHeight, StandardRowHeight, LargeRowHeight];
 
     // Header column: 160–480 px, and never so wide that the lanes drop under 240 px.
-    internal const double DefaultHeaderW = 252;
+    internal static double DefaultHeaderW => LiveDraw.On ? 264 : 252;
     internal const double MinHeaderW = 160;
     internal const double MaxHeaderW = 480;
     private const double MinLanesW = 240;
@@ -73,8 +75,10 @@ public sealed partial class ArrangementView
     // The standard header needs ~50 px (two 18px rows 6 apart, with room above and below), the
     // large one ~80 (a third row for the input picker), so each tier starts where its layout
     // fits — below 50 a row is compact, the name row alone.
+    // The Live look has one layout, clipped to the row; only its fold key differs.
     internal static HeaderTier TierFor(double height)
-        => height < 50 ? HeaderTier.Compact : height < 100 ? HeaderTier.Standard : HeaderTier.Large;
+        => LiveDraw.On ? height < LiveFoldBelow ? HeaderTier.Compact : HeaderTier.Standard
+         : height < 50 ? HeaderTier.Compact : height < 100 ? HeaderTier.Standard : HeaderTier.Large;
 
     internal static double ClampRowHeight(double h) => Math.Clamp(h, MinRowHeight, MaxRowHeight);
 
@@ -89,7 +93,7 @@ public sealed partial class ArrangementView
 
     // Return and master rows sit in the pinned footer, so they start compact (specs/045):
     // the tracks get the room. A track row starts at the standard height.
-    internal const double DefaultFooterRowHeight = CompactRowHeight;
+    internal static double DefaultFooterRowHeight => CompactRowHeight;
     private double _masterHeight = DefaultFooterRowHeight;
 
     // Asks the engine rather than _returns: a project load stores heights before Refresh
@@ -128,6 +132,19 @@ public sealed partial class ArrangementView
             _trackHeights.Remove(id);
         foreach (var id in _trackZoomHeights.Keys.Where(id => !alive.Contains(id)).ToList())
             _trackZoomHeights.Remove(id);
+    }
+
+    // The looks differ in their standard sizes: what stood at the old look's stands at the new one's.
+    private void FollowLookSizes(bool live)
+    {
+        if (Math.Abs(_userHeaderW - (live ? 252 : 264)) < 0.5) _userHeaderW = DefaultHeaderW;
+        if (Math.Abs(_masterHeight - (live ? 30 : 19)) < 0.5) _masterHeight = DefaultFooterRowHeight;
+        _masterHeight = ClampRowHeight(_masterHeight);
+        foreach (var (id, h) in _trackHeights.ToList())
+            if (h < MinRowHeight) _trackHeights[id] = MinRowHeight;
+        ApplyHeaderWidth(final: true);
+        RelayoutRows();
+        RelayoutFooter();
     }
 
     // ---- row resize (drag a row's bottom edge) -------------------------------

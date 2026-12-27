@@ -88,10 +88,11 @@ public static class ToolbarOverflow
 
     /// <summary>The parts the menu lists when the first <paramref name="shedSteps"/> steps of
     /// <see cref="ShedOrder"/> are shed (clamped to 0 … count), in bar order.</summary>
-    public static IReadOnlyList<ToolbarPart> Entries(int shedSteps)
+    /// <param name="left">Parts the worn look leaves out of its bar at any width; the menu lists them too.</param>
+    public static IReadOnlyList<ToolbarPart> Entries(int shedSteps, IEnumerable<ToolbarPart>? left = null)
     {
         int n = Math.Clamp(shedSteps, 0, ShedOrder.Count);
-        var shed = new HashSet<ToolbarPart>();
+        var shed = new HashSet<ToolbarPart>(left ?? []);
         for (int i = 0; i < n; i++) shed.Add(ShedOrder[i]);
         return BarOrder.Where(p => shed.Contains(p) && !IsInfoOnly(p)).ToList();
     }

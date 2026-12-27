@@ -56,8 +56,13 @@ internal sealed class VFader : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         if (!_grab.Held) return;
-        double h = Bounds.Height - CapH; if (h <= 0) return;
+        double h = Bounds.Height - (LiveDraw.On ? 0 : CapH); if (h <= 0) return;
         bool fine = (e.KeyModifiers & (KeyModifiers.Shift | KeyModifiers.Control | KeyModifiers.Meta)) != 0;
+        if (LiveDraw.On)   // the travel is the meter's dB scale
+        {
+            Set(LiveDraw.GainAt(LiveDraw.Travel(_startV) + (_startY - e.GetPosition(this).Y) / h / (fine ? 10 : 1)));
+            return;
+        }
         Set(_startV + (_startY - e.GetPosition(this).Y) / h * Max / (fine ? 10 : 1));
     }
 
@@ -67,6 +72,7 @@ internal sealed class VFader : Control
     {
         AutomationMarker.Draw(ctx, this);   // automated / overridden (specs/138)
         double w = Bounds.Width, h = Bounds.Height, cx = w / 2;
+        if (LiveDraw.On) { ctx.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size)); LiveDraw.Fader(ctx, Bounds.Size, _value); return; }
         ctx.DrawRectangle(Track, null, new Rect(cx - 2, 0, 4, h), NotaRadius.FineValue, NotaRadius.FineValue);
         double frac = _value / Max;
         double capY = (h - CapH) * (1 - frac);

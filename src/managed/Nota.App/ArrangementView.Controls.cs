@@ -27,7 +27,9 @@ public sealed partial class ArrangementView
     private sealed class RulerControl : Control
     {
         private readonly ArrangementView _o;
-        public RulerControl(ArrangementView o) { _o = o; Cursor = HandCursor; }
+        private readonly bool _timeOnly;   // the Live look's second ruler, under the tracks
+
+        public RulerControl(ArrangementView o, bool timeOnly = false) { _o = o; _timeOnly = timeOnly; Cursor = HandCursor; }
 
         private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
         private static readonly Cursor EdgeCursor = new(StandardCursorType.SizeWestEast);
@@ -148,11 +150,13 @@ public sealed partial class ArrangementView
         public override void Render(DrawingContext ctx)
         {
             double w = Bounds.Width, h = Bounds.Height;
-            ctx.FillRectangle(ChromeBg, new Rect(0, 0, w, h));
+            bool live = LiveDraw.On;
+            ctx.FillRectangle(live ? NotaPalette.Panel : ChromeBg, new Rect(0, 0, w, h));
+            if (live && !_timeOnly) ctx.DrawLine(LiveTickPen, new Point(0, h - 6.5), new Point(w, h - 6.5));   // over it the numbers, under it the start
 
             // Loop brace across the ruler (drawn under bars/labels/playhead). A switched-off
             // loop keeps its region, drawn in grey, so a double-click can bring it back.
-            if (_o._loopE > _o._loopS)
+            if (_o._loopE > _o._loopS && !_timeOnly)
             {
                 double lx0 = _o.BeatToX(_o._loopS), lx1 = _o.BeatToX(_o._loopE);
                 if (lx1 > 0 && lx0 < w)
@@ -174,6 +178,11 @@ public sealed partial class ArrangementView
 
             // Time display (#275): with the transport read-out on time, the ruler reads time too.
             double bpm = _o._engine?.Transport.Bpm ?? 0;
+            if (_timeOnly)
+            {
+                if (bpm > 0) RenderTime(ctx, w, h, bpm);
+                return;
+            }
             if (RulerDisplay.ShowTime && bpm > 0) RenderTime(ctx, w, h, bpm);
             else RenderBars(ctx, w, h);
             RenderPlayheadAndReadout(ctx, w, h);
@@ -199,6 +208,7 @@ public sealed partial class ArrangementView
                 // A phrase bar (specs/092) runs its heavier line the ruler's full height, so the
                 // phrase reads from the bar numbers down through the lanes.
                 if (PhraseLines.StartsPhrase(bar, _o._phraseBars)) ctx.DrawLine(PhrasePen, new Point(x, 0), new Point(x, h));
+                else if (LiveDraw.On) ctx.DrawLine(LiveTickPen, new Point(x + 0.5, bar % labelEvery == 0 ? 5 : h - 10), new Point(x + 0.5, h - 7));
                 else ctx.DrawLine(BarPen, new Point(x, h - 7), new Point(x, h));
                 if (bar % labelEvery != 0) continue;
                 var ft = new NotaFormattedText((bar + 1).ToString(), CultureInfo.InvariantCulture,
@@ -254,13 +264,14 @@ public sealed partial class ArrangementView
                 double x = _o.TempoAxis ? _o.SecondsToX(t) : _o.BeatToX(RulerLabels.BeatsAt(t, bpm));
                 if (x > w) break;
                 if (x < 0) continue;
-                ctx.DrawLine(BarPen, new Point(x, h - 7), new Point(x, h));
+                ctx.DrawLine(_timeOnly ? LiveTickPen : BarPen, new Point(x, _timeOnly ? 0 : h - 7), new Point(x, _timeOnly ? 6 : h));
                 var ft = new NotaFormattedText(RulerLabels.Time(t, stepS, NotaNum.Culture), CultureInfo.InvariantCulture,
                     FlowDirection.LeftToRight, NotaFonts.Measure, NotaType.Axis, RulerText);
                 ctx.DrawText(ft, new Point(x + 3, 3));
             }
         }
         private double _charW;
+        private static readonly IPen LiveTickPen = new Pen(LivePaint.Ring, 1);
         private (int Step, int Face) _charWKey;   // the Text size step and face _charW was measured at
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -507,6 +518,12 @@ public sealed partial class ArrangementView
             {
                 if (MasterShowsTempo) DrawTempoScale(ctx, w);
                 _o.DrawTimeMappingGuide(ctx, w, h, label: true);
+            }
+            else if (LiveDraw.On)
+            {
+                // The grid in effect, as Live writes it in the corner of the lanes.
+                var ft = new NotaFormattedText(_o.GridText, NotaNum.Culture, FlowDirection.LeftToRight, NotaFonts.SansSemiBold, 13, NotaPalette.TextTertiary);
+                ctx.DrawText(ft, new Point(w - ft.Width - 6, my + (mh - ft.Height) / 2));
             }
             else
             {

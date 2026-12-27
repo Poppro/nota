@@ -365,6 +365,8 @@ public sealed partial class PianoRollView : UserControl
         SyncScroll(); Invalidate(); SaveView();
     }
 
+    internal void ZoomAtCentre(double factor) => ZoomAt(factor, _scrollBeats + ViewportBeats / 2);
+
     private void SyncScroll()
     {
         double vpBeats = ViewportBeats;

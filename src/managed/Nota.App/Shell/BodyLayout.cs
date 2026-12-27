@@ -73,13 +73,13 @@ public partial class MainWindow
         // and mirror the seam margins, so the seam and the grab strip keep facing the main view.
         // The browser mirrors inside too (BrowserView.SetSide): its icon rail moves to the
         // window's edge on either side, with the divider and the active tick following.
-        private void ApplySide()
+        public void ApplySide()
         {
             bool right = _side == BrowserSide.Right;
             Grid.SetColumn(window.Browser, right ? 2 : 0);
             Grid.SetColumn(window.MainContent, right ? 0 : 2);
             Grid.SetColumn(window.BrowserSplitter, 1);
-            window.Browser.Margin = new Thickness(right ? 1 : 0, 0, right ? 0 : 1, 0);
+            window.Browser.Margin = new Thickness(right ? window._gutter : 0, 0, right ? 0 : window._gutter, 0);
             window.BrowserSplitter.Margin = new Thickness(right ? -2 : -4, 0, right ? -4 : -2, 0);
             window.Browser.SetSide(_side);
         }

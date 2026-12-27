@@ -121,8 +121,8 @@ public sealed partial class BrowserView : UserControl
     private const int ModularTab = 9;
     private readonly BrowserTabMemory _tabMemory = new(0, ModularTab);
     private static bool IsCustomTab(int index) => index is MapTab or HistoryTab or InspectorTab;
-    private const double RowH = 30;   // single-line index row (style guide: browser rows 30)
-    private const double GroupRowH = 30;
+    private const double RowH = 30;   // single-line index row and group row (style guide: browser rows 30)
+    private static double RowHeight => LiveDraw.On ? 18 : RowH;
 
     private readonly ListBox[] _pages;
     private readonly Border[] _tabs;
@@ -238,12 +238,18 @@ public sealed partial class BrowserView : UserControl
         {
             _tabs[i].BorderThickness = new Thickness(0, 1, 0, 0);
             _tabs[i].BindResource(Border.BorderBrushProperty, "Brush.BorderDefault");
+            _iconRailOnly.Add(_tabs[i]);
         }
         var tabStack = new StackPanel { Margin = new Thickness(0, 5, 0, 0) };
-        foreach (int i in new[] { 0, 1, 2, ModularTab, 3, 4, 5, 6, 7, InspectorTab }) tabStack.Children.Add(_tabs[i]);
+        foreach (int i in new[] { 0, 1, 2, ModularTab, 3, 4, 5, 6, 7, InspectorTab })
+        {
+            string? heading = i switch { 0 => Loc.T("browser.live.library"), 3 => Loc.T("browser.live.places"), 6 => Loc.T("browser.live.project"), _ => null };
+            if (heading is not null) { var h = LiveHeading(heading); _liveRailText.Add(h); tabStack.Children.Add(h); }
+            tabStack.Children.Add(_tabs[i]);
+        }
         _collapseBtn = RailButton(GlyphKind.Sidebar, Loc.T("browser.collapse_browser"), () => SetCollapsed(!_collapsed, persist: true));
         _collapseBtn.Margin = new Thickness(0, 0, 0, 6);
-        var rail = new DockPanel { Width = 40 };
+        var rail = _rail = new DockPanel { Width = 40 };
         DockPanel.SetDock(_collapseBtn, Dock.Bottom);
         rail.Children.Add(_collapseBtn);
         // A short window scrolls the tabs under the fold key instead of drawing them over it.
@@ -276,7 +282,7 @@ public sealed partial class BrowserView : UserControl
         // Sort & view options — the row's shape, sectioning and tag management.
         _optionsBtn = BuildOptionsButton();
 
-        var headerRow = new Grid
+        var headerRow = _headerRow = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("*,Auto"),
             Margin = new Thickness(8, 8, 8, 6),
@@ -292,7 +298,7 @@ public sealed partial class BrowserView : UserControl
         _overflowText.BindResource(TextBlock.ForegroundProperty, "Brush.TextTertiary");
         _overflowChip = new Border
         {
-            Height = NotaSize.Chip, CornerRadius = NotaRadius.Group, Padding = new Thickness(10, 0),
+            Height = _live ? 16 : NotaSize.Chip, CornerRadius = NotaRadius.Group, Padding = new Thickness(_live ? 5 : 10, 0),
             Cursor = new Cursor(StandardCursorType.Hand),
             Child = _overflowText,
         };
@@ -345,12 +351,15 @@ public sealed partial class BrowserView : UserControl
         contentHost.Children.Add(_emptyWrap);
 
         var right = new DockPanel();
-        var topStack = new StackPanel { Children = { headerRow, BuildFilesBars(), BuildProjectsBar(), _categoryChipsHost, _chipsHost, _sampleChipsHost } };
+        var topStack = _topStack = new StackPanel { Children = { headerRow, BuildFilesBars(), BuildProjectsBar(), _categoryChipsHost, _chipsHost, _sampleChipsHost } };
         DockPanel.SetDock(topStack, Dock.Top);
         DockPanel.SetDock(_statusBar, Dock.Bottom);
         DockPanel.SetDock(_previewFooter, Dock.Bottom);
+        _liveFilters = new StackPanel();
+        DockPanel.SetDock(_liveFilters, Dock.Bottom);
         right.Children.Add(topStack);
         right.Children.Add(_statusBar);
+        right.Children.Add(_liveFilters);
         right.Children.Add(_previewFooter);
         right.Children.Add(contentHost);
 
@@ -359,8 +368,10 @@ public sealed partial class BrowserView : UserControl
         railDivider.BindResource(Border.BorderBrushProperty, "Brush.BorderDefault");
         _body = right;
 
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), RowDefinitions = new RowDefinitions("Auto,*") };
         _rootGrid = grid;
+        Grid.SetRowSpan(railDivider, 2);
+        Grid.SetRowSpan(right, 2);
         Grid.SetColumn(railDivider, 0);
         Grid.SetColumn(right, 1);
         grid.Children.Add(railDivider);
@@ -380,6 +391,7 @@ public sealed partial class BrowserView : UserControl
         Content = outer;
 
         SelectTab(0);
+        WatchLook();
     }
 
     /// <summary>Give the browser the MIDI-learn service so the Map tab can show/edit mappings.</summary>
@@ -418,6 +430,13 @@ public sealed partial class BrowserView : UserControl
     }
     internal void RevealBrowser() { if (_collapsed) SetCollapsed(false, persist: false); }
 
+    /// <summary>Unfolds the browser on the tab it shows, with the keyboard in its search.</summary>
+    public void FocusSearch()
+    {
+        SetCollapsed(false, persist: true);
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => { _search.Focus(); _search.SelectAll(); }, Avalonia.Threading.DispatcherPriority.Input);
+    }
+
     public void ShowMidiMap() { SelectTab(MapTab); SetCollapsed(false, persist: true); }
     /// <summary>Opens the History tab (the project's versions).</summary>
     public void ShowHistory() { SelectTab(HistoryTab); SetCollapsed(false, persist: true); }
@@ -448,6 +467,7 @@ public sealed partial class BrowserView : UserControl
         _body.IsVisible = !collapsed;
         MinWidth = collapsed ? 0 : 160;
         ApplyRailDivider();
+        FitRail();
         // Nothing is open while folded, so no tab is marked active.
         for (int i = 0; i < _tabs.Length; i++)
             _tabs[i].Classes.Set("active", !collapsed && i == _active);
@@ -742,7 +762,10 @@ public sealed partial class BrowserView : UserControl
         icon.VerticalAlignment = VerticalAlignment.Center;
         var bar = new Border { Classes = { "RailBar" } };
         var inner = new Grid();
-        inner.Children.Add(new Border { Classes = { "RailKey" }, Child = icon });
+        // The Live look names each place beside its icon (BrowserView.Live.cs).
+        var label = new TextBlock { Text = caption, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 4, 0), TextTrimming = TextTrimming.CharacterEllipsis, IsVisible = false };
+        _liveRailText.Add(label);
+        inner.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Children = { new Border { Classes = { "RailKey" }, Child = icon }, label } });
         inner.Children.Add(bar);
         var tab = new Border { Classes = { "RailTab" }, Child = inner };
         ToolTip.SetTip(tab, caption);
@@ -810,7 +833,7 @@ public sealed partial class BrowserView : UserControl
         };
         count.BindResource(TextBlock.ForegroundProperty, "Brush.TextTertiary");
 
-        var grid = new Grid { Height = GroupRowH, ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Background = Brushes.Transparent };
+        var grid = new Grid { Height = RowHeight, ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Background = Brushes.Transparent };
         grid.Children.Add(head);
         Grid.SetColumn(rule, 1);
         grid.Children.Add(rule);
@@ -883,6 +906,15 @@ public sealed partial class BrowserView : UserControl
             });
         }
 
+        else if (_live && item.Depth == 0)
+            icon = RailIcon(item.Kind switch
+            {
+                BrowserItemKind.Folder => GlyphKind.Folder,
+                BrowserItemKind.Sample => GlyphKind.AudioFile,
+                BrowserItemKind.MidiFile => GlyphKind.Midi,
+                _ => GlyphKind.Device,
+            }, 12, "Brush.TextPrimary");
+
         // A built-in row shows its distinctive word only ("Aurora", not "Nota Aurora"): the
         // family name would repeat down the whole list. Search still matches the full name.
         var name = new TextBlock
@@ -913,7 +945,7 @@ public sealed partial class BrowserView : UserControl
 
         var row = new IndexRowPanel
         {
-            Height = RowH,
+            Height = RowHeight,
             Indent = 6 + item.Depth * 12,
             Edge = edge,
             Disclosure = disclosure,
@@ -1535,17 +1567,17 @@ public sealed partial class BrowserView : UserControl
             content.Children.Add(new Ellipse { Width = 6, Height = 6, VerticalAlignment = VerticalAlignment.Center, Fill = BrushFromHex(colorHex) });
         // Style guide: 24 high, 10 padding, corner 7, the well, 12 in ink 2; on, the soft tint
         // with orange text (a filter is picked, not live).
-        var tb = new TextBlock { Text = text, FontSize = NotaType.Body, VerticalAlignment = VerticalAlignment.Center };
-        tb.BindResource(TextBlock.ForegroundProperty, active ? "Brush.AccentBright" : "Brush.TextSecondary");
+        var tb = new TextBlock { Text = text, FontSize = _live ? 10.5 : NotaType.Body, VerticalAlignment = VerticalAlignment.Center };
+        tb.BindResource(TextBlock.ForegroundProperty, active && _live ? "Live.AccentInk" : active ? "Brush.AccentBright" : "Brush.TextSecondary");
         content.Children.Add(tb);
 
         var chip = new ChipBorder
         {
             Label = text, ColorHex = colorHex, Active = active, OnClick = onClick,
-            Height = NotaSize.Chip, CornerRadius = NotaRadius.Group, Padding = new Thickness(10, 0),
+            Height = _live ? 16 : NotaSize.Chip, CornerRadius = NotaRadius.Group, Padding = new Thickness(_live ? 5 : 10, 0),
             Cursor = new Cursor(StandardCursorType.Hand), Child = content,
         };
-        chip.BindResource(Border.BackgroundProperty, active ? "Brush.AccentSoft" : "Brush.Well");
+        chip.BindResource(Border.BackgroundProperty, active ? (_live ? "Brush.Accent" : "Brush.AccentSoft") : "Brush.Well");
         chip.PointerPressed += (_, e) =>
         {
             if (!e.GetCurrentPoint(chip).Properties.IsLeftButtonPressed) return;

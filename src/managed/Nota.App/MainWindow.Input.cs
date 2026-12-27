@@ -65,6 +65,7 @@ public partial class MainWindow
         // Space on a focused link runs the link, not Stop or Play (specs/098).
         if (OwnsEditorKey(e)) return;
         if (TakesOverflowKey(e)) { e.Handled = true; return; }   // ⋯ focused by Tab (#520)
+        if (TakesTypedNote(e)) { e.Handled = true; return; }     // the computer keyboard, switched on
 
         if (SessionFocused && _session!.Launches.KeyDown(e, _heldKeys, _commands)) return;
         var transport = Keys.Which(e, "transport.playStop", "transport.playPause", "transport.stop");
@@ -193,9 +194,13 @@ public partial class MainWindow
         // and the order below are what decides between actions, never a hard-coded key.
 
         // Cycle the detail panel's Devices/Pattern/Clip tabs when it was the last area used.
-        if (Keys.Is(e, "view.cycleDetailTab") && DetailPanel.IsVisible && _detailWasLastFocused)
+        // On a key of its own (⇧Tab in the Live-style workspace) it needs no such care: plain Tab
+        // also walks the focus, so there it waits until the panel was used last.
+        bool ownKey = Keys.Bindings.Current("view.cycleDetailTab") != Shortcut.None("Tab");
+        if (Keys.Is(e, "view.cycleDetailTab") && (ownKey || DetailPanel.IsVisible && _detailWasLastFocused))
         {
-            ToggleDetailTab();
+            if (DetailPanel.IsVisible) ToggleDetailTab();
+            else OnMenuToggleClip(this, EventArgs.Empty);
             e.Handled = true;
             return;
         }
@@ -381,17 +386,8 @@ public partial class MainWindow
 
         // Shift the typing-keyboard octave; nudge the typing velocity. De-duped against
         // auto-repeat so one press = one step; skipped in the piano-roll grid.
-        if (_editorRoll is not { GridFocused: true }
-            && Keys.Which(e, "notes.octaveDown", "notes.octaveUp", "notes.velocityDown", "notes.velocityUp") is { } typing
-            && _heldKeys.Press(e.Key))
+        if (Typing == TypingKeyboard.Always && _editorRoll is not { GridFocused: true } && TakesTypedShift(e))
         {
-            switch (typing)
-            {
-                case "notes.octaveDown": ShiftTypingOctave(-1); break;
-                case "notes.octaveUp": ShiftTypingOctave(+1); break;
-                case "notes.velocityDown": ShiftTypingVelocity(-10); break;
-                default: ShiftTypingVelocity(+10); break;
-            }
             e.Handled = true;
             return;
         }
@@ -405,7 +401,7 @@ public partial class MainWindow
             return;
         }
 
-        if (Keys.NoteIndex(e) is int note and >= 0 && _heldKeys.Press(e.Key))
+        if (Typing == TypingKeyboard.Always && Keys.NoteIndex(e) is int note and >= 0 && _heldKeys.Press(e.Key))
         {
             TypedNotes.KeyDown(new(NoteHand.Key, (int)e.Key), note);
             e.Handled = true;

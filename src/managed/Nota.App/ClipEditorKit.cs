@@ -21,7 +21,9 @@ namespace Nota.App;
 
 internal static class ClipEditorKit
 {
-    public const double HeaderH = 38, FieldH = 26;
+    // Read when an editor is built; a look change builds the open one again.
+    public static double HeaderH => LiveDraw.On ? 26 : 38;
+    public static double FieldH => LiveDraw.On ? 18 : 26;
 
     // ---- header -----------------------------------------------------------
 
@@ -44,6 +46,12 @@ internal static class ClipEditorKit
             FontFamily = NotaFonts.ValuesFamily, FontSize = NotaType.Caption,
             Foreground = NotaPalette.TextTertiary, VerticalAlignment = VerticalAlignment.Center,
         };
+        bool live = LiveDraw.On;   // Live's clip panel wears the clip's colour across its title
+        if (live)
+        {
+            nameText.FontSize = 11;
+            nameText.Foreground = badge.Foreground = trackColor is SolidColorBrush fill ? NotaPalette.InkOn(fill) : NotaPalette.TextPrimary;
+        }
         cell.Children.Add(nameText);
         nameOut = nameText;
         Grid.SetColumn(badge, 1); cell.Children.Add(badge);
@@ -54,8 +62,8 @@ internal static class ClipEditorKit
             {
                 Children =
                 {
-                    (colorBar = new Border { Width = 3, HorizontalAlignment = HorizontalAlignment.Left, Background = trackColor }),
-                    new Border { Padding = new Thickness(14, 0, 16, 0), Child = cell },
+                    (colorBar = new Border { Width = live ? double.NaN : 3, HorizontalAlignment = live ? HorizontalAlignment.Stretch : HorizontalAlignment.Left, Background = trackColor }),
+                    new Border { Padding = live ? new Thickness(8, 0) : new Thickness(14, 0, 16, 0), Child = cell },
                 },
             },
         };
@@ -95,7 +103,7 @@ internal static class ClipEditorKit
     /// its glyph, on (the picked look) while the panel shows.</summary>
     public static ToggleButton PanelToggle(Func<bool> shown, Action<bool> set)
     {
-        var b = new ToggleButton { Width = 28, Padding = new Thickness(0), Classes = { "chip", "flat" } };
+        var b = new ToggleButton { Width = LiveDraw.On ? 24 : 28, Padding = new Thickness(0), Classes = { "chip", "flat" } };
         void Paint()
         {
             b.IsChecked = shown();
@@ -279,7 +287,7 @@ internal static class ClipEditorKit
 
     /// <summary>A switch with its word to the right (shell: 11px, Ink 2). <paramref name="trailing"/>
     /// rides the far right of the row (e.g. "8 beats").</summary>
-    public static Border SwitchRow(string label, Func<bool> get, Action toggle, out Action sync, Control? trailing = null, double height = FieldH)
+    public static Border SwitchRow(string label, Func<bool> get, Action toggle, out Action sync, Control? trailing = null, double height = double.NaN)
     {
         var track = new SwitchTrack(shell: true);
         var g = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto"), ColumnSpacing = 8 };
@@ -291,7 +299,7 @@ internal static class ClipEditorKit
         }
         else g.ColumnSpacing = 0;
         if (trailing is not null) { Grid.SetColumn(trailing, 3); g.Children.Add(trailing); }
-        var host = new Border { Height = height, Background = Brushes.Transparent, Cursor = new Cursor(StandardCursorType.Hand), Child = g };
+        var host = new Border { Height = double.IsNaN(height) ? FieldH : height, Background = Brushes.Transparent, Cursor = new Cursor(StandardCursorType.Hand), Child = g };
         void Paint() => track.IsOn = get();
         host.PointerPressed += (_, e) =>
         {

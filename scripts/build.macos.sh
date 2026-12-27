@@ -74,6 +74,7 @@ echo "==> Headless clip editor tools and clip clipboard (#1247)"
 dotnet run --project tests/Nota.ModularUiTest -c Release --no-build -- --clip-tools
 echo "==> Headless Session grid launches and drags (#1247)"
 dotnet run --project tests/Nota.ModularUiTest -c Release --no-build -- --session-grid
+dotnet run --project tests/Nota.ModularUiTest -c Release --no-build -- --live-workspace
 dotnet run --project tests/Nota.ModularUiTest -c Release --no-build -- --mixer-hosts
 dotnet run --project tests/Nota.ModularUiTest -c Release --no-build -- --modular-gestures
 dotnet run --project tests/Nota.ModularUiTest -c Release --no-build -- --controller-holds

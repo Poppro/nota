@@ -1153,7 +1153,19 @@ public sealed partial class PreferencesWindow : NotaWindow
         return new Border { Classes = { "segmented" }, HorizontalAlignment = HorizontalAlignment.Left, Child = strip };
     }
 
-    // New · Classic (spec 091): the look every theme is worn in. Applies at once, like a theme
+    // The whole Live-style workspace (docs/LIVE-WORKSPACE.md): look, themes, layout and keys. The
+    // page is built again after it, since most of its rows show something the switch moved.
+    private Control LiveWorkspaceRow()
+    {
+        var settings = App.Services.GetRequiredService<ISettingsService>();
+        return SwitchRow(Loc.T("preferences.live_workspace_switch"), LiveWorkspace.IsOn(settings.Current), on =>
+        {
+            LiveWorkspaceSwitch.Set(settings, on);
+            RebuildAudioPane();
+        });
+    }
+
+    // New · Classic · Live (spec 091; Live: docs/LIVE-WORKSPACE.md): the look every theme is worn in. Applies at once, like a theme
     // pick, and is saved; an MCP set_look elsewhere moves the buttons (NotaThemeService.Changed).
     private static Control LookPicker()
     {
@@ -1161,7 +1173,7 @@ public sealed partial class PreferencesWindow : NotaWindow
         var strip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2 };
         var buttons = new List<(Look Look, ToggleButton Btn)>();
         void Show() { foreach (var (l, b) in buttons) b.IsChecked = l == NotaThemeService.Look; }
-        foreach (var (look, label) in new[] { (Look.New, Loc.T("preferences.look_new")), (Look.Classic, Loc.T("preferences.look_classic")) })
+        foreach (var (look, label) in new[] { (Look.New, Loc.T("preferences.look_new")), (Look.Classic, Loc.T("preferences.look_classic")), (Look.Live, Loc.T("preferences.look_live")) })
         {
             var lk = look;
             var btn = new ToggleButton { Classes = { "seg" }, FontSize = 11, Content = label };
@@ -1362,6 +1374,8 @@ public sealed partial class PreferencesWindow : NotaWindow
 
     private Control AppearancePane() => Sections(
         Section("UI", 10,
+            Row(Loc.T("preferences.live_workspace"), LiveWorkspaceRow()),
+            Row("", Caption(Loc.T("preferences.live_workspace_caption"))),
             Row(Loc.T("preferences.look"), LookPicker()),
             Row("", Caption(Loc.T("preferences.look_caption"))),
             Row(Loc.T("preferences.clips"), ClipStylePicker()),

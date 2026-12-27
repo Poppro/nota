@@ -72,12 +72,15 @@ internal sealed class ClipPanelSection
 
 internal sealed class ClipSidePanel : Border
 {
-    public const double RailW = 38, ContentW = 248;
+    // Read when the panel is built, as the clip editor's other sizes (ClipEditorKit).
+    public static double RailW => LiveDraw.On ? 26 : 38;
+    public static double ContentW => LiveDraw.On ? 236 : 248;
+    private static double KeySize => LiveDraw.On ? 20 : 28;
 
     private readonly ClipPanelKind _kind;
     private readonly IReadOnlyList<ClipPanelSection> _sections;
     private readonly ToggleButton[] _railButtons;
-    private readonly StackPanel _railItems = new() { Spacing = 4, Margin = new Thickness(0, 8, 0, 0) };
+    private readonly StackPanel _railItems = new() { Spacing = LiveDraw.On ? 2 : 4, Margin = new Thickness(0, LiveDraw.On ? 3 : 8, 0, 0) };
     private readonly Button _hide;
     private readonly Border _rail;
     private readonly SectionHost _host;
@@ -110,9 +113,9 @@ internal sealed class ClipSidePanel : Border
                 _railItems.Children.Add(new Border { Height = 1, Margin = new Thickness(8, 2), Background = NotaPalette.Rule });
             var b = new ToggleButton
             {
-                Width = 28, Height = 28, Padding = new Thickness(0), Classes = { "chip", "flat" },
+                Width = KeySize, Height = KeySize, Padding = new Thickness(0), Classes = { "chip", "flat" },
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Content = new Glyph(s.Glyph, 16),
+                Content = new Glyph(s.Glyph, LiveDraw.On ? 13 : 16),
             };
             ToolTip.SetTip(b, s.Title);
             b.Click += (_, _) => Pick(idx);
@@ -121,8 +124,8 @@ internal sealed class ClipSidePanel : Border
         }
         _hide = new Button
         {
-            Width = 28, Height = 28, Padding = new Thickness(0), Classes = { "chip", "flat" },
-            HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 8),
+            Width = KeySize, Height = KeySize, Padding = new Thickness(0), Classes = { "chip", "flat" },
+            HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, LiveDraw.On ? 3 : 8),
         };
         ToolTip.SetTip(_hide, Loc.T("clip_panel.hide_the_panel"));
         _hide.Click += (_, _) => HideRequested?.Invoke();
@@ -284,7 +287,8 @@ internal sealed class ClipSidePanel : Border
     /// one with its secondary rows behind "More…". Rules split stacked sections.</summary>
     private sealed class SectionHost : Control
     {
-        private const double PadX = 14, PadTop = 12, PadBottom = 12, Space = 12;
+        private const double PadTop = 12, PadBottom = 12, Space = 12;
+        private static double PadX => LiveDraw.On ? 8 : 14;
         private const double MoreRowH = 36;   // the More… button (28) and the section's spacing (8)
         private static double Gap => 2 * Space + 1;
         private readonly ClipSidePanel _o;

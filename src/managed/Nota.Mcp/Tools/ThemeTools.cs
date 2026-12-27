@@ -26,7 +26,7 @@ public sealed class ThemeTools(EditHistory history, IEngineDispatch dispatch, IA
         + "\"kind\": \"dark\"|\"light\", \"colors\": { every token: \"#RRGGBB\" (or #AARRGGBB where the catalogue allows translucency) } }. "
         + "Format 2 may add \"font\": { \"family\": \"<installed font>\" } and \"radius\": { \"scale\": 0–2, \"steps\": { \"card\": px, … } }; "
         + "format 3 also \"font\": { \"values\": \"<installed font>\" } for values and readouts (family then optional). "
-        + "A skin that sets radius keeps its corners under the classic look; one that doesn't takes the classic corners.";
+        + "A skin that sets radius keeps its corners under every look; one that doesn't takes the look's.";
 
     public sealed record Problem(
         [property: Description("Rule broken: F1–F6 (format, id, name, kind, tokens, colours), V1–V4 (font/radius), JSON")] string Rule,
@@ -60,7 +60,7 @@ public sealed class ThemeTools(EditHistory history, IEngineDispatch dispatch, IA
     [McpServerTool(Name = "list_themes"), ToolSafety(Safety.Read), Description(
         "List Nota's colour themes (skins): the built-ins and the user themes in the themes folder, with kind, warnings, "
         + "typeface and roundness; which one is worn now (and whether it is a try-on); the stored Appearance choice, with "
-        + "the look (\"new\" or \"classic\"); and "
+        + "the look; and "
         + "the theme files that could not be loaded, with the reason.")]
     public Task<ThemeListing> ListThemes() => Read(themes.List);
 
@@ -74,10 +74,10 @@ public sealed class ThemeTools(EditHistory history, IEngineDispatch dispatch, IA
         await Read(() => themes.GetFile(id, look)) ?? throw new ArgumentException($"No theme '{id}' — see list_themes.");
 
     [McpServerTool(Name = "set_look"), ToolSafety(Safety.Change), Description(
-        "Switch Nota's look and store it, as Preferences → Appearance → Look does: \"new\" (the current look) or "
+        "Switch Nota's look and store it: \"new\" (the current look), "
         + "\"classic\" (Nota 0.59's colours, tighter corners and values in Geist Mono, over any theme; a user skin keeps "
-        + "what it sets). Live, no restart. Returns the look and the theme worn.")]
-    public async Task<LookResult> SetLook([Description("\"new\" or \"classic\"")] string look)
+        + "what it sets) or \"live\" (flat, laid out as Ableton Live). Live, no restart. Returns the look and the theme worn.")]
+    public async Task<LookResult> SetLook([Description("\"new\", \"classic\" or \"live\"")] string look)
     {
         var worn = await Read(() => themes.SetLook(look));
         return new LookResult(look.Trim().ToLowerInvariant(), worn);
@@ -111,7 +111,7 @@ public sealed class ThemeTools(EditHistory history, IEngineDispatch dispatch, IA
         [Description("Only these parts (names as listed above); all when omitted")] string[]? surfaces = null,
         [Description("\"user\" (default): with the accent colour the user picked, as the skin would really look; "
                      + "\"theme\": with the theme's own accent")] string? accent = null,
-        [Description("\"new\" or \"classic\"; the look the user wears when omitted")] string? look = null)
+        [Description("\"new\", \"classic\" or \"live\"; the look the user wears when omitted")] string? look = null)
     {
         var result = await await Read(() => themes.PreviewAsync(theme, surfaces, string.Equals(accent, "theme", StringComparison.OrdinalIgnoreCase), look));
         var head = new

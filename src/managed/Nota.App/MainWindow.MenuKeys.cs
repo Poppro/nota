@@ -35,6 +35,7 @@ public partial class MainWindow
         Keys.SetTip(ControllerToggle, Loc.T("controller.toggle_tip"), "view.controller");
         Keys.SetTip(AssistantToggle, Loc.T("assistant.toggle_tip"), "view.assistant");
         Keys.SetTip(ScriptsToggle, Loc.T("scripts.tab_tip"), "view.scripts");
+        Keys.SetTip(TypingKeysBtn, Loc.T("main.live.keyboard_tip"), "view.typingKeyboard");
         foreach (var (c, id) in new (Control, string)[]
                  {
                      (RecordBtn, "transport.record"), (LoopRecordCell, "transport.loopRecordMode"), (MetronomeBtn, "transport.metronome"),

@@ -24,6 +24,13 @@ Entry categories: `Added`, `Changed`, `Fixed`, `Removed`.
 
 ### Added
 
+- **Live-style workspace** (this fork). A first run starts in a workspace for Ableton Live users:
+  the **Live** look with its **Live Dark** and **Live Light** themes, Live's layout of the control
+  bar, browser, Session, Arrangement and clip editor, and Live's keys, with the computer MIDI
+  keyboard as a switch (**M**). A drag selects time across tracks in the Arrangement and a block
+  of slots in the Session. Preferences → Appearance → **Live-style workspace** switches it
+  off and brings your own look, layout and keys back. The Mac app has its own dock icon.
+  See `docs/LIVE-WORKSPACE.md`.
 - **Nota Transient** shapes the attack and the sustain of a sound without a threshold, so it
   behaves the same at any level (#670). Attack and Sustain go from −100 to +100 %; Speed,
   Rise and Release set how the detector follows each hit, and Lookahead delays the sound by

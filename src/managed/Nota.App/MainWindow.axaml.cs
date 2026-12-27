@@ -488,7 +488,10 @@ public partial class MainWindow : Window
         // Groups in the track headers follow the worn look (specs/094); a theme or accent
         // change leaves them be — the setter rebuilds only when the look itself moved.
         Timeline.HeaderLook = NotaThemeService.Look;
-        _bindings.Listen<Action>(() => Timeline.HeaderLook = NotaThemeService.Look, h => NotaThemeService.Changed += h, h => NotaThemeService.Changed -= h);
+        ArrangeTransport();
+        _bindings.Listen<Action>(() => { Timeline.HeaderLook = NotaThemeService.Look; ArrangeTransport(); }, h => NotaThemeService.Changed += h, h => NotaThemeService.Changed -= h);
+        SyncTypingKeyboard();
+        _bindings.Listen<Action>(SyncTypingKeyboard, h => vm.Settings.Changed += h, h => vm.Settings.Changed -= h);
         Timeline.PhraseBars = vm.Settings.Current.ArrangementPhraseBars;
         vm.Engine.Tracks.SplitFades = vm.Settings.Current.SplitFades;
         ApplyHeadersRight(vm.Settings.Current.ArrangementHeadersRight);
@@ -500,6 +503,7 @@ public partial class MainWindow : Window
             Timeline.Waveform = (WaveformStyle)Math.Clamp(vm.Settings.Current.ArrangementWaveform, 0, 2);
             Timeline.ClipStyle = Looks.ClipStyleOf(vm.Settings.Current);   // a pick, or the look's default
             Timeline.PhraseBars = vm.Settings.Current.ArrangementPhraseBars;
+            Timeline.ShowSections = vm.Settings.Current.ArrangementShowSections;
             vm.Engine.Tracks.SplitFades = vm.Settings.Current.SplitFades;
             ApplyHeadersRight(vm.Settings.Current.ArrangementHeadersRight);
             ApplyMenuBar(vm.Settings.Current.ShowMenuBar);

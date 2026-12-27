@@ -117,6 +117,7 @@ public sealed class PanBar : Control, IInlineReadout
         if (Bounds.Width <= 0 || h <= 0) return;
         // A clear fill over the whole bounds, so the gaps around the arc still take presses.
         ctx.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
+        if (LiveDraw.On) { LiveDraw.Box(ctx, new Rect(Bounds.Size), 0.5, (_pan + 1) / 2, Label(_pan), this); return; }
         double r = KnobD / 2 - Stroke / 2, cx = KnobD / 2, cy = h / 2;
         ctx.DrawGeometry(null, new Pen(Track, Stroke, lineCap: PenLineCap.Round), ArcGeo(cx, cy, r, StartDeg, SweepDeg));
         double mid = StartDeg + SweepDeg / 2, at = mid + _pan * SweepDeg / 2;

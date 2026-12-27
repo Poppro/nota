@@ -226,6 +226,14 @@ public partial class App : Avalonia.Application
         // Keyboard shortcuts (specs/096): the defaults with the user's keys on top. After the
         // language, as the actions' titles are interface text.
         var keySettings = Services.GetRequiredService<ISettingsService>();
+        // This fork starts in the Live-style workspace (docs/LIVE-WORKSPACE.md): on a first run
+        // only, so settings someone already has are never rewritten. Before the keys and the look
+        // are read, so the first frame has both.
+        if (keySettings.IsFirstRun && LiveWorkspaceSwitch.StartsInLive)
+        {
+            LiveWorkspace.Apply(keySettings.Current);
+            keySettings.Save();
+        }
         Nota.Application.Input.KeyBindings.Instance = new Nota.Application.Input.KeyBindings(
             Nota.Application.Input.KeyActionCatalog.Create(), keySettings.Current, keySettings.Save, warn: m => log.Warn(m));
         // Colour theme (Preferences → Appearance), applied before the first window paints so

@@ -44,6 +44,7 @@ public sealed partial class SessionView
 
     private void OnSettingsChanged()
     {
+        _inspectorHost.IsVisible = InspectorOpen;
         if (AcrossSetting != _across) Refresh();
     }
 
@@ -51,15 +52,15 @@ public sealed partial class SessionView
 
     /// <summary>A slot (clip / group / blank cell) of column <paramref name="c"/>.</summary>
     private double SlotW(Column c) => _across ? TrackColW : c.Width;
-    private double SlotH => _across ? _laneH : CellH;
+    private double SlotH => _across ? _laneH : _live ? LiveCellH : CellH;
 
     /// <summary>A scene's own cell: a row of the rail (down) or a column head (across).</summary>
-    private double SceneW => _across ? TrackColW : SceneRailW;
-    private double SceneH => _across ? HeaderH : CellH;
+    private double SceneW => _across ? TrackColW : _live ? LiveMasterW : SceneRailW;
+    private double SceneH => _across ? HeaderH : SlotH;
 
     /// <summary>A track's header: a column head (down) or a lane head (across).</summary>
     private double HeaderW(Column c) => _across ? SceneRailW : c.Width;
-    private double HeaderHt => _across ? _laneH : HeaderH;
+    private double HeaderHt => _across ? _laneH : _live ? LiveHeaderH : HeaderH;
 
     /// <summary>The height of the tallest mixer section shown (0 when the toolbar hides them all).</summary>
     private double MixerBlockHeight()
@@ -78,6 +79,10 @@ public sealed partial class SessionView
     private void ApplyAxis()
     {
         _across = AcrossSetting;
+        _live = LiveLook && !_across;
+        _gap = _live ? 0 : Gap;   // Live's rows draw their own line
+        _headerRow.Spacing = _cellsRow.Spacing = _footerRow.Spacing = _live ? LiveColGap : _gap;
+        DressLive();
         _laneH = _across ? Math.Max(CellH, MixerBlockHeight()) : CellH;
 
         var strip = _across ? Orientation.Vertical : Orientation.Horizontal;
@@ -88,11 +93,16 @@ public sealed partial class SessionView
             _cellsRow.Margin = new Thickness(Gap, GridPad, 0, GridPad);
             _footerRow.Margin = new Thickness(Gap, GridPad, GridPad, GridPad);
         }
+        else if (_live)
+        {
+            _headerRow.Margin = _footerRow.Margin = default;
+            _cellsRow.Margin = new Thickness(0, 1, 0, 0);
+        }
         else
         {
             _headerRow.Margin = new Thickness(GridPad, GridPad, GridPad, 0);
-            _cellsRow.Margin = new Thickness(GridPad, Gap, GridPad, 0);
-            _footerRow.Margin = new Thickness(GridPad, Gap, GridPad, GridPad);
+            _cellsRow.Margin = new Thickness(GridPad, _gap, GridPad, 0);
+            _footerRow.Margin = new Thickness(GridPad, _gap, GridPad, GridPad);
         }
 
         // Header strip | cells (they scroll along the scenes' axis) | foot strip.
@@ -115,6 +125,6 @@ public sealed partial class SessionView
 
     /// <summary>A strip's stack for one lane or column: along the scenes' axis.</summary>
     private StackPanel LaneStack(double crossSize) => _across
-        ? new StackPanel { Orientation = Orientation.Horizontal, Height = crossSize, Spacing = Gap }
-        : new StackPanel { Width = crossSize, Spacing = Gap };
+        ? new StackPanel { Orientation = Orientation.Horizontal, Height = crossSize, Spacing = _gap }
+        : new StackPanel { Width = crossSize, Spacing = _gap };
 }

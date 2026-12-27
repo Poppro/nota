@@ -40,6 +40,7 @@ internal static partial class MenuKit
 
     // The keys context menus show, read from the user's bindings (specs/096) each time a menu
     // is built, so a rebound key shows its new chord; null (no key shown) when unassigned.
+    public static KeyGesture? RenameKey => Bound("session.rename") ?? Bound("edit.rename");
     public static KeyGesture? CopyKey => Bound("edit.copy");
     public static KeyGesture? CutKey => Bound("edit.cut");
     public static KeyGesture? PasteKey => Bound("edit.paste");

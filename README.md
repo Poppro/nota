@@ -35,6 +35,10 @@
 
 ![Nota playing a song in the Arrangement view, with the selected track's devices open below](assets/screenshots/playback.webp)
 
+> **This fork** starts in a [Live-style workspace](docs/LIVE-WORKSPACE.md): the look, layout and
+> keys an Ableton Live user expects, on Nota's own engine and devices. One switch in Preferences
+> turns it off. Not connected with Ableton AG.
+
 <p align="center">▶ <a href="https://www.youtube.com/watch?v=5_bYIiVd7G0"><b>Watch the Nota 0.60 showcase on YouTube</b></a></p>
 
 ## Why Nota

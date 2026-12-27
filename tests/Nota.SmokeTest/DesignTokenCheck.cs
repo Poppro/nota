@@ -415,6 +415,8 @@ internal static partial class DesignTokenCheck
         // Hex strings that are data rather than tokens: tag swatches the library stores, and
         // two device hue tables. Each is only ever painted through NotaPalette.Ink().
         var hexData = new[] { "TagEditorWindow.cs", "DeviceCards/Bodies/StrataDeviceBody.cs", "DeviceCards/Instruments/RhythmInstrumentCard.cs" };
+        // LivePaint is the Live look's own palette (docs/LIVE-WORKSPACE.md) and, like NotaPalette, is
+        // left out of the scan below: colours are declared there so that no view has to.
         // Opacity is allowed for exactly one thing: the ghost of a card being dragged — and,
         // not being a look at all, the skin previews' host windows (spec 087), shown off screen
         // and fully transparent so their views lay out; only their content is drawn.
@@ -433,7 +435,7 @@ internal static partial class DesignTokenCheck
         var hits = rules.ToDictionary(r => r.Name, _ => new List<string>());
         foreach (var f in Files(app, "*.*", SearchOption.AllDirectories)
                      .Where(f => (f.EndsWith(".cs") || f.EndsWith(".axaml")) && !f.Contains("/obj/") && !f.Contains("/bin/")
-                              && !f.EndsWith("Theme/NotaPalette.cs") && !f.EndsWith("Theme/NotaTheme.axaml")
+                              && !f.EndsWith("Theme/NotaPalette.cs") && !f.EndsWith("Theme/LivePaint.cs") && !f.EndsWith("Theme/NotaTheme.axaml")
                               && !f.EndsWith("Theme/NotaColourTheme.cs")))   // the theme loader parses colour values by definition
         {
             var rel = Rel(app, f);

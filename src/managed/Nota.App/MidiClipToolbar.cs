@@ -40,7 +40,7 @@ internal sealed class MidiClipToolbar : Border
 
     internal MidiClipToolbar(Control devices, Border modes, Control settings, Control panel, Action<Button> choose)
     {
-        Height = 40;
+        Height = LiveDraw.On ? 26 : 40;
         Background = NotaPalette.Panel;
         BorderBrush = NotaPalette.Seam;
         BorderThickness = new Thickness(0, 0, 0, 1);
@@ -105,6 +105,13 @@ internal sealed class MidiClipToolbar : Border
     {
         _name.Text = name;
         _color.Background = brush;
+        if (LiveDraw.On)   // the clip's colour across its name, as on Live's clip panel
+        {
+            _color.IsVisible = false;
+            _name.FontSize = 11;
+            _name.Foreground = _picker.Foreground = brush is SolidColorBrush fill ? NotaPalette.InkOn(fill) : NotaPalette.TextPrimary;
+            _picker.Background = brush;
+        }
         ToolTip.SetTip(_picker, Loc.F("clip_editor.choose_clip", name));
     }
 

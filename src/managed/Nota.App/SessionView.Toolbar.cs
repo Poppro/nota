@@ -72,19 +72,8 @@ public sealed partial class SessionView
             },
         };
         ToolTip.SetTip(quant, Loc.T("session.toolbar.launch_quantize_when_clips_and"));
-        quant.Click += (_, _) =>
-        {
-            var f = new MenuFlyout();
-            double cur = session.LaunchQuantizationBeats;
-            foreach (var (beats, label) in QuantSteps)
-            {
-                var mi = new MenuItem { Header = label, ToggleType = MenuItemToggleType.Radio, IsChecked = Math.Abs(beats - cur) < 1e-6 };
-                // The inspector too: a slot's landing rule shows the boundary it would use (#481).
-                mi.Click += (_, _) => { session.SetLaunchQuantization(beats); SyncToolbar(); RebuildInspector(); };
-                f.Items.Add(mi);
-            }
-            f.ShowAt(quant);
-        };
+        // The inspector too: a slot's landing rule shows the boundary it would use (#481).
+        quant.Click += (_, _) => QuantumMenu(session, () => { SyncToolbar(); RebuildInspector(); }).ShowAt(quant);
 
         _followSwitch = new SwitchTrack { VerticalAlignment = VerticalAlignment.Center };
         _followText = new TextBlock { Text = Loc.T("session.toolbar.follow"), FontSize = 10, FontWeight = FontWeight.Medium, VerticalAlignment = VerticalAlignment.Center };
@@ -212,12 +201,33 @@ public sealed partial class SessionView
         };
     }
 
+    /// <summary>The launch quantum as a menu, for this toolbar and the Live look's control bar.</summary>
+    internal static MenuFlyout QuantumMenu(Nota.Engine.Session session, Action changed)
+    {
+        var menu = new MenuFlyout();
+        double cur = session.LaunchQuantizationBeats;
+        foreach (var (beats, label) in QuantSteps)
+        {
+            var mi = new MenuItem { Header = label, ToggleType = MenuItemToggleType.Radio, IsChecked = Math.Abs(beats - cur) < 1e-6 };
+            mi.Click += (_, _) => { session.SetLaunchQuantization(beats); changed(); };
+            menu.Items.Add(mi);
+        }
+        return menu;
+    }
+
+    internal static string QuantumLabel(Nota.Engine.Session session)
+    {
+        double q = session.LaunchQuantizationBeats;
+        foreach (var (beats, label) in QuantSteps) if (Math.Abs(beats - q) < 1e-6) return label;
+        return q > 0 ? BeatsText(q) : Loc.T("common.none");
+    }
+
     private static TextBlock Caps(string text) => new()
     {
         Text = text, FontSize = 8.5, FontWeight = FontWeight.SemiBold, Foreground = NotaPalette.TextTertiary, VerticalAlignment = VerticalAlignment.Center,
     };
 
-    private void SessionRec()
+    internal void SessionRec()
     {
         // A take in progress: keep it (it loops back), whatever the button's scene.
         var session = _engine.Session;
@@ -236,10 +246,7 @@ public sealed partial class SessionView
     public void SyncToolbar()
     {
         var session = _engine.Session;
-        double q = session.LaunchQuantizationBeats;
-        string ql = q > 0 ? BeatsText(q) : Loc.T("common.none");
-        foreach (var (beats, label) in QuantSteps) if (Math.Abs(beats - q) < 1e-6) ql = label;
-        if (_quantLabel is not null) _quantLabel.Text = ql;
+        if (_quantLabel is not null) _quantLabel.Text = QuantumLabel(session);
 
         bool follow = session.FollowEnabled;
         if (_followSwitch is not null) _followSwitch.IsOn = follow;
@@ -275,5 +282,6 @@ public sealed partial class SessionView
             _backBtn.Classes.Set("primary", _sessionActive);
             _backBtn.IsEnabled = _sessionActive;
         }
+        SyncLiveBack();
     }
 }

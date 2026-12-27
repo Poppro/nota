@@ -138,7 +138,7 @@ public partial class MainWindow
     // One entry per shed part, in bar order (ToolbarOverflow.Entries).
     private IEnumerable<Control> ShedEntries(MainWindowViewModel vm)
     {
-        foreach (var part in ToolbarOverflow.Entries(_shedSteps))
+        foreach (var part in ToolbarOverflow.Entries(_shedSteps, _liveTransport ? LiveLeavesOut : null))
         {
             switch (part)
             {

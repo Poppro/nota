@@ -21,6 +21,7 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using Nota.Application;
 using static Nota.App.DeviceCardKit;
 using Nota.Application.Localization;
@@ -263,7 +264,8 @@ public sealed partial class DeviceChainView
         right.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
         right.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
         right.Children.Add(badges);
-        Grid.SetColumn(power, 1); right.Children.Add(power);
+        bool dotFirst = LiveDraw.On;   // Live's device wears its switch before its name
+        if (!dotFirst) { Grid.SetColumn(power, 1); right.Children.Add(power); }
         // The Remove control (#110) after the power slot; on the instrument it takes the track.
         if (!s.Utility && s.CanDelete)
         {
@@ -280,7 +282,13 @@ public sealed partial class DeviceChainView
         headerGrid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
         headerGrid.ColumnDefinitions.Add(new ColumnDefinition(s.Compact ? GridLength.Auto : GridLength.Star));
         name.MaxWidth = 220;   // a mini card's preset is a small key (#540): the name takes the room left
-        headerGrid.Children.Add(name);
+        if (dotFirst && s.Bypassable)
+        {
+            power.Margin = new Thickness(-5, 0, 2, 0);
+            DockPanel.SetDock(power, Dock.Left);
+            headerGrid.Children.Add(new DockPanel { Children = { power, name } });
+        }
+        else headerGrid.Children.Add(name);
         Grid.SetColumn(right, 2); headerGrid.Children.Add(right);
         var headerBar = new Border
         {
@@ -527,6 +535,29 @@ public sealed partial class DeviceChainView
             IsHitTestVisible = false, IsVisible = sel,
         };
         if (!s.Utility) _selRings.Add(selRing);
+        if (dotFirst)
+        {
+            // Live marks a selected device by its title bar, with everything on it in dark ink.
+            selRing.BorderThickness = default;
+            var inks = new Dictionary<Glyph, IBrush?>();
+            var rest = name.Foreground;
+            void Tint()
+            {
+                bool on = selRing.IsVisible;
+                var ink = NotaPalette.InkOn(LivePaint.Selection);
+                headerBar.Background = on ? LivePaint.Selection : ShellHdr;
+                name.Foreground = on ? ink : rest;
+                foreach (var g in headerBar.GetVisualDescendants().OfType<Glyph>())
+                {
+                    if (on) inks.TryAdd(g, g.Foreground);
+                    if (on) g.Foreground = ink;
+                    else if (inks.TryGetValue(g, out var was)) g.Foreground = was;
+                }
+            }
+            Tint();
+            headerBar.AttachedToVisualTree += (_, _) => Tint();
+            selRing.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) Tint(); };
+        }
         // The outline and top edge are a box shadow (Shadow.Card), so the shell is not
         // clipped: the body clips itself, inside the rounded card.
         var shell = new Border

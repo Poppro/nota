@@ -165,8 +165,8 @@ public sealed partial class SessionView : UserControl
         AttachedToVisualTree += (_, _) => Nota.App.Input.Keys.Bindings.Changed += RebuildInspectorKeys;
         DetachedFromVisualTree += (_, _) => Nota.App.Input.Keys.Bindings.Changed -= RebuildInspectorKeys;
         // Preferences → Session grid turns the view at once (specs/108).
-        AttachedToVisualTree += (_, _) => { if (SettingsSvc is { } st) st.Changed += OnSettingsChanged; if (AcrossSetting != _across) Refresh(); };
-        DetachedFromVisualTree += (_, _) => { if (SettingsSvc is { } st) st.Changed -= OnSettingsChanged; };
+        AttachedToVisualTree += (_, _) => { if (SettingsSvc is { } st) st.Changed += OnSettingsChanged; NotaThemeService.Changed += OnLookChanged; if (AcrossSetting != _across) Refresh(); else OnLookChanged(); };
+        DetachedFromVisualTree += (_, _) => { if (SettingsSvc is { } st) st.Changed -= OnSettingsChanged; NotaThemeService.Changed -= OnLookChanged; };
         Focusable = true;
         FocusAdorner = null;
 
@@ -177,8 +177,8 @@ public sealed partial class SessionView : UserControl
         _inner.Children.Add(_cellScroll);
         _inner.Children.Add(_footerRow);
         _outerScroll.Content = _inner;
-        ApplyAxis();
-        var gridArea = new Border { Background = NotaPalette.BgSunken, Child = _outerScroll, BorderThickness = new Thickness(1), BorderBrush = Brushes.Transparent };
+        _outerScroll.ScrollChanged += (_, _) => PlacePinned();   // offset, viewport and extent alike
+        var gridArea = _gridArea = new Border { Background = NotaPalette.BgSunken, Child = _outerScroll, BorderThickness = new Thickness(1), BorderBrush = Brushes.Transparent };
         // A Browser drop on the empty part of the grid — past the last column (the last row when
         // the grid is turned), beyond the scenes — starts a new track (#313); cells and headers
         // take their own drops first.
@@ -217,11 +217,13 @@ public sealed partial class SessionView : UserControl
         Grid.SetColumn(_inspectorHost, 1); body.Children.Add(_inspectorHost);
 
         var root = new DockPanel();
-        var bar = BuildToolbar();
+        var bar = _toolbar = BuildToolbar();
         DockPanel.SetDock(bar, Dock.Top);
         root.Children.Add(bar);
         root.Children.Add(body);
         Content = root;
+        ApplyAxis();
+        _outerScroll.SizeChanged += (_, _) => FitLiveFiller();
 
         // A click anywhere in the view takes keyboard focus, so arrows / Enter / ⌘C… reach it.
         AddHandler(PointerPressedEvent, (_, _) => Focus(), Avalonia.Interactivity.RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -246,6 +248,8 @@ public sealed partial class SessionView : UserControl
         public ColumnHeader? Header;
         public readonly List<Control> Cells = new();
         public MixerParts? Mixer;
+        public Panel? Lane, Foot;           // Live look: the column's ground, lighter while selected
+        public TrackStatus? Status;         // Live look: the stop key and progress under the slots
         public SolidColorBrush Brush => ArrangementView.TrackBrush(ColorIndex);
     }
 
@@ -266,10 +270,17 @@ public sealed partial class SessionView : UserControl
         _sceneCells.Clear();
         _sceneCount = _engine.Session.SceneCount;
         ApplyAxis();
+        _pinned = [];
+        _fillers.Clear();
 
         BuildColumns();
-        AddSceneRail();
-        foreach (var c in _cols) AddColumn(c);
+        if (!_live) AddSceneRail();   // Live look: the scenes are the Master's column
+        bool filled = !_live;
+        foreach (var c in _cols)
+        {
+            if (!filled && c.Kind is ColKind.Return or ColKind.Master) { filled = true; AddLiveFiller(); }
+            AddColumn(c);
+        }
 
         // Keep the selection on something that still exists.
         if (_sel.Scene >= _sceneCount) _sel = _sel with { Scene = Math.Max(0, _sceneCount - 1) };
@@ -317,7 +328,7 @@ public sealed partial class SessionView : UserControl
                 Name = TrackNames.Of(_tracks, ti),
                 ColorIndex = ArrangementView.EffectiveColorIndex(_tracks, ti.Id),
                 GroupId = ti.GroupId,
-                Width = TrackColW,
+                Width = _live ? LiveTrackW : TrackColW,
             };
             if (ti.Kind == TrackKind.Group)
             {
@@ -340,10 +351,10 @@ public sealed partial class SessionView : UserControl
             _cols.Add(new Column
             {
                 Kind = ColKind.Return, TrackId = ti.Id, Name = TrackNames.Of(_tracks, ti), KindLabel = Loc.T("common.return"),
-                ColorIndex = ArrangementView.ReturnColorIndex(r++), Width = ReturnColW,
+                ColorIndex = ArrangementView.ReturnColorIndex(r++), Width = _live ? LiveReturnW : ReturnColW,
             });
         }
-        _cols.Add(new Column { Kind = ColKind.Master, TrackId = 0, Name = Loc.T("common.master"), KindLabel = "Out 1/2", ColorIndex = -1, Width = MasterColW });
+        _cols.Add(new Column { Kind = ColKind.Master, TrackId = 0, Name = Loc.T("common.master"), KindLabel = "Out 1/2", ColorIndex = -1, Width = _live ? LiveMasterW : MasterColW });
     }
 
     // ---- live state ---------------------------------------------------------------
@@ -378,6 +389,7 @@ public sealed partial class SessionView : UserControl
             foreach (var cell in c.Cells) (cell as ILiveCell)?.Tick();
             c.Header?.Sync();
             c.Mixer?.UpdateMeter();
+            c.Status?.Tick();
         }
         foreach (var sc in _sceneCells) sc.Tick();
         UpdateToolbar();
@@ -392,6 +404,7 @@ public sealed partial class SessionView : UserControl
     {
         var prev = _sel;
         _sel = sel;
+        _blockEnd = null;
         InvalidateAll();
         RebuildInspector();
         bool selectable = sel.Kind == SelKind.Slot ? ColumnFor(sel.TrackId) is not null : sel.Kind == SelKind.Bus && BusColumn(sel.TrackId) is not null;
@@ -567,6 +580,7 @@ public sealed partial class SessionView : UserControl
     private bool TakeSelection(bool cut)
     {
         if (_sel.Kind == SelKind.Bus) return true;   // a Return / Master has no clip to act on; keep it from reaching the Arrangement
+        if (HasBlock) return TakeBlock(cut);
         if (_sel.Kind != SelKind.Slot || !SlotFilled(_sel.TrackId, _sel.Scene)) return false;
         ClipTransfer.TookSlot(Launches.Slots, _sel.TrackId, _sel.Scene, cut);
         Say(cut ? Loc.T("session.cut_clip_paste_to_move") : Loc.T("session.copied_clip"));
@@ -583,13 +597,14 @@ public sealed partial class SessionView : UserControl
         if (ClipTransfer.FromArrangement(_engine.Tracks)) return PasteFromArrangement();
         if (_sel.Kind != SelKind.Slot || ClipTransfer.SlotOf(Launches.Slots) is not { } src) return false;
         if (ColumnFor(_sel.TrackId) is not { Kind: ColKind.Track }) return false;
+        if (ClipTransfer.SlotsOf(Launches.Slots) is { Count: > 1 } held) return PasteSlots(held);
         bool move = src.Cut && (src.TrackId, src.Scene) != (_sel.TrackId, _sel.Scene);
         if (!MoveOrCopySlot(src.TrackId, src.Scene, _sel.TrackId, _sel.Scene, move))
         {
             Say(Loc.T("session.paste_a_midi_clip_onto"));
             return true;
         }
-        if (move) ClipTransfer.SlotMoved(Launches.Slots, _sel.TrackId, _sel.Scene);
+        if (move) ClipTransfer.SlotMoved(Launches.Slots, (src.TrackId, src.Scene), (_sel.TrackId, _sel.Scene));
         Say(move ? Loc.T("session.moved_clip") : Loc.T("session.pasted_clip"));
         return true;
     }
@@ -634,6 +649,23 @@ public sealed partial class SessionView : UserControl
         return true;
     }
 
+    /// <summary>Asks for the selected track's name (the rename key on an empty slot).</summary>
+    internal bool RenameSelectedTrack()
+    {
+        if (_sel.Kind != SelKind.Slot || ColumnFor(_sel.TrackId) is not { Header: { } header } c) return false;
+        PromptRenameTrack(header, c.TrackId);
+        return true;
+    }
+
+    /// <summary>A new MIDI clip in the selected empty slot of a MIDI track.</summary>
+    internal bool InsertMidiClipAtSelection()
+    {
+        if (_sel.Kind != SelKind.Slot || ColumnFor(_sel.TrackId) is not { Kind: ColKind.Track, IsInstrument: true } c
+            || SlotFilled(c.TrackId, _sel.Scene)) return false;
+        InsertMidiClip(c.TrackId, _sel.Scene);
+        return true;
+    }
+
     /// <summary>F2: rename the selected clip or scene.</summary>
     public bool RenameSelection()
     {
@@ -669,6 +701,7 @@ public sealed partial class SessionView : UserControl
             Say(Loc.T("session.duplicated_scene"));
             return true;
         }
+        if (HasBlock) return DuplicateBlock();
         int below = _sel.Scene + 1;
         if (_sel.Kind != SelKind.Slot || !SlotFilled(_sel.TrackId, _sel.Scene)) return false;
         if (below >= _sceneCount || SlotFilled(_sel.TrackId, below)) { Say(Loc.T("session.the_slot_below_is_taken")); return true; }
@@ -689,6 +722,7 @@ public sealed partial class SessionView : UserControl
             Say(Loc.T("session.deleted_scene"));
             return true;
         }
+        if (HasBlock) return DeleteBlock();
         if (_sel.Kind != SelKind.Slot || _engine.Tracks.FindById(_sel.TrackId) is not { } track
             || !_engine.Session.TryClearSlot(track, _sel.Scene)) return false;
         RefreshSlot(_sel.TrackId, _sel.Scene);
@@ -721,6 +755,11 @@ public sealed partial class SessionView : UserControl
     // whole scene row (every track, folded groups' tracks included).
     private ClipRef[] SelectedSlots()
     {
+        if (HasBlock)
+        {
+            var cols = BlockCols;
+            return BlockClips(cols).Select(c => new ClipRef(cols[c.Col].TrackId, c.Scene)).ToArray();
+        }
         IEnumerable<int> tracks = _sel.Kind == SelKind.Scene
             ? NavCols.SelectMany(c => c.Kind == ColKind.Group ? c.Children : new List<int> { c.TrackId })
             : ColumnFor(_sel.TrackId) is { } col ? (col.Kind == ColKind.Group ? col.Children : new List<int> { col.TrackId }) : Enumerable.Empty<int>();
@@ -756,7 +795,9 @@ public sealed partial class SessionView : UserControl
         if (plain && e.Key is Key.Up or Key.Down or Key.Left or Key.Right)
         {
             var arrow = e.Key switch { Key.Up => GridArrow.Up, Key.Down => GridArrow.Down, Key.Left => GridArrow.Left, _ => GridArrow.Right };
-            Move(SessionGridNav.FromArrow(arrow, _across), NavCols);
+            var step = SessionGridNav.FromArrow(arrow, _across);
+            if (_live && (e.KeyModifiers & KeyModifiers.Shift) != 0 && StepBlock(step)) return true;   // ⇧: the block grows or shrinks
+            Move(step, NavCols);
             return true;
         }
         // The rest are bindings: the Session's own and the shared editing actions, which act on
@@ -788,7 +829,9 @@ public sealed partial class SessionView : UserControl
             SelKind.Bus => new GridPos(GridSelKind.Bus, buses.FindIndex(c => BusId(c) == _sel.TrackId), _sel.Scene),
             _ => new GridPos(GridSelKind.Slot, Math.Max(0, nav.FindIndex(c => c.TrackId == _sel.TrackId)), _sel.Scene),
         };
-        var to = SessionGridNav.Step(at, step, nav.Count, buses.Count, _sceneCount);
+        var to = _live
+            ? SessionGridNav.StepScenesLast(at, step, nav.Count, buses.Count - 1, _sceneCount)
+            : SessionGridNav.Step(at, step, nav.Count, buses.Count, _sceneCount);
         if (to == at && _sel.Kind != SelKind.Slot) return;
         switch (to.Kind)
         {

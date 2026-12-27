@@ -1,0 +1,167 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- What the Live look changes in the shared styles (docs/LIVE-WORKSPACE.md): small type, low
+     controls that touch, and flat boxes; lit is amber with dark ink, picked is pale blue. Worn
+     on top of NotaTheme.axaml by LiveLook.Wear. Colours: palette tokens and LivePaint. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:Nota.App"
+        x:Class="Nota.App.LiveLook">
+
+  <!-- ===== The control bar: 21px boxes on the frame ===== -->
+  <Style Selector="Border.transport">
+    <Setter Property="Background" Value="{DynamicResource Live.Frame}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="6,0"/>
+  </Style>
+  <Style Selector="Border.transport Border.console">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Height" Value="21"/>
+    <Setter Property="Padding" Value="0"/>
+  </Style>
+  <Style Selector="Border.transport Border.segmented">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Padding" Value="0"/>
+  </Style>
+  <Style Selector="Border.transport Button.tp-icon, Border.transport ToggleButton.tp-icon, Border.transport Button.tp-play, Border.transport ToggleButton.seg.view">
+    <Setter Property="Height" Value="21"/>
+    <Setter Property="Width" Value="24"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Panel}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}"/>
+  </Style>
+  <Style Selector="Border.transport Border.console Button.tp-icon, Border.transport Border.console ToggleButton.tp-icon, Border.transport Button.tp-play">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Width" Value="26"/>
+  </Style>
+  <Style Selector="Border.transport ToggleButton.tp-icon.rec">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}"/>
+  </Style>
+  <Style Selector="Border.transport Button.tp-play.playing, Border.transport Button.tp-play.playing.session">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource Live.Playing}"/>
+  </Style>
+  <Style Selector="Border.transport Button.tp-play.playing:pointerover /template/ ContentPresenter#PART_ContentPresenter, Border.transport Button.tp-play.playing.session:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Well}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Live.Playing}"/>
+  </Style>
+  <Style Selector="Border.transport Button.cell, Border.transport ToggleButton.cell, Border.transport Button.pill, Border.transport ToggleButton.chip, Border.transport Button.chip">
+    <Setter Property="Height" Value="21"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Panel}"/>
+  </Style>
+  <Style Selector="Border.transport Button.pill, Border.transport ToggleButton.chip, Border.transport Button.chip, Border.transport Button.cell">
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="Padding" Value="8,0"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}"/>
+  </Style>
+  <Style Selector="Border.transport Border.readout">
+    <Setter Property="Height" Value="21"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.Panel}"/>
+    <Setter Property="Padding" Value="8,0"/>
+  </Style>
+  <Style Selector="Border.transport TextBlock.Readout">
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontWeight" Value="Normal"/>
+  </Style>
+  <Style Selector="Border.transport TextBlock.CellLabel">
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}"/>
+  </Style>
+  <Style Selector="Border.transport app|DragNumber TextBlock, Border.transport TextBlock.slash">
+    <Setter Property="FontWeight" Value="Normal"/>
+  </Style>
+
+  <!-- ===== Lit: solid amber, dark ink ===== -->
+  <Style Selector="ToggleButton:checked /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.seg:checked /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.seg:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                   ToggleButton.chip:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent}"/>
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Live.AccentInk}"/>
+  </Style>
+  <Style Selector="ToggleButton:checked, ToggleButton.seg:checked, ToggleButton.chip:checked, ToggleButton.pill:checked,
+                   Border.transport ToggleButton.tp-icon:checked, Border.transport ToggleButton.seg.view:checked, Border.transport ToggleButton.chip:checked">
+    <Setter Property="Foreground" Value="{DynamicResource Live.AccentInk}"/>
+  </Style>
+  <Style Selector="ToggleButton.tp-icon.rec:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.Record}"/>
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.RecordInk}"/>
+  </Style>
+  <Style Selector="Border.transport ToggleButton.tp-icon.rec:checked">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.RecordInk}"/>
+  </Style>
+  <Style Selector="Border.transport ToggleButton.tp-icon.paused:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Live.Hot}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Live.HotInk}"/>
+  </Style>
+
+  <!-- An eye says shown or hidden by its own drawing: never lit. -->
+  <Style Selector="ToggleButton.ghost-eye:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.ghost-eye:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.TextPrimary}"/>
+  </Style>
+
+  <!-- ===== Picked: pale blue, dark ink ===== -->
+  <Style Selector="ListBox.browser ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Live.Selection}"/>
+  </Style>
+  <Style Selector="ListBox.browser ListBoxItem:selected app|Glyph">
+    <Setter Property="Foreground" Value="{DynamicResource Live.SelectionInk}"/>
+  </Style>
+  <Style Selector="ListBoxItem:selected Border.RowEdge">
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+
+  <!-- ===== The browser: a labelled list of places, low rows ===== -->
+  <Style Selector="Border.RailTab">
+    <Setter Property="Height" Value="18"/>
+  </Style>
+  <Style Selector="Border.RailKey, Border.RailTab.active Border.RailKey">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Width" Value="20"/>
+    <Setter Property="Height" Value="18"/>
+  </Style>
+  <Style Selector="Border.RailTab.active">
+    <Setter Property="Background" Value="{DynamicResource Live.Selection}"/>
+  </Style>
+  <Style Selector="Border.RailTab TextBlock">
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}"/>
+  </Style>
+  <Style Selector="Border.RailTab.active TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Live.SelectionInk}"/>
+  </Style>
+  <Style Selector="Border.RailTab.active app|Glyph">
+    <Setter Property="Foreground" Value="{DynamicResource Live.SelectionInk}"/>
+  </Style>
+  <Style Selector="Border.RailTab.active Border.RailBar">
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+  <Style Selector="TextBlock.RowName, TextBlock.RowName.child">
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontWeight" Value="Normal"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}"/>
+  </Style>
+  <!-- After RowName: of two styles that match, the later one wins. -->
+  <Style Selector="ListBox.browser ListBoxItem:selected TextBlock, ListBox.browser ListBoxItem:selected TextBlock.RowName.child">
+    <Setter Property="Foreground" Value="{DynamicResource Live.SelectionInk}"/>
+  </Style>
+  <Style Selector="TextBox.search">
+    <Setter Property="FontSize" Value="11"/>
+  </Style>
+
+  <!-- ===== Tabs and keys of the lower panels ===== -->
+  <Style Selector="app|ClipSidePanel Button, app|ClipSidePanel ToggleButton, app|ClipEditorView Button, app|ClipEditorView ToggleButton, app|AudioClipEditorView Button, app|AudioClipEditorView ToggleButton">
+    <Setter Property="Height" Value="18"/>
+    <Setter Property="FontSize" Value="11"/>
+  </Style>
+  <Style Selector="ToggleButton.seg">
+    <Setter Property="Height" Value="18"/>
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}"/>
+  </Style>
+  <Style Selector="Border.segmented">
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+</Styles>

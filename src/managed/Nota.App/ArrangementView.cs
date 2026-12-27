@@ -96,7 +96,7 @@ public sealed partial class ArrangementView : UserControl
 
     // Header column width and track row heights are user-resizable (ArrangementView.Sizing.cs).
     private double HeaderW => _headerW;
-    private const double GroupRowHeight = 26;    // a group row: a slim titled bar, no controls
+    private static double GroupRowHeight => LiveDraw.On ? 19 : 26;    // a group row: a slim titled bar, no controls
     private const double RulerH = 24;
     private const double SectionsH = 22;    // song-structure lane above the ruler
 
@@ -383,7 +383,8 @@ public sealed partial class ArrangementView : UserControl
         _overviewRange.PropertyChanged += (_, e) => { if (e.Property == TextBlock.TextProperty) FitZoomLabel(); };
         _zoomBar = zoomBar;
         _tracksCaption.Text = Loc.T("modular.tracks");
-        var topLeft = HeaderPanel(new Panel { Children = { zoomBar, _tracksCaption } });
+        _liveSet = BuildLiveSet();
+        var topLeft = HeaderPanel(new Panel { Children = { zoomBar, _tracksCaption, _liveSet } });
         var topGrid = _topGrid = new Grid { Height = RulerH };
         topGrid.Children.Add(topLeft);
         topGrid.Children.Add(_ruler);
@@ -491,7 +492,7 @@ public sealed partial class ArrangementView : UserControl
         bottomGrid.Children.Add(bottomLeft);
         bottomGrid.Children.Add(_hScroll);
         AddSideRow(bottomGrid, bottomLeft, _hScroll);
-        var bottom = new Border { BorderThickness = new Thickness(0, 1, 0, 0), Child = bottomGrid };
+        var bottom = _scrollRow = new Border { BorderThickness = new Thickness(0, 1, 0, 0), Child = bottomGrid };
         bottom.BindResource(Border.BackgroundProperty, "Brush.BgSunken");
         bottom.BindResource(Border.BorderBrushProperty, "Brush.Hairline");
 
@@ -506,6 +507,8 @@ public sealed partial class ArrangementView : UserControl
         DockPanel.SetDock(_sectionsRow, Dock.Top);
         DockPanel.SetDock(_meterRow, Dock.Top);
         DockPanel.SetDock(top, Dock.Top);
+        _liveTimeRow = BuildLiveTimeRow();
+        DockPanel.SetDock(_liveTimeRow, Dock.Bottom);
         DockPanel.SetDock(bottom, Dock.Bottom);
         DockPanel.SetDock(_footerScroller, Dock.Bottom);
         DockPanel.SetDock(footerSeam, Dock.Bottom);
@@ -513,6 +516,7 @@ public sealed partial class ArrangementView : UserControl
         root.Children.Add(_sectionsRow);   // …then the named song sections
         root.Children.Add(_meterRow);
         root.Children.Add(top);
+        root.Children.Add(_liveTimeRow);
         root.Children.Add(bottom);
         root.Children.Add(_footerScroller);
         root.Children.Add(footerSeam);     // docked after the footer → sits on top of it
@@ -597,8 +601,11 @@ public sealed partial class ArrangementView : UserControl
         set
         {
             if (_headerLook == value) return;
+            bool live = LiveHeaders;
             _headerLook = value;
-            RebuildHeaders();
+            DressLiveArrangement();
+            if (live != LiveHeaders) FollowLookSizes(LiveHeaders);
+            else RebuildHeaders();
             _lanes.InvalidateVisual();   // a group lane's wash follows the look
         }
     }
@@ -715,7 +722,7 @@ public sealed partial class ArrangementView : UserControl
     public void RecenterOnPlayhead()
     {
         _playheadViewport.Center();
-        _ruler.InvalidateVisual();
+        RepaintRulers();
         _sectionsLane.InvalidateVisual();
         _lanes.InvalidateVisual();
         _overlay.InvalidateVisual();
@@ -773,7 +780,7 @@ public sealed partial class ArrangementView : UserControl
         if (!moved && !scrolled && !loopChanged) return;
         // Only the overlay (playhead + loop band) moves each tick — the lane surface
         // beneath is unchanged, so leave it be to avoid a full clip/waveform repaint.
-        _ruler.InvalidateVisual();
+        RepaintRulers();
         if (_sectionsRow.IsVisible) _sectionsLane.InvalidateVisual();
         _overlay.InvalidateVisual();
         _footerLanes.InvalidateVisual();
@@ -957,6 +964,7 @@ public sealed partial class ArrangementView : UserControl
     public void UpdateMeters()
     {
         if (_engine is not { } live) return;
+        FollowMainPair();
         _meterBatch.Refresh(live.Mixer);
         foreach (var (id, bar) in _meters)
         {
@@ -1040,7 +1048,7 @@ public sealed partial class ArrangementView : UserControl
     private void Redraw()
     {
         PositionMeterMarkers();
-        _ruler.InvalidateVisual();
+        RepaintRulers();
         _sectionsLane.InvalidateVisual();   // spans follow scroll + zoom
         _lanes.InvalidateVisual();
         _overlay.InvalidateVisual();   // playhead/loop band track scroll+zoom+loop edits
@@ -2262,6 +2270,7 @@ public sealed partial class ArrangementView : UserControl
     private void RebuildHeaders()
     {
         ComputeTraySlices();
+        if (LiveHeaders) NumberLiveTracks();
         _headers.Children.Clear();
         _meters.Clear();
         _volFaders.Clear();
@@ -2290,6 +2299,7 @@ public sealed partial class ArrangementView : UserControl
 
     private Control BuildHeaderCard(TrackVM t)
     {
+        if (LiveHeaders) return BuildLiveCard(t);
         if (IsSlimRow(t)) return BuildGroupBar(t);
         return BuildTrackCard(t);
     }
@@ -2447,7 +2457,7 @@ public sealed partial class ArrangementView : UserControl
             dock.Children.Add(titleName);
             nameCell = dock;
         }
-        var nameAndTag = new NameTagPanel { Children = { nameCell, typeTag } };
+        Control nameAndTag = new NameTagPanel { Children = { nameCell, typeTag } };
         Grid.SetColumn(nameAndTag, 1);
         nameRow.Children.Add(nameAndTag);
 
@@ -2783,6 +2793,7 @@ public sealed partial class ArrangementView : UserControl
     // group rows and card-surface tracks, the selected row's spine in the accent.
     private void PaintHeaderFill(Border card, TrackVM t, bool selected, Border spine, IBrush spineIdle)
     {
+        if (LiveHeaders) { card.Background = selected ? LivePaint.Lit : NotaPalette.Panel; return; }
         IBrush rest = ClassicHeaders ? Brush(t.IsGroup ? "Brush.SurfaceRaised" : "Brush.SurfaceCard") : Brush("Brush.Panel");
         IBrush fill = selected ? SelHeaderBg : (t.Frozen || t.LiveRole != 0) ? FrozenHeaderBg : rest;
         if (_trayLayers.TryGetValue(t.Id, out var layer) && layer.IsMember)
@@ -3126,20 +3137,23 @@ public sealed partial class ArrangementView : UserControl
         };
         void Show() => value.Text = sources.Find(x => x.src == current).name ?? sources[0].name;
         Show();
+        bool live = LiveHeaders;
+        IBrush rest = live ? LivePaint.Box : NotaPalette.Well;
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 4 };
-        grid.Children.Add(new TextBlock { Text = Loc.T("arrangement.in"), FontSize = NotaType.Caption, Foreground = Brush("Brush.TextTertiary"), VerticalAlignment = VerticalAlignment.Center });
+        if (!live) grid.Children.Add(new TextBlock { Text = Loc.T("arrangement.in"), FontSize = NotaType.Caption, Foreground = Brush("Brush.TextTertiary"), VerticalAlignment = VerticalAlignment.Center });
         Grid.SetColumn(value, 1);
         grid.Children.Add(value);
-        var chev = new Glyph(GlyphKind.ChevronDown, 7) { Foreground = Brush("Brush.TextTertiary"), VerticalAlignment = VerticalAlignment.Center };
+        var chev = new Glyph(live ? GlyphKind.CaretDown : GlyphKind.ChevronDown, live ? 8 : 7) { Foreground = Brush("Brush.TextTertiary"), VerticalAlignment = VerticalAlignment.Center };
         Grid.SetColumn(chev, 2);
         grid.Children.Add(chev);
         var box = new Border
         {
-            Height = ChipD, CornerRadius = NotaRadius.Cell, Background = NotaPalette.Well, Padding = new Thickness(6, 0, 5, 0),
+            Height = live ? LiveBoxH : ChipD, CornerRadius = NotaRadius.Cell, Background = rest, Padding = new Thickness(live ? 4 : 6, 0, live ? 2 : 5, 0),
+            BorderBrush = LivePaint.BoxEdge, BorderThickness = new Thickness(live ? 1 : 0),
             Cursor = new Cursor(StandardCursorType.Hand), VerticalAlignment = VerticalAlignment.Center, Child = grid,
         };
         box.PointerEntered += (_, _) => box.Background = NotaPalette.WellTrack;
-        box.PointerExited += (_, _) => box.Background = NotaPalette.Well;
+        box.PointerExited += (_, _) => box.Background = rest;
         box.PointerPressed += (_, e) =>
         {
             if (!e.GetCurrentPoint(box).Properties.IsLeftButtonPressed) return;
@@ -3260,7 +3274,8 @@ public sealed partial class ArrangementView : UserControl
 
     private static Border HeaderKey(Control child) => new()
     {
-        Width = ChipD, Height = ChipD, CornerRadius = NotaRadius.Cell, Child = child,
+        Width = LiveDraw.On ? 21 : ChipD, Height = LiveDraw.On ? LiveBoxH : ChipD,
+        BorderBrush = LivePaint.BoxEdge, BorderThickness = new Thickness(LiveDraw.On ? 1 : 0), CornerRadius = NotaRadius.Cell, Child = child,
         Cursor = new Cursor(StandardCursorType.Hand), VerticalAlignment = VerticalAlignment.Center,
     };
 
@@ -3273,8 +3288,8 @@ public sealed partial class ArrangementView : UserControl
         ToolTip.SetTip(chip, TrackArming.Tip);
         void Paint()
         {
-            chip.Background = state ? NotaPalette.Record : NotaPalette.Well;
-            disc.Foreground = state ? NotaPalette.RecordInk : NotaPalette.Record;
+            chip.Background = state ? NotaPalette.Record : LiveDraw.On ? LivePaint.Box : NotaPalette.Well;
+            disc.Foreground = state ? NotaPalette.RecordInk : LiveDraw.On ? NotaPalette.TextSecondary : NotaPalette.Record;
         }
         Paint();
         chip.PointerPressed += (_, e) =>
@@ -3296,7 +3311,7 @@ public sealed partial class ArrangementView : UserControl
         var chip = HeaderKey(tb);
         void Paint()
         {
-            chip.Background = state ? onFill : NotaPalette.Well;
+            chip.Background = state ? onFill : LiveDraw.On ? LivePaint.Box : NotaPalette.Well;
             tb.Foreground = state ? NotaPalette.InkOn(onFill) : NotaPalette.TextSecondary;
         }
         Paint();
@@ -3374,6 +3389,7 @@ public sealed partial class ArrangementView : UserControl
     // Footer row i: a return (its bus volume) or, last, the master (the transport's master volume).
     private Control BuildFooterCard(int i)
     {
+        if (LiveHeaders) return BuildLiveFooter(i);
         double h = FooterRowHeight(i);
         if (i < _returns.Count)
         {
@@ -3556,19 +3572,23 @@ public sealed partial class ArrangementView : UserControl
             BorderThickness = CardBorder,
             Child = grid,
         };
-        if (trackId > 0)
-            card.PointerPressed += (_, e) =>
-            {
-                if (e.GetCurrentPoint(card).Properties.IsRightButtonPressed) { ShowFooterMenu(card, trackId); return; }
-                if (TryOpenHeaderDevices(e, card, trackId)) return;
-                if (ret is not null && (e.KeyModifiers & KeyModifiers.Shift) != 0) { SelectReturnRange(trackId); e.Handled = true; return; }
-                if (ret is not null && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0)
-                {
-                    ToggleReturnInSelection(trackId); e.Handled = true; return;
-                }
-                Select(trackId, -1);
-            };
+        if (trackId > 0) AttachFooterGestures(card, trackId, ret is not null);
         return card;
+    }
+
+    private void AttachFooterGestures(Border card, int trackId, bool isReturn)
+    {
+        card.PointerPressed += (_, e) =>
+        {
+            if (e.GetCurrentPoint(card).Properties.IsRightButtonPressed) { ShowFooterMenu(card, trackId); return; }
+            if (TryOpenHeaderDevices(e, card, trackId)) return;
+            if (isReturn && (e.KeyModifiers & KeyModifiers.Shift) != 0) { SelectReturnRange(trackId); e.Handled = true; return; }
+            if (isReturn && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0)
+            {
+                ToggleReturnInSelection(trackId); e.Handled = true; return;
+            }
+            Select(trackId, -1);
+        };
     }
 
     // Context menu for a send/return or the master row: rename, colour and height (the same

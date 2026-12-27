@@ -51,12 +51,12 @@ internal sealed class ThemeAccess : IThemeAccess
         return NotaThemes.Find(NotaThemeService.WornTheme?.Id)?.Id ?? NotaThemeService.Choice.Single;
     }
 
-    // "new" | "classic", or null (meaning: the default for the call); anything else is the client's mistake.
+    // "new" | "classic" | "live", or null (meaning: the default for the call); anything else is the client's mistake.
     private static Look? ParseLook(string? look)
     {
         if (string.IsNullOrWhiteSpace(look)) return null;
         return Looks.Parse(look.Trim().ToLowerInvariant())
-            ?? throw new ArgumentException($"Unknown look '{look}' — use \"{Looks.NewId}\" or \"{Looks.ClassicId}\".");
+            ?? throw new ArgumentException($"Unknown look '{look}' — use \"{Looks.NewId}\", \"{Looks.ClassicId}\" or \"{Looks.LiveId}\".");
     }
 
     public ThemeCatalogue Catalogue()

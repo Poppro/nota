@@ -172,7 +172,14 @@ public sealed class KeyBindings
 
     private static bool MenuChord(KeyAction a, Shortcut chord) => a.IsMenuCommand && !a.NoMenuKey && chord.CanMenuGesture;
 
-    private static bool Overlap(KeyAction a, KeyAction b, Shortcut chord) =>
+    // With the computer keyboard as a switch (Live-style workspace) a letter is a note or a
+    // command, never both at once, so the note map shares its letters with the commands.
+    private bool Overlap(KeyAction a, KeyAction b, Shortcut chord) =>
+        a.Scope == b.Scope
+        || !(LiveWorkspace.KeyboardOf(_settings) != TypingKeyboard.Always && (a.Scope == KeyScope.Notes || b.Scope == KeyScope.Notes))
+        && OverlapInLayers(a, b, chord);
+
+    private static bool OverlapInLayers(KeyAction a, KeyAction b, Shortcut chord) =>
         a.Scope == b.Scope
         || a.Scope.IsWindowLayer() && b.Scope.IsWindowLayer()
         || MenuChord(a, chord) || MenuChord(b, chord);
@@ -211,6 +218,15 @@ public sealed class KeyBindings
     {
         _settings.KeyBindings.Clear();
         Commit();
+    }
+
+    /// <summary>The settings' keys were rewritten as a whole (the Live-style workspace switched on
+    /// or off): read them again and tell everyone who shows one.</summary>
+    public void Reload()
+    {
+        _settings.KeyBindings ??= new();
+        Rebuild();
+        Changed?.Invoke();
     }
 
     // Writes an override slot; a slot equal to its default is dropped, and an entry with both

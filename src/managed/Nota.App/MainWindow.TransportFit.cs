@@ -100,7 +100,7 @@ public partial class MainWindow
 
         var order = TransportShedOrder;
         foreach (var step in order)
-            foreach (var c in step) SetShown(c, true);
+            foreach (var c in step) SetShown(c, !LeftOut(c));
 
         int hidden = 0;
         while (NaturalTransportWidth() > avail && hidden < order.Length)
@@ -110,7 +110,7 @@ public partial class MainWindow
         }
 
         _shedSteps = hidden;
-        OverflowDot.IsVisible = hidden > 0;
+        OverflowDot.IsVisible = hidden > 0 && !_liveTransport;   // the Live look's ⋯ always holds something
         TransportGrid.InvalidateMeasure();
     }
 

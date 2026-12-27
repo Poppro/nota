@@ -70,6 +70,8 @@ public partial class MainWindow
         B("edit.toggleClipActive", () => { if (Timeline.ToggleSelectedClipsActive()) { _session?.Refresh(); if (_vm is not null) _vm.StatusText = Loc.T("main.toggled_clip_s"); } },
             c => Need(c.SelectedClips > 0, Loc.T("main.commands.select_a_clip_first")));
 
+        BindLiveCommands((id, run) => B(id, run));   // docs/LIVE-WORKSPACE.md
+
         // ---- View
         B("view.arrangement", () => SetView(MainView.Arrangement));
         B("view.session", () => SetView(MainView.Session));

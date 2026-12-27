@@ -17,7 +17,7 @@ internal static class LooksCheck
         // ---- Resolve / Store ----------------------------------------------------------------
         var cases = new (string Stored, Look Want)[]
         {
-            ("", Look.New), ("new", Look.New), ("classic", Look.Classic), ("Classic", Look.New), ("x", Look.New),
+            ("", Look.New), ("new", Look.New), ("classic", Look.Classic), ("live", Look.Live), ("Classic", Look.New), ("x", Look.New),
         };
         foreach (var (stored, want) in cases)
         {
@@ -25,20 +25,20 @@ internal static class LooksCheck
             var got = Looks.Resolve(s);
             yield return (got == want && s.Look == stored, $"looks: \"{stored}\" reads as {want} and is not rewritten (got {got})");
         }
-        foreach (var look in new[] { Look.New, Look.Classic })
+        foreach (var look in new[] { Look.New, Look.Classic, Look.Live })
         {
             var s = new Settings();
             Looks.Store(s, look);
             yield return (Looks.Resolve(s) == look, $"looks: {look} round-trips through settings (\"{s.Look}\")");
         }
         yield return (new Settings().Look == "" && Looks.Resolve(new Settings()) == Look.New, "looks: a fresh install is New");
-        yield return (Looks.Parse("classic") == Look.Classic && Looks.Parse("new") == Look.New && Looks.Parse("old") is null,
+        yield return (Looks.Parse("classic") == Look.Classic && Looks.Parse("new") == Look.New && Looks.Parse("live") == Look.Live && Looks.Parse("old") is null,
             "looks: MCP ids parse; an unknown id is refused");
 
         // ---- Clip style (User Story 4) --------------------------------------------------------
         foreach (var (stored, look, want) in new (string, string, ClipStyle)[]
                  {
-                     ("", "", ClipStyle.Tinted), ("", "classic", ClipStyle.Solid), ("tinted", "classic", ClipStyle.Tinted),
+                     ("", "", ClipStyle.Tinted), ("", "classic", ClipStyle.Solid), ("tinted", "classic", ClipStyle.Tinted), ("", "live", ClipStyle.Solid),
                      ("solid", "", ClipStyle.Solid), ("x", "classic", ClipStyle.Solid), ("x", "", ClipStyle.Tinted),
                  })
         {

@@ -269,6 +269,15 @@ public sealed class Settings
     /// version still reaches everyone who never touched that key.</summary>
     public Dictionary<string, KeyBindingOverride> KeyBindings { get; set; } = new();
 
+    /// <summary>The computer keyboard as a piano: "" plays notes on every letter no command uses
+    /// (the default); "on" / "off" make it a switch, as the Live-style workspace has it
+    /// (<see cref="LiveWorkspace.KeyboardOf"/>).</summary>
+    public string ComputerKeyboard { get; set; } = "";
+
+    /// <summary>What the Live-style workspace replaced; null while it is off
+    /// (<see cref="LiveWorkspace"/>).</summary>
+    public WorkspaceBackup? WorkspaceBackup { get; set; }
+
     /// <summary>Adding a plug-in by hand (browser, drag & drop, palette) opens its editor window
     /// right away (#250). On by default; Preferences → Plug-ins.</summary>
     public bool OpenPluginWindowOnInsert { get; set; } = true;
@@ -496,6 +505,10 @@ public interface ISettingsService
 {
     Settings Current { get; }
     void Save();
+
+    /// <summary>No settings were stored when the app started. Stays true for the whole run.</summary>
+    bool IsFirstRun => false;
+
     /// <summary>Fired after Save() so views can re-apply settings live.</summary>
     event Action? Changed;
 

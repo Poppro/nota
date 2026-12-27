@@ -169,6 +169,9 @@ public sealed partial class SessionView
     }
 
     // The key an action button names: the user's binding (specs/096), or none.
+    // The Session's own rename key or, where it gave it up, the one that renames everywhere.
+    private static string RenameKeys => K("session.rename") is { Length: > 0 } own ? own : K("edit.rename");
+
     private static string K(string id) => Nota.App.Input.Keys.Bindings.Glyphs(id);
 
     private static Control Actions(params (string Label, string Key, Action Click)[] actions)
@@ -340,7 +343,7 @@ public sealed partial class SessionView
         s.Children.Add(Swatches(p.Color, idx => Set(x => x with { Color = idx })));
         s.Children.Add(Actions(
             (Loc.T("common.duplicate"), K("edit.duplicate"), () => DuplicateSelection()),
-            (Loc.T("session.inspector.rename"), K("session.rename"), () => RenameSelection()),
+            (Loc.T("session.inspector.rename"), RenameKeys, () => RenameSelection()),
             (Loc.T("session.inspector.to_arrangement"), K("edit.copyToOtherView"), () => CopySelectionToArrangement()),
             (Loc.T("common.edit"), "", () => SlotEditRequested?.Invoke(id, scene)),
             (Loc.T("common.delete"), K("edit.delete"), () => DeleteSelection())));
@@ -422,7 +425,7 @@ public sealed partial class SessionView
             (Loc.T("session.launch"), "", () => LaunchSceneRow(scene)),
             (Loc.T("session.inspector.insert_below"), K("session.insertScene"), () => InsertSceneAtSelection()),
             (Loc.T("common.duplicate"), K("edit.duplicate"), () => DuplicateSelection()),
-            (Loc.T("session.inspector.rename"), K("session.rename"), () => RenameSelection()),
+            (Loc.T("session.inspector.rename"), RenameKeys, () => RenameSelection()),
             (Loc.T("session.inspector.to_arrangement"), K("edit.copyToOtherView"), () => CopySelectionToArrangement()),
             (Loc.T("common.delete"), K("edit.delete"), () => DeleteSelection())));
     }

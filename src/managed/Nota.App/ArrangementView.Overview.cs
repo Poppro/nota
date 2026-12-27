@@ -47,14 +47,14 @@ public sealed partial class ArrangementView
     // the ruler row, style guide), then the strip itself over the lane column.
     private Border BuildOverviewRow()
     {
-        var label = new TextBlock
+        var label = _overviewLabel = new TextBlock
         {
             Text = Loc.T("arrangement.overview.overview"), Classes = { "SectionLabel" },
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(NameGap, 0, 0, 0),
         };
-        var grid = new Grid { Height = OverviewH };
+        var grid = _overviewGrid = new Grid { Height = OverviewH };
         var header = HeaderPanel(label);
         grid.Children.Add(header);
         grid.Children.Add(_overview);

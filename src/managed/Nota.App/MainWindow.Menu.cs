@@ -138,7 +138,13 @@ public partial class MainWindow
     private void OnMenuInsertScene(object? sender, EventArgs e)
     {
         if (_vm is null || _session is null) return;
-        if (!_session.IsVisible) { _vm.StatusText = Loc.T("main.menu.scenes_live_in_the_session"); return; }
+        if (!_session.IsVisible)
+        {
+            // In the Arrangement with a time range there is one thing to insert: time. (⌘I, as in Live.)
+            if (Timeline.HasTimeSelection) OnMenuInsertSilence(sender, e);
+            else _vm.StatusText = Loc.T("main.menu.scenes_live_in_the_session");
+            return;
+        }
         _session.InsertSceneAtSelection();
     }
     private void OnMenuExport(object? sender, EventArgs e) => _ = DoExportAsync();

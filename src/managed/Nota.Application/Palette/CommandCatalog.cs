@@ -47,6 +47,9 @@ public static class CommandCatalog
         C("edit.duplicateTime", Loc.T("common.duplicate_time"), Loc.T("common.edit"), Shortcut.CmdShift('D'), "repeat range", view: "Arrangement"),
         C("edit.insertSilence", Loc.T("common.insert_silence"), Loc.T("common.edit"), Shortcut.CmdShift('I'), "gap space", view: "Arrangement"),
         C("edit.lockEnvelopes", Loc.T("commands.lock_envelopes"), Loc.T("common.edit"), "", "automation pin"),
+        C("edit.rename", Loc.T("commands.rename_selected"), Loc.T("common.edit"), "", "name title label"),
+        C("edit.insertMidiClip", Loc.T("commands.insert_midi_clip"), Loc.T("common.edit"), "", "new empty clip pattern"),
+        C("edit.drawMode", Loc.T("commands.draw_mode"), Loc.T("common.edit"), "", "pencil pen tool notes"),
         C("edit.cut", Loc.T("common.cut"), Loc.T("common.edit"), "", ""),
         C("edit.copy", Loc.T("common.copy"), Loc.T("common.edit"), "", ""),
         C("edit.paste", Loc.T("common.paste"), Loc.T("common.edit"), "", ""),
@@ -59,6 +62,7 @@ public static class CommandCatalog
         // ---- View -------------------------------------------------------------------------
         C("view.arrangement", Loc.T("commands.show_arrangement"), Loc.T("commands.view"), "", "timeline linear"),
         C("view.session", Loc.T("commands.show_session"), Loc.T("commands.view"), "", "clips grid launch"),
+        C("view.toggleMain", Loc.T("commands.toggle_session_arrangement"), Loc.T("commands.view"), "", "switch swap other view tab"),
         C("view.modular", Loc.T("commands.show_modular"), Loc.T("commands.view"), "", "graph patch cv"),
         C("view.mixer", Loc.T("commands.show_mixer"), Loc.T("commands.view"), Shortcut.CmdShift('M'), "faders channels"),
         C("view.controller", Loc.T("commands.show_controller"), Loc.T("commands.view"), "", "on-screen midi keyboard piano keys play notes virtual"),
@@ -70,6 +74,7 @@ public static class CommandCatalog
         C("view.connectPhone", Loc.T("commands.connect_phone"), Loc.T("commands.view"), "", "remote mobile qr"),
         C("view.articulationMaps", Loc.T("commands.articulation_maps"), Loc.T("commands.view"), "", "expression map keyswitch articulation manager library"),
         C("view.toggleBrowser", Loc.T("commands.toggle_browser"), Loc.T("commands.view"), "", "library sidebar"),
+        C("view.searchBrowser", Loc.T("commands.search_browser"), Loc.T("commands.view"), "", "find library"),
         C("view.toggleDetail", Loc.T("commands.toggle_detail_panel"), Loc.T("commands.view"), "", "devices clip"),
         C("view.maximizeDetail", Loc.T("commands.clip_editor_fills_the_window"), Loc.T("commands.view"), Shortcut.CmdShift('F'), "maximize maximise full detail panel piano roll restore split"),
         C("view.showDevices", Loc.T("commands.show_devices"), Loc.T("commands.view"), "", "chain detail"),
@@ -91,6 +96,13 @@ public static class CommandCatalog
         C("edit.deleteSectionWithContent", Loc.T("commands.delete_section_with_content"), Loc.T("common.edit"), "", "remove cut section clips automation ripple close gap at playhead", view: "Arrangement"),
         C("view.follow", Loc.T("commands.follow_playhead"), Loc.T("commands.view"), "", "scroll"),
         C("view.showPlayhead", Loc.T("commands.show_playhead"), Loc.T("commands.view"), Shortcut.None('P'), "find locate scroll reveal cursor position", view: "Arrangement"),
+        C("view.zoomIn", Loc.T("commands.zoom_in"), Loc.T("commands.view"), "", "closer magnify"),
+        C("view.zoomOut", Loc.T("commands.zoom_out"), Loc.T("commands.view"), "", "farther"),
+        C("view.zoomSelection", Loc.T("commands.zoom_to_selection"), Loc.T("commands.view"), "", "closer magnify range", view: "Arrangement"),
+        C("view.zoomBack", Loc.T("commands.zoom_back"), Loc.T("commands.view"), "", "previous undo zoom", view: "Arrangement"),
+        C("view.fitWidth", Loc.T("commands.fit_width"), Loc.T("commands.view"), "", "zoom whole song project", view: "Arrangement"),
+        C("view.fitHeight", Loc.T("commands.fit_height"), Loc.T("commands.view"), "", "zoom track heights rows", view: "Arrangement"),
+        C("view.typingKeyboard", Loc.T("commands.typing_keyboard"), Loc.T("commands.view"), "", "computer midi keyboard letters play notes"),
         C("view.clipNames", Loc.T("commands.cycle_clip_names"), Loc.T("commands.view"), "", "labels", view: "Arrangement"),
         C("view.headersRight", Loc.T("commands.track_headers_on_the_right"), Loc.T("commands.view"), "", "track list side left right swap mirror ableton", view: "Arrangement"),
         C("view.automation", Loc.T("commands.toggle_automation_mode"), Loc.T("commands.view"), Shortcut.CmdShift('A'), "envelopes lanes", view: "Arrangement"),
@@ -111,6 +123,7 @@ public static class CommandCatalog
         C("transport.loop", Loc.T("commands.toggle_loop"), Loc.T("common.transport"), Shortcut.Cmd('L'), "cycle repeat"),
         C("transport.metronome", Loc.T("common.metronome"), Loc.T("common.transport"), Shortcut.Cmd('M'), "click"),
         C("transport.loopRecordMode", Loc.T("commands.loop_record_overdub_replace"), Loc.T("common.transport"), Shortcut.CmdShift('R'), "overdub replace take pass loop record"),
+        C("transport.goToStart", Loc.T("commands.go_to_start"), Loc.T("common.transport"), "", "home beginning rewind return zero"),
         C("transport.tempoDown", Loc.T("commands.tempo_down"), Loc.T("common.transport"), "", ""),
         C("transport.tempoUp", Loc.T("commands.tempo_up"), Loc.T("common.transport"), "", ""),
         C("transport.tapTempo", Loc.T("commands.tap_tempo"), Loc.T("common.transport"), "", "bpm beat tap"),
@@ -122,6 +135,10 @@ public static class CommandCatalog
         C("track.group", Loc.T("commands.group_tracks"), Loc.T("common.track"), Shortcut.Cmd('G'), "folder bus", view: "Arrangement"),
         C("track.ungroup", Loc.T("commands.ungroup_tracks"), Loc.T("common.track"), Shortcut.CmdShift('G'), "", view: "Arrangement"),
         C("track.freeze", Loc.T("commands.freeze_track"), Loc.T("common.track"), "", "render bounce cpu"),
+        C("track.solo", Loc.T("commands.solo_selected"), Loc.T("common.track"), "", "listen alone"),
+        C("track.arm", Loc.T("commands.arm_selected"), Loc.T("common.track"), "", "record enable"),
+        // One per track, by its place: function keys and controller buttons. Not worth a palette row each.
+        Activate(1), Activate(2), Activate(3), Activate(4), Activate(5), Activate(6), Activate(7), Activate(8),
 
         // ---- Session ----------------------------------------------------------------------
         C("session.launchScene", Loc.T("commands.launch_scene"), Loc.T("commands.session"), Shortcut.Cmd("Return"), "play row", view: "Session"),
@@ -195,6 +212,9 @@ public static class CommandCatalog
         C("help.checkUpdates", Loc.T("common.check_for_updates"), Loc.T("commands.help"), "", "update upgrade new version download install"),
         C("help.about", Loc.T("common.about_nota"), Loc.T("commands.help"), "", "version"),
     };
+
+    private static PaletteCommand Activate(int n) =>
+        C("track.activate" + n, Loc.F("commands.activate_track", n), Loc.T("common.track"), "", "mute unmute", hide: true);
 
     private static PaletteCommand C(string id, string title, string category, string gesture, string aliases,
         string view = "", bool hide = false, string? feature = null) => new()

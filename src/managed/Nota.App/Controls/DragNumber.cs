@@ -59,6 +59,12 @@ public sealed class DragNumber : UserControl
         Refresh();
     }
 
+    /// <summary>The size of the read-out and of the field it is typed in.</summary>
+    public double TextSize { set => _display.FontSize = _editor.FontSize = value; }
+
+    /// <summary>The weight of both.</summary>
+    public FontWeight TextWeight { set => _display.FontWeight = _editor.FontWeight = value; }
+
     public double Value
     {
         get => _value;

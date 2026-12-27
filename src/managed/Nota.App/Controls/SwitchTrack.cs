@@ -48,8 +48,17 @@ internal sealed class SwitchTrack : Control
         VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
     }
 
+    private static readonly IPen LiveRing = new Pen(LivePaint.BoxEdge, 1);
+
     public override void Render(DrawingContext ctx)
     {
+        if (LiveDraw.On && _w <= W)   // the Live look's round key: lit or dark
+        {
+            ctx.FillRectangle(Brushes.Transparent, new Rect(0, 0, _w, _h));
+            ctx.DrawEllipse(!_on ? LivePaint.Box : _dim || !IsEffectivelyEnabled ? TrackDim : TrackOn, LiveRing, new Point(_w / 2, _h / 2), 4.5, 4.5);
+            AutomationMarker.Draw(ctx, this);
+            return;
+        }
         var rect = new RoundedRect(new Rect(0, 0, _w, _h), NotaRadius.SwitchValue);
         if (_on)
             ctx.DrawRectangle(_dim || !IsEffectivelyEnabled ? TrackDim : _shell ? TrackOnShell : TrackOn, null, rect);

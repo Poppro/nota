@@ -17,6 +17,8 @@ public sealed class SettingsService : ISettingsService
 
     public Settings Current { get; private set; } = new();
 
+    public bool IsFirstRun { get; }
+
     public event Action? Changed;
 
     public event Action? SampleFoldersChanged;
@@ -27,6 +29,7 @@ public sealed class SettingsService : ISettingsService
     public SettingsService(string path)
     {
         _path = path;
+        IsFirstRun = !File.Exists(_path);
 
         try
         {

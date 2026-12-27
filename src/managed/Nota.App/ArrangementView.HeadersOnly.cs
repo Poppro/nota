@@ -45,7 +45,6 @@ public sealed partial class ArrangementView
             _overviewRow.MaxHeight = value ? 0 : double.PositiveInfinity;
             _sectionsRow.MaxHeight = value ? 0 : double.PositiveInfinity;
             _ruler.IsVisible = !value;
-            _zoomBar.IsVisible = !value;
             _tracksCaption.IsVisible = value;
             _topGrid.Height = value ? ModularToolbarH - 1 : RulerH;   // + the band's 1 px rule
             _lanes.IsVisible = !value;
@@ -53,6 +52,7 @@ public sealed partial class ArrangementView
             _footerLanes.IsVisible = !value;
             _hScroll.IsVisible = !value;
             _bottomGrid.Height = value ? ModularStatusH - 1 : double.NaN;
+            DressLiveArrangement();
             if (!value) SetColumnHint(false);
             ApplyHeaderWidth(final: true);   // the window-width clamp differs between the modes
             FitHeadersOnlyWidth();
