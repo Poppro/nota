@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <g fill="#FFFFFF">
-    <rect x="151.61" y="177.71" width="484.66" height="161.55"/>
-    <rect x="338.02" y="431.22" width="534.37" height="161.55"/>
-    <rect x="151.61" y="684.74" width="360.39" height="161.55"/>
+    <rect x="188.89" y="177.71" width="646.21" height="161.55"/>
+    <rect x="188.89" y="431.22" width="646.21" height="161.55"/>
+    <rect x="188.89" y="684.74" width="646.21" height="161.55"/>
   </g>
 </svg>
